@@ -44,6 +44,7 @@
       <nav class="folio-nav" aria-label="Primary">
         <a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">SPEC.md</a>
         <a href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md">Profiles</a>
+        <a href="#sec-reference">Reference CLI</a>
         <a href="https://github.com/bradwestness/verifiedmark/wiki">Wiki</a>
         <a href="https://github.com/bradwestness/verifiedmark">GitHub</a>
       </nav>
@@ -81,6 +82,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
             <span>Profiles &amp; Extensions</span>
           </a>
+          <a class="btn btn-paper" href="#sec-reference">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <span>Reference Parser &amp; CLI</span>
+          </a>
           <a class="btn btn-paper" href="https://github.com/bradwestness/verifiedmark/wiki">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             <span>Documentation Wiki</span>
@@ -104,7 +109,7 @@
           <li><a href="#sec-architecture"><span class="toc-sec">§ 4</span> Two-Layer Profile Architecture</a></li>
           <li><a href="#sec-pipeline"><span class="toc-sec">§ 5</span> Verification Oracle &amp; Diagnostics</a></li>
           <li><a href="#sec-profiles"><span class="toc-sec">§ 6</span> Canonical Ecosystem Profiles</a></li>
-          <li><a href="#sec-conformance"><span class="toc-sec">§ 7</span> Conformance &amp; Implementations</a></li>
+          <li><a href="#sec-conformance"><span class="toc-sec">§ 7</span> Reference Implementation &amp; Conformance</a></li>
           <li><a href="#sec-references"><span class="toc-sec">§ 8</span> References</a></li>
         </ol>
       </nav>
@@ -189,7 +194,7 @@
       <section id="sec-core" class="wp-section">
         <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.1</code>)</span></h2>
         <p>
-          The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Behavior</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code> / <code>## States</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
+          The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes the <code>*.v.md</code> file suffix (and profile-qualified <code>*.&lt;ext&gt;.v.md</code> such as <code>*.cs.v.md</code> or <code>*.trn.v.md</code> so universal <code>**/*.v.md</code> globs never collide with prose Markdown) and a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Behavior</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code> / <code>## States</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
         </p>
 
         <figure class="listing">
@@ -395,11 +400,34 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
 
       <!-- § 7 -->
       <section id="sec-conformance" class="wp-section">
-        <h2><span class="wp-sec-num">§ 7</span> Conformance Suite &amp; Reference Implementations</h2>
+        <h2><span class="wp-sec-num">§ 7</span> Reference Implementation, Schemas &amp; Conformance</h2>
+
+        <h3 id="sec-reference">7.1 Python Reference Implementation (<code>verifiedmark</code>)</h3>
         <p>
-          The repository ships a zero-dependency Python reference Core parser and CLI (<code>verifiedmark check</code>, <code>parse</code>, <code>validate-report</code>), canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.1.schema.json"><code>verify-report.v0.1</code></a>, <a href="/schemas/ast.v0.1.schema.json"><code>ast.v0.1</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.1.schema.json"><code>oracle-mcp.v0.1</code></a>), and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
+          To provide an authoritative, executable baseline for tool authors and CI pipelines without tying Core to any specific SMT solver or host runtime, this repository ships a <strong>zero-dependency, pure-stdlib Python (<code>&gt;= 3.10</code>) reference implementation</strong> under <a href="https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark"><code>src/verifiedmark/</code></a>. It implements the full <code>verifiedmark-core/0.1</code> Level 1 &amp; Level 2 parser, structural linter, canonical AST serializer, and report schema validator, automatically discovering <code>*.v.md</code> files and inferring profiles from <code>*.&lt;ext&gt;.v.md</code> suffixes while ignoring ordinary prose Markdown files.
+        </p>
+
+        <figure class="listing">
+          <figcaption class="listing-cap">
+            <span class="listing-label">Listing 3</span>
+            Using the zero-dependency Python reference CLI to lint specs, emit canonical AST JSON, and validate oracle reports.
+          </figcaption>
+          <pre><code># Lint *.v.md specs across a repository (auto-detects profile, ignores README.md)
+python3 -m verifiedmark check conformance/valid conformance/profiles --json
+
+# Parse a specification into canonical verifiedmark-ast/0.1 JSON
+python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
+
+# Validate a verifier's JSON report against verifiedmark-report/0.1
+python3 -m verifiedmark validate-report conformance/reports/valid_counterexample.json</code></pre>
+        </figure>
+
+        <h3>7.2 JSON Schemas, Conformance Corpus &amp; Ecosystem Verifiers</h3>
+        <p>
+          Alongside the reference parser, the repository publishes canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.1.schema.json"><code>verify-report.v0.1</code></a>, <a href="/schemas/ast.v0.1.schema.json"><code>ast.v0.1</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.1.schema.json"><code>oracle-mcp.v0.1</code></a>) and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
         </p>
         <ul class="wp-list">
+          <li><strong><a href="https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark"><code>verifiedmark</code> (Python Reference Parser &amp; CLI)</a></strong> (<code>*.v.md</code>) — Solver-agnostic, zero-dependency Python reference implementation of <code>verifiedmark-core/0.1</code> (Level 1 &amp; Level 2) AST parsing, structural linting, and <code>verifiedmark-report/0.1</code> schema validation.</li>
           <li><strong><a href="https://github.com/bradwestness/terrane">Terrane</a></strong> (<code>*.trn.v.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 2) + <code>verifiedmark-wasm/0.1</code> with a 12-pass self-hosted WebAssembly compiler, Cranelift AOT backend, and verified standard library plates.</li>
           <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.v.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 1 &amp; Level 2) + <code>verifiedmark-dotnet/0.1</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental guard &amp; xUnit test generation, deterministic fuzzing, and disk-cached Z3 verification.</li>
         </ul>
