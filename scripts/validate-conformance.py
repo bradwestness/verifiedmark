@@ -136,6 +136,10 @@ def main() -> int:
         "assets/seal.svg",
         "profiles/wasm.md",
         "profiles/dotnet.md",
+        "docs/Home.md",
+        "docs/_Sidebar.md",
+        "site/index.html",
+        "site/styles.css",
     ):
         if not (ROOT / req).is_file():
             failures.append(f"missing required file: {req}")
