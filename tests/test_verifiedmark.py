@@ -1,0 +1,179 @@
+"""Unit and conformance tests for the zero-dependency reference `verifiedmark` package."""
+
+from __future__ import annotations
+
+import io
+import json
+import pathlib
+import unittest
+
+from verifiedmark import (
+    AST_SCHEMA_VERSION,
+    REPORT_SCHEMA_VERSION,
+    ParseError,
+    parse_document,
+    parse_spec,
+    validate_report,
+)
+from verifiedmark.cli import run_check, run_parse, run_validate_report
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+class VerifiedMarkParserTests(unittest.TestCase):
+    def test_all_official_valid_core_fixtures_parse_with_rich_ast(self) -> None:
+        valid_files = sorted((ROOT / "conformance/valid").glob("*.md"))
+        self.assertGreaterEqual(len(valid_files), 6)
+        for path in valid_files:
+            with self.subTest(fixture=path.name):
+                spec = parse_spec(path.read_text(encoding="utf-8"), spec_path=path.name)
+                self.assertTrue(spec.name)
+                ast_dict = spec.to_dict()
+                self.assertEqual(ast_dict["name"], spec.name)
+
+        counter = parse_spec((ROOT / "conformance/valid/02_invariants_and_fuzz.md").read_text(encoding="utf-8"))
+        self.assertEqual(counter.document_kind, "behavior")
+        self.assertEqual(counter.limits.overflow, "checked")
+        self.assertEqual(len(counter.constants), 1)
+        self.assertEqual(counter.constants[0].name, "MAX_COUNT")
+        self.assertEqual(counter.constants[0].raw_value, "1000")
+        self.assertEqual(len(counter.invariants), 1)
+        self.assertEqual(counter.invariants[0].type_name, "Counter")
+        self.assertEqual(len(counter.functions[0].fuzz), 1)
+        self.assertEqual(counter.functions[0].fuzz[0].runs, 25)
+        self.assertEqual(len(counter.functions[0].fuzz[0].generators), 2)
+
+        lifecycle = parse_spec(
+            (ROOT / "conformance/valid/03_state_machine_and_sequence.md").read_text(encoding="utf-8")
+        )
+        self.assertEqual(len(lifecycle.state_machines), 1)
+        self.assertEqual(lifecycle.state_machines[0].target_method, "step_order")
+        self.assertEqual(lifecycle.state_machines[0].terminal_check, "is_terminal")
+        self.assertEqual(len(lifecycle.sequences), 1)
+        self.assertEqual(lifecycle.sequences[0].label, "happy-path fulfillment")
+
+        neg = parse_spec((ROOT / "conformance/valid/04_negative_test_suite.md").read_text(encoding="utf-8"))
+        self.assertEqual(neg.document_kind, "tests")
+        self.assertIsNotNull(neg.expect_failure)
+        assert neg.expect_failure is not None
+        self.assertEqual(neg.expect_failure.stage, "proof")
+        self.assertEqual(neg.expect_failure.contains, "can_refund")
+
+        iface = parse_spec((ROOT / "conformance/valid/05_interface_and_scenarios.md").read_text(encoding="utf-8"))
+        self.assertEqual(iface.document_kind, "interface")
+        self.assertEqual(len(iface.functions), 1)
+
+        svc = parse_spec((ROOT / "conformance/valid/06_stateful_scenarios.md").read_text(encoding="utf-8"))
+        self.assertEqual(len(svc.functions[0].scenarios), 1)
+        self.assertEqual(len(svc.functions[0].scenarios[0].steps), 8)
+
+    def test_all_official_invalid_core_fixtures_are_rejected(self) -> None:
+        invalid_files = sorted((ROOT / "conformance/invalid").glob("*.md"))
+        self.assertGreaterEqual(len(invalid_files), 9)
+        for path in invalid_files:
+            with self.subTest(fixture=path.name):
+                with self.assertRaises(ParseError):
+                    parse_spec(path.read_text(encoding="utf-8"), spec_path=path.name)
+
+    def test_profile_fixtures_parse_with_matching_profile(self) -> None:
+        for profile in ("wasm", "dotnet"):
+            for path in sorted((ROOT / "conformance/profiles" / profile).glob("*.md")):
+                with self.subTest(profile=profile, fixture=path.name):
+                    spec = parse_spec(path.read_text(encoding="utf-8"), profile=profile)
+                    self.assertTrue(spec.name)
+
+    def test_bom_then_shorthand_case_fences_simulate_and_bindings(self) -> None:
+        markdown = (
+            "\ufeff# Demo/Full\n\n"
+            "## Permissions\n- Allow: `alloc, io`\n- Deny: `net`\n\n"
+            "## Bindings\n- `payments/gateway` = `payments/stub`\n\n"
+            "## Behavior\n\n"
+            "### `echo(s: string) -> int`\n"
+            "- Then `>= 0`\n\n"
+            "#### Case: indented fence\n"
+            "- `s`:\n"
+            "```text\n  line1\n    line2\n```\n"
+            "- `returns`: `@file(\"fixtures/out.txt\")`\n\n"
+            "#### Simulate (10 seeds, seed_start: 42)\n"
+            "- `echo(\"ok\") >= 0`\n"
+        )
+        spec = parse_spec(markdown)
+        self.assertEqual(spec.permissions.mode, "allow")
+        self.assertEqual(spec.permissions.capabilities, ["alloc", "io"])
+        self.assertEqual(spec.permissions.denied, ["net"])
+        self.assertEqual(len(spec.bindings), 1)
+        self.assertEqual(spec.bindings[0].interface, "payments/gateway")
+        self.assertEqual(spec.functions[0].contracts[0].expression, "result >= 0")
+        self.assertEqual(spec.functions[0].cases[0].bindings["s"], "  line1\n    line2")
+        self.assertEqual(spec.functions[0].simulate[0].seeds, 10)
+        self.assertEqual(spec.functions[0].simulate[0].seed_start, 42)
+
+    def test_rejects_malformed_fuzz_expect_failure_and_tilde_fence(self) -> None:
+        self.assertFalse(parse_document("# A\n\n## Expect Failure\n- Contains: `foo`\n").passed)
+        self.assertFalse(
+            parse_document("# A\n\n## Behavior\n### `f(x: int) -> int`\n#### Fuzz (0 runs, `x`: int(0..=1))\n- `f(x) == 0`\n").passed
+        )
+        self.assertFalse(
+            parse_document("# A\n\n## Behavior\n### `f(x: int) -> int`\n#### Fuzz (5 runs, `x`: int(0..=1))\n").passed
+        )
+        self.assertFalse(parse_document("# A\n\n~~~\nunclosed\n").passed)
+
+    def assertIsNotNull(self, obj: object) -> None:
+        self.assertIsNotNone(obj)
+
+
+class VerifiedMarkCliAndReportTests(unittest.TestCase):
+    def test_cli_check_json_emits_schema_valid_report(self) -> None:
+        out = io.StringIO()
+        err = io.StringIO()
+        code = run_check([str(ROOT / "conformance/valid")], profile="core", as_json=True, out=out, err=err)
+        self.assertEqual(code, 0)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["schema_version"], REPORT_SCHEMA_VERSION)
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["stage"], "ok")
+        self.assertEqual(validate_report(report), [])
+
+        bad_out = io.StringIO()
+        bad_err = io.StringIO()
+        bad_code = run_check(
+            [str(ROOT / "conformance/invalid/07_result_constant_shadow.md")],
+            profile="core",
+            as_json=True,
+            out=bad_out,
+            err=bad_err,
+        )
+        self.assertEqual(bad_code, 1)
+        bad_report = json.loads(bad_out.getvalue())
+        self.assertFalse(bad_report["passed"])
+        self.assertEqual(bad_report["stage"], "parse")
+        self.assertEqual(validate_report(bad_report), [])
+
+    def test_cli_parse_emits_ast_json_and_handles_stdin(self) -> None:
+        out = io.StringIO()
+        err = io.StringIO()
+        src = (ROOT / "conformance/profiles/dotnet/02_nullable_and_bitvec.md").read_text(encoding="utf-8")
+        code = run_parse("-", profile="dotnet", out=out, err=err, stdin=io.StringIO(src))
+        self.assertEqual(code, 0)
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["schema_version"], AST_SCHEMA_VERSION)
+        self.assertTrue(payload["passed"])
+        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.1")
+        self.assertEqual(payload["spec"]["name"], "Inventory/CapRules")
+        self.assertEqual(payload["spec"]["limits"]["overflow"], "bv32")
+
+    def test_cli_validate_report(self) -> None:
+        out = io.StringIO()
+        err = io.StringIO()
+        self.assertEqual(
+            run_validate_report(str(ROOT / "conformance/reports/valid_counterexample.json"), out=out, err=err),
+            0,
+        )
+        self.assertEqual(
+            run_validate_report(str(ROOT / "conformance/reports/invalid_missing_passed.json"), out=out, err=err),
+            1,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

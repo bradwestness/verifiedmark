@@ -5,8 +5,8 @@ Forward-looking priorities for **VerifiedMark** in **Now / Next / Later** order.
 > **Guiding principle — Dogfood every Profile:** New canonical language Profiles (`profiles/*.md`) are co-designed and validated alongside a real implementing verifier rather than authored purely on paper, ensuring Core and Profile ergonomics hold up against real compilers, type checkers, and test runners.
 
 ## Now
-- **Cross-implementation conformance tests:** Wire `conformance/valid/`, `conformance/invalid/`, and `conformance/profiles/` fixtures directly into Terrane and Floorplan CI pipelines so every verifier tests against the exact same Core and Profile corpus.
-- **Reference Core parser, CLI & JSON Schemas (`verifiedmark`):** Lightweight pure-Rust Core parser/linter CLI (`verifiedmark check`) paired with machine-readable JSON Schemas (`schemas/ast.schema.json`, `schemas/verdict.schema.json`) so downstream language verifiers, editors, CI bots, and MCP agents can share one canonical parser and verdict format without duplicating Markdown parsing.
+- **Cross-implementation conformance & oracle alignment:** Wire `conformance/` fixtures directly into Terrane CI (Floorplan already tests all 15 Core fixtures in CI) and align Terrane and Floorplan `--json` / MCP outputs to `schemas/verify-report.v0.1.schema.json` and `ORACLE.md`.
+- **Publish `verifiedmark` to PyPI:** Ship automated OIDC PyPI releases for the pure-stdlib Python reference parser & CLI (`uvx verifiedmark check` / `pipx install verifiedmark`) so CI workflows can lint VerifiedMark specs in one line.
 
 ## Next
 - **Rust Profile & Reference Verifier (`profiles/rust.md`, `*.rs.md`):** Co-design `verifiedmark-rust/0.1` alongside a real `cargo`-integrated verifier enforcing capability confinement (`Only: pure` without `unsafe`, ambient I/O, or mutable globals), Z3 contract/FSM proofs, and `cargo test` scenario/example execution, dogfooded on real Rust codebases.

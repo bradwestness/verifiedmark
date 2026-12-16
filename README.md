@@ -80,10 +80,24 @@ See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., 
 
 ---
 
-## Validating the Conformance Corpus
+## Reference Core Parser, CLI & Conformance Corpus
+
+This repository ships a zero-dependency, pure-stdlib Python reference parser, conformance linter, and report validator (`src/verifiedmark/`, `pyproject.toml`):
 
 ```bash
+# Lint specifications (human-readable or verifiedmark-report/0.1 JSON)
+PYTHONPATH=src python3 -m verifiedmark check conformance/valid --json
+PYTHONPATH=src python3 -m verifiedmark check conformance/profiles/dotnet --profile dotnet
+
+# Parse a specification into canonical verifiedmark-ast/0.1 JSON
+PYTHONPATH=src python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.md
+
+# Validate a CLI/MCP verification report against verifiedmark-report/0.1
+PYTHONPATH=src python3 -m verifiedmark validate-report conformance/reports/valid_counterexample.json
+
+# Run the full conformance validator & unit test suite
 python3 scripts/validate-conformance.py
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 ## License

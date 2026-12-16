@@ -1,0 +1,299 @@
+"""Typed AST models for VerifiedMark Core v0.1 specifications."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Diagnostic:
+    """Single deterministic VerifiedMark diagnostic matching verify-report.v0.1."""
+
+    stage: str
+    message: str
+    severity: str = "error"
+    code: str | None = None
+    spec: str | None = None
+    target: str | None = None
+    line: int | None = None
+    witness: dict[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "stage": self.stage,
+            "severity": self.severity,
+            "message": self.message,
+        }
+        if self.code is not None:
+            out["code"] = self.code
+        if self.spec is not None:
+            out["spec"] = self.spec
+        if self.target is not None:
+            out["target"] = self.target
+        if self.line is not None:
+            out["line"] = self.line
+        if self.witness is not None:
+            out["witness"] = self.witness
+        return out
+
+
+@dataclass(frozen=True)
+class SpecPermissions:
+    mode: str = "unspecified"
+    capabilities: list[str] = field(default_factory=list)
+    denied: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "mode": self.mode,
+            "capabilities": list(self.capabilities),
+        }
+        if self.denied:
+            out["denied"] = list(self.denied)
+        return out
+
+
+@dataclass(frozen=True)
+class SpecLimits:
+    overflow: str = "unbounded"
+    directives: dict[str, str] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "overflow": self.overflow,
+            "directives": dict(self.directives),
+        }
+
+
+@dataclass(frozen=True)
+class SpecConstant:
+    name: str
+    raw_value: str
+    line: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "raw_value": self.raw_value, "line": self.line}
+
+
+@dataclass(frozen=True)
+class SpecInvariant:
+    type_name: str
+    expression: str
+    line: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"type_name": self.type_name, "expression": self.expression, "line": self.line}
+
+
+@dataclass(frozen=True)
+class SpecBinding:
+    interface: str
+    implementation: str
+    line: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "interface": self.interface,
+            "implementation": self.implementation,
+            "line": self.line,
+        }
+
+
+@dataclass(frozen=True)
+class SpecParameter:
+    name: str
+    type: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "type": self.type}
+
+
+@dataclass(frozen=True)
+class SpecContract:
+    kind: str
+    expression: str
+    line: int
+    condition: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "kind": self.kind,
+            "expression": self.expression,
+            "line": self.line,
+        }
+        if self.condition is not None:
+            out["condition"] = self.condition
+        return out
+
+
+@dataclass
+class SpecExampleTable:
+    headers: list[str] = field(default_factory=list)
+    rows: list[list[str]] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"headers": list(self.headers), "rows": [list(r) for r in self.rows]}
+
+
+@dataclass
+class SpecCase:
+    label: str
+    bindings: dict[str, str] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"label": self.label, "bindings": dict(self.bindings)}
+
+
+@dataclass(frozen=True)
+class SpecScenarioStep:
+    kind: str
+    expression: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"kind": self.kind, "expression": self.expression}
+
+
+@dataclass
+class SpecScenario:
+    label: str
+    steps: list[SpecScenarioStep] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"label": self.label, "steps": [s.to_dict() for s in self.steps]}
+
+
+@dataclass
+class SpecFuzz:
+    runs: int
+    generators: dict[str, str] = field(default_factory=dict)
+    properties: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "runs": self.runs,
+            "generators": dict(self.generators),
+            "properties": list(self.properties),
+        }
+
+
+@dataclass
+class SpecSimulate:
+    seeds: int
+    seed_start: int = 1
+    properties: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "seeds": self.seeds,
+            "seed_start": self.seed_start,
+            "properties": list(self.properties),
+        }
+
+
+@dataclass
+class SpecStateMachine:
+    mermaid: str
+    target_method: str | None = None
+    terminal_check: str | None = None
+    accepted_variant: str | None = None
+    rejected_variant: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "target_method": self.target_method,
+            "terminal_check": self.terminal_check,
+            "accepted_variant": self.accepted_variant,
+            "rejected_variant": self.rejected_variant,
+            "mermaid": self.mermaid,
+        }
+
+
+@dataclass
+class SpecSequence:
+    label: str
+    mermaid: str
+    seed: int | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"label": self.label, "mermaid": self.mermaid}
+        if self.seed is not None:
+            out["seed"] = self.seed
+        return out
+
+
+@dataclass(frozen=True)
+class SpecExpectFailure:
+    stage: str
+    contains: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"stage": self.stage, "contains": self.contains}
+
+
+@dataclass
+class SpecFunction:
+    name: str
+    parameters: list[SpecParameter]
+    return_type: str
+    line: int
+    contracts: list[SpecContract] = field(default_factory=list)
+    examples: SpecExampleTable | None = None
+    cases: list[SpecCase] = field(default_factory=list)
+    scenarios: list[SpecScenario] = field(default_factory=list)
+    fuzz: list[SpecFuzz] = field(default_factory=list)
+    simulate: list[SpecSimulate] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "parameters": [p.to_dict() for p in self.parameters],
+            "return_type": self.return_type,
+            "line": self.line,
+            "contracts": [c.to_dict() for c in self.contracts],
+            "examples": self.examples.to_dict() if self.examples is not None else None,
+            "cases": [c.to_dict() for c in self.cases],
+            "scenarios": [s.to_dict() for s in self.scenarios],
+            "fuzz": [f.to_dict() for f in self.fuzz],
+            "simulate": [s.to_dict() for s in self.simulate],
+        }
+
+
+@dataclass
+class SpecDocument:
+    name: str
+    description: str = ""
+    document_kind: str = "manifest"
+    permissions: SpecPermissions = field(default_factory=SpecPermissions)
+    limits: SpecLimits = field(default_factory=SpecLimits)
+    constants: list[SpecConstant] = field(default_factory=list)
+    invariants: list[SpecInvariant] = field(default_factory=list)
+    bindings: list[SpecBinding] = field(default_factory=list)
+    functions: list[SpecFunction] = field(default_factory=list)
+    state_machines: list[SpecStateMachine] = field(default_factory=list)
+    sequences: list[SpecSequence] = field(default_factory=list)
+    topology: str | None = None
+    expect_failure: SpecExpectFailure | None = None
+    profile_sections: dict[str, list[str]] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "name": self.name,
+            "description": self.description,
+            "document_kind": self.document_kind,
+            "permissions": self.permissions.to_dict(),
+            "limits": self.limits.to_dict(),
+            "constants": [c.to_dict() for c in self.constants],
+            "invariants": [i.to_dict() for i in self.invariants],
+            "bindings": [b.to_dict() for b in self.bindings],
+            "functions": [f.to_dict() for f in self.functions],
+            "state_machines": [sm.to_dict() for sm in self.state_machines],
+            "sequences": [seq.to_dict() for seq in self.sequences],
+            "topology": self.topology,
+            "expect_failure": (
+                self.expect_failure.to_dict() if self.expect_failure is not None else None
+            ),
+        }
+        if self.profile_sections:
+            out["profile_sections"] = {k: list(v) for k, v in self.profile_sections.items()}
+        return out

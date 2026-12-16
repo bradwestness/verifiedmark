@@ -103,32 +103,7 @@
       ]
     },
     "verifiedmark_parse_output": {
-      "type": "object",
-      "required": ["schema_version", "passed"],
-      "additionalProperties": true,
-      "properties": {
-        "schema_version": {
-          "type": "string",
-          "const": "verifiedmark-ast/0.1"
-        },
-        "passed": {
-          "type": "boolean"
-        },
-        "profile": {
-          "type": "string"
-        },
-        "spec": {
-          "type": "object",
-          "description": "Parsed specification structure (name, document_kind, permissions, limits, constants, invariants, functions, state_machines).",
-          "additionalProperties": true
-        },
-        "diagnostics": {
-          "type": "array",
-          "items": {
-            "$ref": "https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json#/$defs/diagnostic"
-          }
-        }
-      }
+      "$ref": "https://verifiedmark.westness.cc/schemas/ast.v0.1.schema.json"
     },
     "verifiedmark_guide_input": {
       "type": "object",
