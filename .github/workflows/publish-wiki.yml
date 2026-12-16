@@ -1,0 +1,79 @@
+name: Publish Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'SPEC.md'
+      - 'EXTENSIONS.md'
+      - 'profiles/**'
+      - 'conformance/README.md'
+      - '.github/workflows/publish-wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble Wiki staging tree
+        run: |
+          mkdir -p wiki-stage
+          cp docs/* wiki-stage/
+          cp SPEC.md wiki-stage/Core-Specification.md
+          cp EXTENSIONS.md wiki-stage/Extension-Guide.md
+          cp profiles/wasm.md wiki-stage/WebAssembly-Profile.md
+          cp profiles/dotnet.md wiki-stage/DotNet-Profile.md
+          cp conformance/README.md wiki-stage/Conformance.md
+          python3 - <<'PY'
+          import pathlib, re
+          repls = [
+              ("](./EXTENSIONS.md)", "](Extension-Guide)"),
+              ("](../EXTENSIONS.md)", "](Extension-Guide)"),
+              ("](./SPEC.md)", "](Core-Specification)"),
+              ("](../SPEC.md)", "](Core-Specification)"),
+              ("](./profiles/wasm.md)", "](WebAssembly-Profile)"),
+              ("](./profiles/dotnet.md)", "](DotNet-Profile)"),
+          ]
+          for p in pathlib.Path("wiki-stage").glob("*.md"):
+              s = p.read_text(encoding="utf-8")
+              for old, new in repls:
+                  s = s.replace(old, new)
+              p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Clone GitHub Wiki repository
+        run: |
+          WIKI_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.wiki.git"
+          if ! git clone "$WIKI_URL" wiki; then
+            echo "::error::Failed to clone wiki repository. Make sure the Wiki is enabled and initialized."
+            exit 1
+          fi
+
+      - name: Sync wiki-stage/ to Wiki
+        run: |
+          rsync -av --delete --exclude='.git' wiki-stage/ wiki/
+
+      - name: Commit and push Wiki changes
+        working-directory: wiki
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No wiki changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: sync wiki from ${{ github.sha }}"
+          git push

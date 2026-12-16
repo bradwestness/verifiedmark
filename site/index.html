@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>VerifiedMark — Mechanically Verifiable Markdown Specifications</title>
+  <meta name="description" content="VerifiedMark is an open, language-agnostic specification for mechanically verifiable Markdown specifications, uniting human-authored behavioral contracts with SMT formal proofs and capability confinement." />
+  <meta name="author" content="Brad Westness" />
+  <link rel="canonical" href="https://verifiedmark.westness.cc/" />
+  <meta name="theme-color" content="#fbf8f1" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d1915" media="(prefers-color-scheme: dark)" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="VerifiedMark" />
+  <meta property="og:title" content="VerifiedMark — Mechanically Verifiable Markdown Specifications" />
+  <meta property="og:description" content="An open specification for trustworthy Spec-Driven Development: GitHub Flavored Markdown contracts mechanically proved by SMT solvers, static capability checks, and closed-world Mermaid state machines." />
+  <meta property="og:url" content="https://verifiedmark.westness.cc/" />
+
+  <link rel="icon" href="assets/seal.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("vm-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="folio-bar">
+    <div class="folio-bar-inner">
+      <a class="folio-brand" href="./">
+        <img src="assets/seal.svg" alt="" width="24" height="24" aria-hidden="true" />
+        <span class="folio-title">VerifiedMark</span>
+        <span class="folio-doc-id">VM-CORE-0.1</span>
+      </a>
+      <nav class="folio-nav" aria-label="Primary">
+        <a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">SPEC.md</a>
+        <a href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md">Profiles</a>
+        <a href="https://github.com/bradwestness/verifiedmark/wiki">Wiki</a>
+        <a href="https://github.com/bradwestness/verifiedmark">GitHub</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle reading theme" title="Toggle reading theme">
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="desk">
+    <article class="paper">
+      <header class="paper-head">
+        <div class="seal-wrap">
+          <img class="seal-img" src="assets/seal.svg" alt="VerifiedMark — Crimson Wax Seal of Verification" width="118" height="118" />
+        </div>
+        <p class="paper-kicker">Open Technical Standard · Working Draft v0.1</p>
+        <h1>VerifiedMark: Mechanically Verifiable Specifications in Markdown</h1>
+        <p class="paper-subtitle">
+          A language-agnostic foundation for trustworthy Spec-Driven Development, uniting GitHub Flavored Markdown with SMT formal verification, capability confinement, and canonical ecosystem profiles.
+        </p>
+        <div class="paper-meta">
+          <span><strong>Editor:</strong> Brad Westness</span>
+          <span aria-hidden="true">&middot;</span>
+          <span><strong>Identifier:</strong> <code>verifiedmark-core/0.1</code></span>
+          <span aria-hidden="true">&middot;</span>
+          <span><strong>License:</strong> MIT</span>
+        </div>
+        <div class="paper-actions">
+          <a class="btn btn-wax" href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span>Read Core SPEC.md</span>
+          </a>
+          <a class="btn btn-paper" href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+            <span>Profiles &amp; Extensions</span>
+          </a>
+          <a class="btn btn-paper" href="https://github.com/bradwestness/verifiedmark/wiki">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Documentation Wiki</span>
+          </a>
+        </div>
+      </header>
+
+      <section class="abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading" class="abstract-label">Abstract</h2>
+        <p>
+          Contemporary Spec-Driven Development (SDD) workflows encourage engineers to draft Markdown specifications prior to invoking AI coding agents, yet leave those specifications as non-binding prose that silently drifts from implementation code. Conversely, traditional formal methods languages offer mathematical rigor but demand specialized syntax inaccessible during ordinary pull-request review. <strong>VerifiedMark</strong> bridges this divide by defining a strict, GitHub Flavored Markdown specification standard whose capability boundaries, preconditions, postconditions, structural invariants, state diagrams, and acceptance tables are mechanically verified against implementations via static analysis, SMT theorem proving, and deterministic execution. A compact, runtime-agnostic <em>Core Specification</em> (<code>verifiedmark-core/0.1</code>) pairs with canonical, tool-agnostic <em>Ecosystem Profiles</em> (such as WebAssembly and .NET) so diverse verifiers can share one trustworthy specification language without sacrificing native idioms.
+        </p>
+      </section>
+
+      <nav class="toc-box" aria-label="Contents">
+        <div class="toc-title">Contents</div>
+        <ol class="toc-grid">
+          <li><a href="#sec-intro"><span class="toc-sec">§ 1</span> Introduction &amp; Motivation</a></li>
+          <li><a href="#sec-invariants"><span class="toc-sec">§ 2</span> Non-Negotiable Trust Invariants</a></li>
+          <li><a href="#sec-core"><span class="toc-sec">§ 3</span> Core Specification (v0.1)</a></li>
+          <li><a href="#sec-architecture"><span class="toc-sec">§ 4</span> Two-Layer Profile Architecture</a></li>
+          <li><a href="#sec-pipeline"><span class="toc-sec">§ 5</span> Verification Oracle &amp; Diagnostics</a></li>
+          <li><a href="#sec-profiles"><span class="toc-sec">§ 6</span> Canonical Ecosystem Profiles</a></li>
+          <li><a href="#sec-conformance"><span class="toc-sec">§ 7</span> Conformance &amp; Implementations</a></li>
+          <li><a href="#sec-references"><span class="toc-sec">§ 8</span> References</a></li>
+        </ol>
+      </nav>
+
+      <!-- § 1 -->
+      <section id="sec-intro" class="wp-section">
+        <h2><span class="wp-sec-num">§ 1</span> Introduction &amp; Motivation</h2>
+        <p>
+          As autonomous coding agents generate an increasing share of production software, the primary engineering bottleneck has shifted from <em>writing</em> implementation code to <em>verifying</em> that agent-produced diffs obey human intent. Prose-first SDD frameworks (such as OpenSpec and Spec Kit) organize requirements into Markdown plans before synthesis, but enforcement remains advisory: when an agent weakens an edge case, leaks an ambient filesystem call, or introduces a 64-bit integer overflow, the Markdown specification offers no mechanical objection.
+        </p>
+        <p>
+          <strong>VerifiedMark</strong> establishes a formal middle ground—a specification document that reads naturally on a GitHub pull request while functioning as an authoritative verification oracle. Like a physical wax seal pressed onto correspondence, a passing VerifiedMark check attests that the sealed implementation has been mechanically proved against every declared boundary.
+        </p>
+
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Approach</th>
+                <th>Authoring Surface</th>
+                <th>Verification Scope</th>
+                <th>Anti-Cheat Guarantee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prose SDD</strong> (OpenSpec, Spec Kit)</td>
+                <td>Narrative Markdown</td>
+                <td>Manual / LLM review</td>
+                <td>None (advisory prose)</td>
+              </tr>
+              <tr>
+                <td><strong>BDD Runners</strong> (Gherkin, Gauge)</td>
+                <td>Scenarios + glue code</td>
+                <td>Finite example inputs</td>
+                <td>Test-suite dependent</td>
+              </tr>
+              <tr>
+                <td><strong>Formal Provers</strong> (Dafny, TLA+, Lean)</td>
+                <td>Specialized math syntax</td>
+                <td>Universal mathematical proof</td>
+                <td>Strong, but not PR-native Markdown</td>
+              </tr>
+              <tr>
+                <td><strong>VerifiedMark</strong></td>
+                <td><strong>Standard GFM Markdown</strong></td>
+                <td><strong>SMT proofs + capabilities + FSMs + tables</strong></td>
+                <td><strong>Normative anti-cheat overlay</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- § 2 -->
+      <section id="sec-invariants" class="wp-section">
+        <h2><span class="wp-sec-num">§ 2</span> Non-Negotiable Trust Invariants</h2>
+        <p>
+          Every conforming VerifiedMark Core verifier and every ecosystem Profile must uphold six foundational invariants defined in <a href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md"><code>EXTENSIONS.md</code></a>.<sup class="cite"><a href="#ref-rfc2119">[1]</a></sup> Two invariants in particular distinguish VerifiedMark from conventional test or documentation formats:
+        </p>
+
+        <div class="theorem-box">
+          <div class="theorem-head">Invariant 1 — Anti-Cheat Contract Overlay</div>
+          <p>
+            Before invoking an SMT solver, a conforming verifier MUST treat the VerifiedMark document's <code>Given</code> preconditions, <code>Returns</code>/<code>When</code> postconditions, and <code>## Invariants</code> as authoritative—overlaying them onto the implementation so generated code can never pass by weakening assertions or silently tightening preconditions.
+          </p>
+        </div>
+
+        <div class="theorem-box">
+          <div class="theorem-head">Invariant 2 — Monotonic Ceiling Composition</div>
+          <p>
+            Whenever directory manifests or hierarchical policies are active, ancestor <code>## Permissions</code> and numeric <code>## Limits</code> compose outermost-first. Descendant manifests and leaf specifications MAY narrow permissions or tighten ceilings and MUST NOT widen them.
+          </p>
+        </div>
+
+        <p>
+          In addition, all Profiles must preserve: (3) clean <strong>GitHub Flavored Markdown renderability</strong><sup class="cite"><a href="#ref-gfm">[3]</a></sup> without bespoke preprocessors; (4) prohibition of the reserved parameter name <code>result</code> to prevent postcondition variable capture; (5) <strong>fail-closed parsing</strong> of unclosed fences, unknown Core directives, and unsafe <code>@file(...)</code> paths; and (6) <strong>deterministic verdicts</strong> accompanied by concrete counterexample witnesses whenever a proof, fuzz property, or simulation is refuted.
+        </p>
+      </section>
+
+      <!-- § 3 -->
+      <section id="sec-core" class="wp-section">
+        <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.1</code>)</span></h2>
+        <p>
+          The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Behavior</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code> / <code>## States</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
+        </p>
+
+        <figure class="listing">
+          <figcaption class="listing-cap">
+            <span class="listing-label">Listing 1</span>
+            A complete, portable VerifiedMark Core v0.1 specification combining capability confinement, checked overflow, BDD contracts, and inline acceptance examples.
+          </figcaption>
+          <pre><code># Orders/RefundRules
+
+Determines whether an order refund is permitted within captured funds.
+
+## Permissions
+- Only: `pure`
+
+## Limits
+- Overflow: checked
+
+## Behavior
+
+### `can_refund(amount_cents: int, captured_cents: int, refunded_cents: int) -&gt; bool`
+
+Returns `true` iff `amount_cents` is positive and fits within remaining funds.
+
+- Given `0 &lt;= refunded_cents &lt;= captured_cents`
+- When `amount_cents &lt;= 0`, returns `result == false`
+- Returns `result == (amount_cents &gt; 0 and amount_cents &lt;= captured_cents - refunded_cents)`
+
+| amount_cents | captured_cents | refunded_cents | returns |
+| --- | --- | --- | --- |
+| 500 | 1000 | 0 | true |
+| 1500 | 1000 | 0 | false |
+| 0 | 1000 | 0 | false |</code></pre>
+        </figure>
+
+        <h3>3.1 Conformance Levels</h3>
+        <p>
+          To allow new language ecosystems to adopt VerifiedMark incrementally while guaranteeing strict interoperability, Core <code>v0.1</code> defines two cumulative conformance levels:
+        </p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Level</th>
+                <th>Normative Surface</th>
+                <th>Verification Guarantees</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-num">Level 1</td>
+                <td><code>## Permissions</code>, <code>## Limits</code> (<code>Overflow</code>), <code>## Behavior</code>, BDD contracts (<code>Given</code> / <code>When</code> / <code>Returns</code>), expression grammar, inline GFM tables</td>
+                <td>Static capability checks, checked arithmetic proofs, anti-cheat SMT contract proofs, concrete table execution, structured JSON verdicts</td>
+              </tr>
+              <tr>
+                <td class="td-num">Level 2</td>
+                <td>Everything in Level 1 plus <code>## Constants</code>, <code>## Invariants</code>, <code>#### Case</code> &amp; <code>@file(...)</code>, <code>#### Fuzz</code>, <code>#### Simulate</code>, Mermaid diagrams (<code>stateDiagram-v2</code>, <code>sequenceDiagram</code>, <code>flowchart</code>), <code>## Tests</code> &amp; <code>## Expect Failure</code></td>
+                <td>Cross-function invariant propagation, closed-world FSM &amp; topology checks, seeded fuzzing, replay-deterministic chaos sweeps, negative proof suites</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- § 4 -->
+      <section id="sec-architecture" class="wp-section">
+        <h2><span class="wp-sec-num">§ 4</span> The Two-Layer Profile Architecture</h2>
+        <p>
+          A common failure mode of cross-language standards is either over-specifying a single runtime's quirks in the core document or letting every tool invent an incompatible dialect. VerifiedMark avoids both pitfalls by separating <strong>Canonical Ecosystem Profiles</strong> (maintained tool-agnostically inside <code>verifiedmark/profiles/</code>) from <strong>Implementing Toolchains</strong> (which live in their own repositories and document CLI flags, diagnostic IDs, proof caches, and code generators locally).
+        </p>
+
+        <figure class="wp-figure">
+          <div class="wp-figure-plate">
+            <svg class="wp-svg" viewBox="0 0 760 286" role="img" aria-label="Fig. 1: Two-layer architecture of VerifiedMark showing Core v0.1 at the base, canonical ecosystem profiles in the middle, and implementing toolchains on top">
+              <defs>
+                <marker id="wp-arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--ink-muted)" />
+                </marker>
+              </defs>
+
+              <rect x="4" y="4" width="752" height="278" rx="2" fill="none" stroke="var(--rule-strong)" stroke-width="1" />
+              <rect x="9" y="9" width="742" height="268" rx="1" fill="none" stroke="var(--rule)" stroke-width="0.7" />
+
+              <text x="380" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="var(--ink-muted)">VERIFIEDMARK LAYERED STANDARDIZATION MODEL</text>
+
+              <!-- Top Layer: Implementing Toolchains -->
+              <rect x="26" y="44" width="218" height="62" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15" />
+              <text x="135" y="64" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="600" fill="var(--ink)">Terrane</text>
+              <text x="135" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-secondary)">*.trn.md · 11-pass .wasm · AOT</text>
+              <text x="135" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="11" fill="var(--ink-muted)">CLI, MCP, Cranelift, SimHosts</text>
+
+              <rect x="271" y="44" width="218" height="62" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15" />
+              <text x="380" y="64" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="600" fill="var(--ink)">Floorplan</text>
+              <text x="380" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-secondary)">*.cs.md · Roslyn FP0001-0004</text>
+              <text x="380" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="11" fill="var(--ink-muted)">dotnet fp, .floorplan-cache, *.g.cs</text>
+
+              <rect x="516" y="44" width="218" height="62" rx="3" fill="var(--sheet)" stroke="var(--rule-strong)" stroke-width="1.1" stroke-dasharray="4 3" />
+              <text x="625" y="64" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="600" fill="var(--ink-secondary)">Future Verifiers</text>
+              <text x="625" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">*.rs.md · *.ts.md · *.go.md</text>
+              <text x="625" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="11" fill="var(--ink-muted)">Rust, TypeScript, Go toolchains</text>
+
+              <!-- Connectors Top -> Middle -->
+              <line x1="135" y1="106" x2="135" y2="128" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-up)" />
+              <line x1="380" y1="106" x2="380" y2="128" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-up)" />
+              <line x1="625" y1="106" x2="625" y2="128" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#wp-arr-up)" />
+
+              <!-- Middle Layer: Canonical Ecosystem Profiles -->
+              <rect x="26" y="130" width="218" height="58" rx="3" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="1.25" />
+              <text x="135" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="var(--sage)">profiles/wasm.md</text>
+              <text x="135" y="167" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-wasm/0.1</text>
+              <text x="135" y="181" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="var(--ink-secondary)">Limits · Deps · Routes · WIT</text>
+
+              <rect x="271" y="130" width="218" height="58" rx="3" fill="var(--slate-soft)" stroke="var(--slate)" stroke-width="1.25" />
+              <text x="380" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="var(--slate)">profiles/dotnet.md</text>
+              <text x="380" y="167" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-dotnet/0.1</text>
+              <text x="380" y="181" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="var(--ink-secondary)">decimal · record struct · *.g.cs</text>
+
+              <rect x="516" y="130" width="218" height="58" rx="3" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.15" stroke-dasharray="4 3" />
+              <text x="625" y="150" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="var(--ochre)">profiles/{rust,ts,...}.md</text>
+              <text x="625" y="167" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">Future Ecosystem Profiles</text>
+              <text x="625" y="181" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" fill="var(--ink-secondary)">Tool-agnostic host bindings</text>
+
+              <!-- Connectors Middle -> Core -->
+              <line x1="135" y1="188" x2="135" y2="208" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-up)" />
+              <line x1="380" y1="188" x2="380" y2="208" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-up)" />
+              <line x1="625" y1="188" x2="625" y2="208" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#wp-arr-up)" />
+
+              <!-- Base Layer: VerifiedMark Core v0.1 -->
+              <rect x="26" y="210" width="708" height="54" rx="3" fill="var(--wax-soft)" stroke="var(--wax)" stroke-width="1.5" />
+              <text x="380" y="232" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="15" font-weight="600" fill="var(--wax)">VerifiedMark Core Specification (SPEC.md · verifiedmark-core/0.1)</text>
+              <text x="380" y="251" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">GFM Grammar · Permissions · Given/When/Returns · Invariants · Overflow · Mermaid · Fuzz · Anti-Cheat Oracle</text>
+            </svg>
+          </div>
+          <figcaption class="wp-figcaption">
+            <span class="listing-label">Fig. 1</span>
+            VerifiedMark separates the portable Core specification (<code>SPEC.md</code>), tool-agnostic canonical ecosystem profiles (<code>profiles/</code>), and concrete implementing toolchains so verifiers within the same language ecosystem share one specification dialect.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- § 5 -->
+      <section id="sec-pipeline" class="wp-section">
+        <h2><span class="wp-sec-num">§ 5</span> Verification Oracle &amp; Diagnostic Contract</h2>
+        <p>
+          Conforming verifiers execute a deterministic nine-stage pipeline—<code>parse</code> &rarr; <code>dependencies</code> &rarr; <code>check</code> &rarr; <code>capabilities</code> &rarr; <code>export</code> &rarr; <code>proof</code> &rarr; <code>budget</code> &rarr; <code>scenario</code> &rarr; <code>simulate</code>—short-circuiting on the first violation unless a negative test suite declares a matching <code>## Expect Failure</code> stage. Whenever an SMT solver (such as Z3<sup class="cite"><a href="#ref-z3">[4]</a></sup> operating over SMT-LIB2<sup class="cite"><a href="#ref-smtlib">[5]</a></sup>), fuzzer, or chaos simulator refutes a specification, machine-readable JSON output MUST return a concrete witness so autonomous agents can repair defects without human triage:
+        </p>
+
+        <figure class="listing">
+          <figcaption class="listing-cap">
+            <span class="listing-label">Listing 2</span>
+            Normative JSON diagnostic and counterexample witness emitted upon SMT proof refutation.
+          </figcaption>
+          <pre><code>{
+  "passed": false,
+  "stage": "proof",
+  "message": "can_refund violated postcondition: amount_cents &lt;= 0 =&gt; result == false",
+  "witness": {
+    "amount_cents": "0",
+    "captured_cents": "100",
+    "refunded_cents": "0",
+    "result": "true"
+  }
+}</code></pre>
+        </figure>
+      </section>
+
+      <!-- § 6 -->
+      <section id="sec-profiles" class="wp-section">
+        <h2><span class="wp-sec-num">§ 6</span> Canonical Ecosystem Profiles</h2>
+        <p>
+          Two canonical profiles ship alongside VerifiedMark Core <code>v0.1</code>, proving that the Core grammar generalizes cleanly across dramatically different runtimes—from zero-GC WebAssembly sandboxes to enterprise .NET builds:
+        </p>
+
+        <div class="profile-grid">
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>WebAssembly Profile</h3>
+              <span class="profile-badge">verifiedmark-wasm/0.1</span>
+            </div>
+            <p>
+              Extends Core Level 2 with indexed <code>buf</code> &amp; cross-package <code>ns::Type</code> types, Wasm <code>## Limits</code> (<code>Profile</code>, <code>Wasm size</code>, <code>Memory</code>, <code>Fuel</code>, <code>Overflow: bv64</code>), BLAKE3-pinned &amp; capability-attenuated <code>## Dependencies</code>, <code>## Includes</code>, <code>## Entrypoint</code>, <code>## Routes</code>, and <code>.wit</code><sup class="cite"><a href="#ref-wit">[6]</a></sup> world export.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/wasm.md"><code>profiles/wasm.md</code></a> ·
+              Tool: <a href="https://github.com/bradwestness/terrane">Terrane</a> (<code>*.trn.md</code>)
+            </div>
+          </div>
+
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>.NET / C# Profile</h3>
+              <span class="profile-badge">verifiedmark-dotnet/0.1</span>
+            </div>
+            <p>
+              Extends Core Level 1 + FSM with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> via exact Z3 <code>Real</code>, <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>), path-sensitive signed overflow rules, four idiomatic C# FSM signatures, and <code>*.g.cs</code> analyzer coverage rules.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/dotnet.md"><code>profiles/dotnet.md</code></a> ·
+              Tool: <a href="https://github.com/bradwestness/Floorplan">Floorplan</a> (<code>*.cs.md</code>)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- § 7 -->
+      <section id="sec-conformance" class="wp-section">
+        <h2><span class="wp-sec-num">§ 7</span> Conformance Suite &amp; Reference Implementations</h2>
+        <p>
+          The repository ships a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> containing valid Core documents, profile-specific specimens, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter shadowing, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
+        </p>
+        <ul class="wp-list">
+          <li><strong><a href="https://github.com/bradwestness/terrane">Terrane</a></strong> (<code>*.trn.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 2) + <code>verifiedmark-wasm/0.1</code> with an 11-pass self-hosted WebAssembly compiler, Cranelift AOT backend, and 79 verified corpus modules.</li>
+          <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 1 + FSM) + <code>verifiedmark-dotnet/0.1</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental source generation, and disk-cached Z3 verification.</li>
+        </ul>
+      </section>
+
+      <!-- § 8 -->
+      <section id="sec-references" class="wp-section">
+        <h2><span class="wp-sec-num">§ 8</span> References</h2>
+        <ol class="ref-list">
+          <li id="ref-rfc2119">S. Bradner, <em>&ldquo;Key words for use in RFCs to Indicate Requirement Levels,&rdquo;</em> <a href="https://www.rfc-editor.org/rfc/rfc2119">RFC 2119</a>, IETF, 1997.</li>
+          <li id="ref-commonmark">John MacFarlane, <a href="https://spec.commonmark.org/"><em>CommonMark Specification</em></a>, Version 0.31.2.</li>
+          <li id="ref-gfm">GitHub, <a href="https://github.github.com/gfm/"><em>GitHub Flavored Markdown Spec</em></a>, Version 0.29-gfm.</li>
+          <li id="ref-z3">Leonardo de Moura &amp; Nikolaj Bj&oslash;rner, <em>&ldquo;Z3: An Efficient SMT Solver,&rdquo;</em> TACAS 2008, LNCS 4963, pp. 337–340; <a href="https://github.com/Z3Prover/z3">Z3Prover/z3</a>.</li>
+          <li id="ref-smtlib">Clark Barrett, Pascal Fontaine, &amp; Cesare Tinelli, <a href="https://smt-lib.org/"><em>The SMT-LIB Standard</em></a>, Version 2.6.</li>
+          <li id="ref-wit">Bytecode Alliance, <a href="https://component-model.bytecodealliance.org/design/wit.html"><em>WebAssembly Interface Types (WIT) &amp; Component Model</em></a>.</li>
+          <li id="ref-terrane">Brad Westness, <a href="https://terrane.westness.cc/"><em>Terrane — Agent-First, SMT-Verified Systems Language</em></a> (<a href="https://github.com/bradwestness/terrane">GitHub</a>).</li>
+          <li id="ref-floorplan">Brad Westness, <a href="https://floorplan.westness.cc/"><em>Floorplan — VerifiedMark Toolkit for .NET / C#</em></a> (<a href="https://github.com/bradwestness/Floorplan">GitHub</a>).</li>
+        </ol>
+      </section>
+
+      <footer class="colophon">
+        <img class="colophon-seal" src="assets/seal.svg" alt="" width="56" height="56" aria-hidden="true" />
+        <div class="colophon-text">
+          <p>
+            Set in Newsreader &amp; IBM Plex Mono on archival stationery styling. VerifiedMark is open-source under the MIT License.
+          </p>
+          <div class="colophon-links">
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">SPEC.md</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md">EXTENSIONS.md</a>
+            <a href="https://github.com/bradwestness/verifiedmark/wiki">Wiki</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/ROADMAP.md">Roadmap</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/CHANGELOG.md">Changelog</a>
+            <a href="https://westness.cc">westness.cc</a>
+          </div>
+        </div>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var root = document.documentElement;
+        var current = root.getAttribute("data-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var next = current ? (current === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("vm-theme", next); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
