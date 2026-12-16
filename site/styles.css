@@ -1,0 +1,857 @@
+/* VerifiedMark — Archival Cotton Stationery & Wax Seal Academic Whitepaper
+ * Light theme: heavy cotton-rag stationery (#fbf8f1) resting on warm desk parchment (#ebe4d6),
+ *              iron-gall ink (#1e1a16), sealing-wax crimson rubrication (#8f2421).
+ * Dark theme:  warm candlelit library desk (#141210 / #1e1a16) with burnished wax crimson (#d96b60).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --desk: #e9e1d2;
+  --sheet: #fbf8f1;
+  --sheet-tint: #f3ede0;
+  --sheet-code: #efe8d8;
+
+  --ink: #1e1a16;
+  --ink-secondary: #463e35;
+  --ink-muted: #706557;
+
+  --rule: #d5cab6;
+  --rule-strong: #9c8d75;
+
+  --wax: #8f2421;
+  --wax-hover: #6c1816;
+  --wax-soft: rgba(143, 36, 33, 0.085);
+
+  --sage: #2b5944;
+  --sage-soft: rgba(43, 89, 68, 0.1);
+
+  --ochre: #875e1a;
+  --ochre-soft: rgba(135, 94, 26, 0.1);
+
+  --slate: #354f63;
+  --slate-soft: rgba(53, 79, 99, 0.1);
+
+  --sheet-shadow:
+    0 1px 2px rgba(30, 26, 22, 0.06),
+    0 14px 36px rgba(30, 26, 22, 0.08);
+
+  --font-serif: "Newsreader", "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 4px;
+}
+
+[data-theme="dark"] {
+  --desk: #13110e;
+  --sheet: #1d1915;
+  --sheet-tint: #25201b;
+  --sheet-code: #161310;
+
+  --ink: #ebe2d1;
+  --ink-secondary: #ccc1ac;
+  --ink-muted: #988b76;
+
+  --rule: #3a3228;
+  --rule-strong: #635645;
+
+  --wax: #dc7064;
+  --wax-hover: #ea8c80;
+  --wax-soft: rgba(220, 112, 100, 0.13);
+
+  --sage: #75b093;
+  --sage-soft: rgba(117, 176, 147, 0.14);
+
+  --ochre: #d4a857;
+  --ochre-soft: rgba(212, 168, 87, 0.14);
+
+  --slate: #82aac8;
+  --slate-soft: rgba(130, 170, 200, 0.14);
+
+  --sheet-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.25rem;
+}
+
+body {
+  margin: 0;
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(143, 36, 33, 0.045), transparent 46%),
+    radial-gradient(circle at 85% 100%, rgba(135, 94, 26, 0.045), transparent 48%);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17.5px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--wax);
+  text-decoration: underline;
+  text-decoration-color: rgba(143, 36, 33, 0.36);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+[data-theme="dark"] a {
+  text-decoration-color: rgba(220, 112, 100, 0.45);
+}
+
+a:hover {
+  color: var(--wax-hover);
+  text-decoration-color: currentColor;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+code {
+  font-size: 0.82em;
+  background: var(--sheet-code);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.08em 0.32em;
+  color: var(--ink);
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* ==========================================================================
+   Running Folio Bar (Minimal Academic Header)
+   ========================================================================== */
+
+.folio-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--sheet) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.folio-bar-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0.58rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+.folio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--ink);
+  margin-right: auto;
+}
+
+.folio-brand:hover {
+  color: var(--wax);
+}
+
+.folio-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.04rem;
+  letter-spacing: 0.05em;
+  font-variant-caps: small-caps;
+}
+
+.folio-doc-id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  border-left: 1px solid var(--rule);
+  padding-left: 0.6rem;
+}
+
+.folio-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.folio-nav a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.folio-nav a:hover {
+  color: var(--wax);
+  text-decoration: underline;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--rule-strong);
+  color: var(--wax);
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+/* ==========================================================================
+   Cotton Stationery Whitepaper Sheet
+   ========================================================================== */
+
+.desk {
+  padding: 2.25rem 1.25rem 4rem;
+}
+
+.paper {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--sheet-shadow);
+  padding: 3.4rem 4.25rem 3.25rem;
+}
+
+/* Subtle engraved stationery inner frame */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--rule);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Whitepaper Masthead, Wax Seal & Abstract
+   ========================================================================== */
+
+.paper-head {
+  text-align: center;
+  padding-bottom: 1.85rem;
+  border-bottom: 3px double var(--rule-strong);
+  margin-bottom: 1.9rem;
+}
+
+.seal-wrap {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.seal-img {
+  display: block;
+  width: 118px;
+  height: 118px;
+  margin: 0 auto;
+}
+
+.paper-kicker {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wax);
+}
+
+.paper-head h1 {
+  margin: 0 auto 0.65rem;
+  max-width: 24ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.95rem, 3.6vw, 2.65rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.paper-subtitle {
+  margin: 0 auto 1.15rem;
+  max-width: 56ch;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.paper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-bottom: 1.35rem;
+}
+
+.paper-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.48rem 0.92rem;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--rule-strong);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-wax {
+  background: var(--wax);
+  border-color: var(--wax);
+  color: #fbf8f1;
+}
+
+.btn-wax:hover {
+  background: var(--wax-hover);
+  border-color: var(--wax-hover);
+  color: #fbf8f1;
+}
+
+[data-theme="dark"] .btn-wax {
+  background: #9a2925;
+  border-color: #b83c36;
+  color: #fbf8f1;
+}
+
+[data-theme="dark"] .btn-wax:hover {
+  background: #b53630;
+  border-color: #d4524b;
+  color: #fbf8f1;
+}
+
+.btn-paper {
+  background: var(--sheet-tint);
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+.btn-paper:hover {
+  background: var(--sheet);
+  color: var(--wax);
+  border-color: var(--wax);
+}
+
+/* Academic Abstract */
+.abstract {
+  margin: 0 auto 2rem;
+  max-width: 60ch;
+  padding: 1.15rem 1.5rem;
+  background: var(--sheet-tint);
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+
+.abstract-label {
+  margin: 0 0 0.45rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wax);
+}
+
+.abstract p {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.64;
+  color: var(--ink-secondary);
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* Compact 2-Column Contents Strip */
+.toc-box {
+  margin: 0 0 2.4rem;
+  padding: 1rem 1.3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+
+.toc-title {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.toc-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+}
+
+.toc-grid a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.toc-grid a:hover {
+  color: var(--wax);
+  text-decoration: underline;
+}
+
+.toc-sec {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--wax);
+  min-width: 1.6em;
+}
+
+/* ==========================================================================
+   Whitepaper Sections, Theorems & Code Exhibits
+   ========================================================================== */
+
+.wp-section {
+  margin-bottom: 2.55rem;
+}
+
+.wp-section h2 {
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.wp-sec-num {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--wax);
+}
+
+.wp-section h3 {
+  margin: 1.45rem 0 0.55rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wp-section p {
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+
+.wp-list {
+  margin: 0 0 1.1rem;
+  padding-left: 1.35rem;
+}
+
+.wp-list li {
+  margin-bottom: 0.45rem;
+  color: var(--ink);
+}
+
+/* Formal Theorem / Invariant Callout Boxes */
+.theorem-box {
+  margin: 1.25rem 0;
+  padding: 0.95rem 1.2rem;
+  background: var(--wax-soft);
+  border-left: 3px solid var(--wax);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.theorem-head {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--wax);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.03em;
+}
+
+.theorem-box p {
+  margin: 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* Academic Booktabs Tables */
+.table-wrap {
+  margin: 1.25rem 0 1.4rem;
+  overflow-x: auto;
+}
+
+table.booktabs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91rem;
+  line-height: 1.48;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+table.booktabs thead th {
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  border-bottom: 1px solid var(--ink);
+  background: var(--sheet-tint);
+}
+
+table.booktabs tbody td {
+  padding: 0.58rem 0.7rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+table.booktabs tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.td-num {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--wax);
+  white-space: nowrap;
+}
+
+/* Listing / Code Exhibits */
+.listing {
+  margin: 1.3rem 0 1.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--sheet);
+}
+
+.listing-cap {
+  padding: 0.52rem 0.95rem;
+  background: var(--sheet-tint);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.listing-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--wax);
+  margin-right: 0.55rem;
+}
+
+.listing pre {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  background: var(--sheet-code);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  color: var(--ink);
+}
+
+/* Engraved Whitepaper Figure */
+.wp-figure {
+  margin: 1.45rem 0 1.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  overflow: hidden;
+}
+
+.wp-figure-plate {
+  padding: 1rem 1.1rem 0.85rem;
+  background: var(--sheet);
+}
+
+.wp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wp-figcaption {
+  padding: 0.72rem 1.1rem 0.85rem;
+  background: var(--sheet-tint);
+  border-top: 1px solid var(--rule);
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* Profile Cards Grid */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin: 1.25rem 0;
+}
+
+.profile-card {
+  padding: 1.05rem 1.15rem;
+  background: var(--sheet-tint);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.profile-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.profile-card h3 {
+  margin: 0;
+  font-size: 1.06rem;
+}
+
+.profile-badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  color: var(--wax);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+}
+
+.profile-card p {
+  margin: 0 0 0.65rem;
+  font-size: 0.93rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.profile-meta {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Citations & References */
+sup.cite {
+  font-size: 0.72em;
+  line-height: 0;
+  margin-left: 1px;
+}
+
+sup.cite a {
+  text-decoration: none;
+  color: var(--wax);
+}
+
+.ref-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+  font-size: 0.92rem;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+}
+
+.ref-list li {
+  margin-bottom: 0.5rem;
+}
+
+/* Sealed Whitepaper Colophon */
+.colophon {
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 3px double var(--rule-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.colophon-seal {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.colophon-text p {
+  margin: 0 0 0.35rem;
+  font-style: italic;
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+.colophon-links a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.colophon-links a:hover {
+  color: var(--wax);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 780px) {
+  .desk {
+    padding: 1.1rem 0.65rem 2.75rem;
+  }
+
+  .paper {
+    padding: 2.2rem 1.55rem 2rem;
+  }
+
+  .paper::before {
+    inset: 6px;
+  }
+
+  .toc-grid,
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .folio-doc-id {
+    display: none;
+  }
+
+  .folio-nav {
+    gap: 0.7rem;
+  }
+
+  .colophon {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .colophon-links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .folio-bar-inner {
+    padding: 0.5rem 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .folio-title {
+    font-size: 0.92rem;
+  }
+
+  .folio-nav {
+    gap: 0.55rem;
+    font-size: 0.74rem;
+  }
+
+  .folio-nav a[href*="EXTENSIONS.md"] {
+    display: none;
+  }
+
+  .abstract {
+    padding: 1rem 1.05rem;
+  }
+
+  .abstract p {
+    text-align: left;
+  }
+}

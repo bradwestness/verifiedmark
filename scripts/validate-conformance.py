@@ -15,7 +15,9 @@ CORE_H2 = {
     "constants",
     "invariants",
     "limits",
+    "bindings",
     "behavior",
+    "interface",
     "tests",
     "expect failure",
     "state machine",
@@ -24,12 +26,17 @@ CORE_H2 = {
 }
 
 MULTI_H2_PREFIXES = ("sequence:",)
+PROFILE_EXTRA_H2: dict[str, set[str]] = {
+    "wasm": {"dependencies", "includes", "entrypoint", "routes"},
+    "dotnet": set(),
+}
 SIG_RE = re.compile(r"^`([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)\s*->\s*([^`]+)`$")
 FILE_REF_RE = re.compile(r'@file\("([^"]*)"\)')
 
 
-def check_core_doc(text: str) -> list[str]:
-    """Return a list of VerifiedMark Core v0.1 violations for a specification document."""
+def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
+    """Return a list of VerifiedMark Core v0.1 (plus optional profile) violations."""
+    allowed_h2 = CORE_H2 | (extra_h2 or set())
     errors: list[str] = []
     if text.startswith("\ufeff"):
         text = text[1:]
@@ -41,6 +48,7 @@ def check_core_doc(text: str) -> list[str]:
     h1_count = 0
     seen_h2: set[str] = set()
     has_behavior = False
+    has_interface = False
     has_tests = False
     section = ""
 
@@ -71,19 +79,21 @@ def check_core_doc(text: str) -> list[str]:
             low = heading.lower()
             is_multi = low == "sequence" or low.startswith(MULTI_H2_PREFIXES) or low in ("state machine", "states")
             if not is_multi:
-                if low not in CORE_H2:
-                    errors.append(f"line {idx}: unknown Core H2 section '{heading}'")
+                if low not in allowed_h2:
+                    errors.append(f"line {idx}: unknown H2 section '{heading}'")
                 elif low in seen_h2:
-                    errors.append(f"line {idx}: duplicate Core H2 section '{heading}'")
+                    errors.append(f"line {idx}: duplicate H2 section '{heading}'")
                 seen_h2.add(low)
             if low == "behavior":
                 has_behavior = True
+            elif low == "interface":
+                has_interface = True
             elif low == "tests":
                 has_tests = True
             section = low
             continue
 
-        if stripped.startswith("### ") and section in ("behavior", "tests"):
+        if stripped.startswith("### ") and section in ("behavior", "interface", "tests"):
             sig = stripped[4:].strip()
             m = SIG_RE.match(sig)
             if not m:
@@ -104,8 +114,8 @@ def check_core_doc(text: str) -> list[str]:
         errors.append(f"line {fence_start}: unclosed fenced code block")
     if h1_count == 0:
         errors.append("line 1: missing top-level '# <name>' heading")
-    if has_behavior and has_tests:
-        errors.append("document cannot declare both '## Behavior' and '## Tests'")
+    if sum((has_behavior, has_interface, has_tests)) > 1:
+        errors.append("document may declare at most one of '## Behavior', '## Interface', or '## Tests'")
 
     return errors
 
@@ -121,7 +131,21 @@ def check_svg(path: pathlib.Path) -> list[str]:
 def main() -> int:
     failures: list[str] = []
 
-    for req in ("SPEC.md", "EXTENSIONS.md", "README.md", "CHANGELOG.md", "ROADMAP.md", "LICENSE", "assets/seal.svg"):
+    for req in (
+        "SPEC.md",
+        "EXTENSIONS.md",
+        "README.md",
+        "CHANGELOG.md",
+        "ROADMAP.md",
+        "LICENSE",
+        "assets/seal.svg",
+        "profiles/wasm.md",
+        "profiles/dotnet.md",
+        "docs/Home.md",
+        "docs/_Sidebar.md",
+        "site/index.html",
+        "site/styles.css",
+    ):
         if not (ROOT / req).is_file():
             failures.append(f"missing required file: {req}")
 
@@ -142,13 +166,25 @@ def main() -> int:
         if not errs:
             failures.append(f"invalid fixture unexpectedly passed ({path.relative_to(ROOT)})")
 
+    profile_count = 0
+    for profile_name, extra_h2 in PROFILE_EXTRA_H2.items():
+        pfiles = sorted((ROOT / "conformance/profiles" / profile_name).glob("*.md"))
+        if not pfiles:
+            failures.append(f"missing conformance fixtures for profile '{profile_name}'")
+        for path in pfiles:
+            errs = check_core_doc(path.read_text(encoding="utf-8"), extra_h2=extra_h2)
+            if errs:
+                failures.append(f"profile fixture failed ({path.relative_to(ROOT)}): {'; '.join(errs)}")
+            profile_count += 1
+
     if failures:
         for msg in failures:
             print(f"ERROR: {msg}", file=sys.stderr)
         return 1
 
     print(
-        f"conformance ok: {len(valid_files)} valid fixtures passed, "
+        f"conformance ok: {len(valid_files)} valid Core fixtures passed, "
+        f"{profile_count} profile fixtures passed, "
         f"{len(invalid_files)} invalid fixtures rejected, seal.svg valid."
     )
     return 0
