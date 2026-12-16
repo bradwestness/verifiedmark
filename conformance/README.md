@@ -1,9 +1,11 @@
 # VerifiedMark Core v0.1 Conformance Corpus
 
-This directory contains portable, profile-independent Markdown fixtures exercising [`SPEC.md`](../SPEC.md):
+This directory contains portable, profile-independent VerifiedMark fixtures (`*.v.md`) and profile specimens (`*.wasm.v.md`, `*.cs.v.md`) exercising [`SPEC.md`](../SPEC.md):
 
-- `valid/` — Conforming VerifiedMark Core documents that every Core Level 1 / Level 2 parser MUST accept.
-- `invalid/` — Malformed or unsound documents that every conforming parser MUST reject explicitly.
+- `valid/` (`*.v.md`) — Conforming VerifiedMark Core documents that every Core Level 1 / Level 2 parser MUST accept.
+- `invalid/` (`*.v.md`) — Malformed or unsound documents that every conforming parser MUST reject explicitly.
+- `profiles/` (`*.wasm.v.md`, `*.cs.v.md`) — Canonical ecosystem profile fixtures.
+- `reports/` (`*.json`) — Valid and invalid `verifiedmark-report/0.1` JSON fixtures.
 
 Run the structural conformance validator locally:
 

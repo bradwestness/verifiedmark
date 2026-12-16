@@ -29,6 +29,7 @@ from verifiedmark.parser import (
     PROFILE_IDS,
     ParseError,
     ParseResult,
+    infer_profile_from_path,
     parse_document,
     parse_spec,
 )
@@ -70,6 +71,7 @@ __all__ = [
     "SpecStateMachine",
     "__version__",
     "build_report",
+    "infer_profile_from_path",
     "parse_document",
     "parse_spec",
     "validate_report",

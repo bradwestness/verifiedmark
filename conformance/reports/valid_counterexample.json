@@ -21,7 +21,7 @@
     {
       "stage": "proof",
       "severity": "error",
-      "spec": "std/math/clamp.trn.md",
+      "spec": "std/math/clamp.trn.v.md",
       "target": "clamp",
       "line": 14,
       "message": "Postcondition 'result >= lo' falsified.",
