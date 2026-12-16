@@ -3,7 +3,10 @@
 **Status:** Working Draft `v0.1`  
 **Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`)
 
-VerifiedMark is intentionally split into a small, language-agnostic **Core Specification** (`SPEC.md`) and runtime-specific **Profiles** (extensions). This lets completely different ecosystems—such as a self-hosted WebAssembly language (**Terrane**, `*.trn.md`) and a .NET/Roslyn analyzer & Z3 toolkit (**Floorplan**, `*.cs.md`)—share the exact same human authoring experience, contract language, and verification semantics while adding clean, idiomatic bindings for their own runtime.
+VerifiedMark uses a clean two-layer extension architecture:
+
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.1` for WebAssembly or `verifiedmark-dotnet/0.1` for .NET / C#, with future profiles for Rust, TypeScript, and Go). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane** and **Floorplan**) that implement `verifiedmark-core/0.1` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
 
 ---
 
@@ -11,11 +14,11 @@ VerifiedMark is intentionally split into a small, language-agnostic **Core Speci
 
 Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
 
-| Field | Format | Example (Terrane) | Example (Floorplan) |
+| Field | Format | Example (WebAssembly) | Example (.NET / C#) |
 | :--- | :--- | :--- | :--- |
-| **Profile ID** | `<name>-<runtime>/<major>.<minor>` | `terrane-wasm/0.1` | `floorplan-dotnet/0.1` |
+| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.1` | `verifiedmark-dotnet/0.1` |
 | **Core Baseline** | `verifiedmark-core/<version>` + Level | `verifiedmark-core/0.1` (Level 2) | `verifiedmark-core/0.1` (Level 1 + FSM) |
-| **Spec File Suffix** | `*.<ext>.md` | `*.trn.md` | `*.cs.md` |
+| **Spec File Suffix** | `*.<ext>.md` | `*.wasm.md` / `*.trn.md` | `*.cs.md` |
 | **Manifest File** *(optional)* | `_<name>.<ext>.md` | `_plate.trn.md` | *(optional directory policy)* |
 | **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
 
@@ -72,11 +75,20 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 
 ---
 
-## 4. Known Profiles
+## 4. Canonical Profiles & Known Implementations
 
-| Profile | ID | Spec Suffix | Repository |
+### Canonical Language / Runtime Profiles (`profiles/`)
+
+| Ecosystem | Profile ID | Spec Suffix | Canonical Profile Spec |
 | :--- | :--- | :--- | :--- |
-| **Terrane (WebAssembly)** | `terrane-wasm/0.1` | `*.trn.md` | [bradwestness/terrane](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **Floorplan (.NET / Roslyn)** | `floorplan-dotnet/0.1` | `*.cs.md` | [bradwestness/Floorplan](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **WebAssembly** | `verifiedmark-wasm/0.1` | `*.wasm.md` / `*.trn.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
+| **.NET / C#** | `verifiedmark-dotnet/0.1` | `*.cs.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
 
-To register a new Profile, open a Pull Request adding a row to the table above and linking to your Profile specification.
+### Implementing Toolchains
+
+| Project | Implements | Tool Conformance & Bindings |
+| :--- | :--- | :--- |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 1 + FSM) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/VerifiedMark-Profile.md) |
+
+To propose a new canonical ecosystem Profile (such as `profiles/rust.md` for `*.rs.md` or `profiles/typescript.md` for `*.ts.md`) or register a new implementing toolchain, open a Pull Request against this repository.

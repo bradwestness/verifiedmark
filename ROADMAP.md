@@ -3,8 +3,8 @@
 Forward-looking priorities for **VerifiedMark** in **Now / Next / Later** order.
 
 ## Now
-- **Cross-implementation conformance tests:** Wire `conformance/valid/` and `conformance/invalid/` fixtures directly into both Terrane (`*.trn.md`) and Floorplan (`*.cs.md`) CI pipelines so both parsers verify against the exact same Core corpus.
-- **Floorplan Profile alignment:** Publish the formal `floorplan-dotnet/0.1` Profile specification in `Floorplan` and align per-function `#### State Machine` support alongside module-level `## State Machine` / `## States`.
+- **Cross-implementation conformance tests:** Wire `conformance/valid/`, `conformance/invalid/`, and `conformance/profiles/` fixtures directly into Terrane and Floorplan CI pipelines so every verifier tests against the exact same Core and Profile corpus.
+- **Additional canonical ecosystem profiles (`profiles/`):** Author `profiles/rust.md` (`*.rs.md`) and `profiles/typescript.md` (`*.ts.md`) to anchor a family of Floorplan-like verifiers across languages.
 
 ## Next
 - **JSON Schema for VerifiedMark AST & Diagnostic Verdicts:** Publish machine-readable JSON Schemas (`schemas/verdict.schema.json`, `schemas/ast.schema.json`) so editors, CI bots, and MCP coding agents can validate verdicts uniformly across Profiles.
