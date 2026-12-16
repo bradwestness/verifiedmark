@@ -161,6 +161,7 @@ class _SpecParser:
         self._perm_caps: list[str] = []
         self._perm_denied: list[str] = []
         self._overflow = "unbounded"
+        self._has_explicit_overflow = False
         self._limit_directives: dict[str, str] = {}
         self._constants: list[SpecConstant] = []
         self._seen_constants: set[str] = set()
@@ -324,7 +325,7 @@ class _SpecParser:
         if self._section == "header":
             self._description_lines.append(stripped)
         elif self._section == "permissions":
-            self._parse_permissions_line(stripped)
+            self._parse_permissions_line(stripped, idx)
         elif self._section == "constants" and stripped.startswith("- "):
             const, err = parse_constant_bullet(stripped, idx)
             if err:
@@ -342,7 +343,7 @@ class _SpecParser:
             elif inv is not None:
                 self._invariants.append(inv)
         elif self._section == "limits":
-            self._parse_limits_line(stripped)
+            self._parse_limits_line(stripped, idx)
         elif self._section == "bindings":
             binding = parse_binding_bullet(stripped, idx)
             if binding is not None:
@@ -449,32 +450,71 @@ class _SpecParser:
         else:
             self._cur_sub = ""
 
-    def _parse_permissions_line(self, stripped: str) -> None:
+    def _parse_permissions_line(self, stripped: str, idx: int) -> None:
         if not stripped.startswith("- "):
             return
         body = stripped[2:].strip()
-        for prefix, mode in (("Only:", "only"), ("Allow:", "allow"), ("Deny:", "deny")):
+        prefixes = (
+            ("Only:", "only"),
+            ("Allow:", "allow"),
+            ("Allows:", "allow"),
+            ("Deny:", "deny"),
+            ("Denies:", "deny"),
+            ("Forbid:", "deny"),
+            ("Forbids:", "deny"),
+        )
+        for prefix, mode in prefixes:
             if body.startswith(prefix):
                 raw_val = body[len(prefix) :].strip()
-                inner = unwrap_backticks(raw_val) or raw_val
-                caps = [c.strip() for c in inner.split(",") if c.strip()]
-                if mode == "deny":
+                caps = [
+                    cleaned
+                    for part in raw_val.split(",")
+                    if (cleaned := part.strip().strip("`").strip())
+                ]
+                if not caps:
+                    self._err("permission directive must declare at least one capability", line=idx)
+                    return
+                if mode == "only":
+                    if self._perm_mode == "only":
+                        self._err("duplicate '- Only:' permission directive", line=idx)
+                        return
+                    if self._perm_mode == "allow":
+                        self._err("cannot mix '- Only:' and '- Allow:' permission directives", line=idx)
+                        return
+                    self._perm_mode = "only"
+                    self._perm_caps.extend(caps)
+                elif mode == "allow":
+                    if self._perm_mode == "only":
+                        self._err("cannot mix '- Only:' and '- Allow:' permission directives", line=idx)
+                        return
+                    self._perm_mode = "allow"
+                    self._perm_caps.extend(caps)
+                else:
                     self._perm_denied.extend(caps)
                     if self._perm_mode == "unspecified":
                         self._perm_mode = "deny"
-                else:
-                    self._perm_mode = mode
-                    self._perm_caps.extend(caps)
                 return
 
-    def _parse_limits_line(self, stripped: str) -> None:
+    def _parse_limits_line(self, stripped: str, idx: int) -> None:
         if not stripped.startswith("- ") or ":" not in stripped:
             return
         key, val = (p.strip() for p in stripped[2:].split(":", 1))
-        clean_val = unwrap_backticks(val) or val
-        if key.lower() == "overflow":
-            if clean_val.lower() in ("checked", "unbounded", "bv32", "bv64"):
-                self._overflow = clean_val.lower()
+        clean_val = val.strip().strip("`").strip()
+        if key.lower() in ("overflow", "smt mode", "arithmetic"):
+            if self._has_explicit_overflow:
+                self._err("duplicate '- Overflow:' directive in '## Limits'", line=idx)
+                return
+            low = clean_val.lower()
+            if low == "int":
+                low = "unbounded"
+            if low not in ("checked", "unbounded", "bv32", "bv64"):
+                self._err(
+                    f"invalid overflow mode '{clean_val}'; expected one of: unbounded, int, checked, bv32, bv64",
+                    line=idx,
+                )
+                return
+            self._overflow = low
+            self._has_explicit_overflow = True
         else:
             self._limit_directives[key] = clean_val
 

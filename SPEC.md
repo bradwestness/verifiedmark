@@ -89,6 +89,8 @@ A specification document **MUST** contain at most one of `## Behavior`, `## Inte
 | `- Allow: <list>` | `Allows` | Adds capabilities to the allowlist. |
 | `- Deny: <list>` | `Denies`, `Forbid`, `Forbids` | Explicitly forbids capabilities (takes precedence over allow). |
 
+A document **MUST NOT** declare duplicate `- Only:` directives, mix `- Only:` with `- Allow:`/`- Allows:`, or declare an empty capability list.
+
 ### 4.2 Standard Capability Vocabulary
 
 | Canonical Capability | Accepted Aliases | Meaning |
@@ -248,6 +250,8 @@ From **highest** to **lowest** precedence:
 | | `unbounded` *(alias: `int`)* | Verifies contracts over mathematical unbounded integers. |
 
 Profiles **MAY** define additional overflow modes (such as `bv64` / `wrapping`) and numeric resource ceilings (such as binary size, memory, or fuel), which **MUST** compose monotonically with ancestor manifests.
+
+Unknown, empty, or duplicate `- Overflow:` directives **MUST** be rejected at parse time so typos can never silently degrade overflow checking to `unbounded`.
 
 ---
 
