@@ -218,6 +218,32 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             1,
         )
 
+    def test_permissions_aliases_and_strict_directive_validation(self) -> None:
+        doc = parse_spec(
+            "# Demo/Perms\n\n"
+            "## Permissions\n"
+            "- Allows: `clock`\n"
+            "- Forbid: `net`, `fs`\n\n"
+            "## Limits\n"
+            "- Overflow: int\n\n"
+            "## Behavior\n\n"
+            "### `ok() -> bool`\n"
+            "- Returns `result == true`\n"
+        )
+        self.assertEqual(doc.permissions.mode, "allow")
+        self.assertEqual(doc.permissions.capabilities, ["clock"])
+        self.assertEqual(doc.permissions.denied, ["net", "fs"])
+        self.assertEqual(doc.limits.overflow, "unbounded")
+
+        for bad in (
+            "# Bad/EmptyPerm\n## Permissions\n- Only: ``\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
+            "# Bad/DupOnly\n## Permissions\n- Only: `pure`\n- Only: `clock`\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
+            "# Bad/MixAllowOnly\n## Permissions\n- Allow: `clock`\n- Only: `pure`\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
+            "# Bad/EmptyOverflow\n## Limits\n- Overflow: ``\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
+        ):
+            res = parse_document(bad)
+            self.assertFalse(res.passed, bad)
+
 
 if __name__ == "__main__":
     unittest.main()
