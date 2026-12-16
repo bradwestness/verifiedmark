@@ -77,7 +77,7 @@ class VerifiedMarkParserTests(unittest.TestCase):
                     parse_spec(path.read_text(encoding="utf-8"), spec_path=path.name)
 
     def test_profile_fixtures_parse_with_matching_profile(self) -> None:
-        for profile in ("wasm", "dotnet"):
+        for profile in ("wasm", "dotnet", "rust"):
             for path in sorted((ROOT / "conformance/profiles" / profile).glob("*.v.md")):
                 with self.subTest(profile=profile, fixture=path.name):
                     self.assertEqual(infer_profile_from_path(path.name), profile)
@@ -164,7 +164,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 10)
+        self.assertEqual(report["summary"]["specs_checked"], 13)
 
         wasm_out = io.StringIO()
         wasm_code = run_check(
