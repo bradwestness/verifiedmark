@@ -164,7 +164,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 9)
+        self.assertEqual(report["summary"]["specs_checked"], 10)
 
         wasm_out = io.StringIO()
         wasm_code = run_check(

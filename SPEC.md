@@ -208,11 +208,15 @@ From **highest** to **lowest** precedence:
 | 3 | Unary | `!`, `not`, `-` | Logical negation and unary minus. |
 | 4 | Multiplicative | `*`, `/`, `%` | Left-associative. |
 | 5 | Additive | `+`, `-` | Left-associative. |
-| 6 | Ordering & Predicates | `<`, `<=`, `>`, `>=` (chainable); `<e> is [not] <Variant>`; `<e> between <lo> and <hi>` | Chained ordering comparisons (`0 <= x <= n`) desugar to `(0 <= x) and (x <= n)`. |
-| 7 | Equality | `==`, `!=` (non-chaining) | Lower precedence than ordering so boolean equivalences like `is_positive(x) == x > 0` parse cleanly. |
-| 8 | Conjunction | `and`, `&&` | Left-associative, short-circuiting. |
-| 9 | Disjunction | `or`, `\|\|` | Left-associative, short-circuiting. |
-| 10 | Implication | `implies`, `=>` | Right-associative, short-circuiting. |
+| 6 | Shift | `<<`, `>>` | Left-associative integer left shift and arithmetic right shift. |
+| 7 | Bitwise AND | `&` | Left-associative integer bitwise AND (higher precedence than comparisons so `x & 1 == 0` parses as `(x & 1) == 0`). |
+| 8 | Bitwise XOR | `^` | Left-associative integer bitwise XOR. |
+| 9 | Bitwise OR | `\|` | Left-associative integer bitwise OR. |
+| 10 | Ordering & Predicates | `<`, `<=`, `>`, `>=` (chainable); `<e> is [not] <Variant>`; `<e> between <lo> and <hi>` | Chained ordering comparisons (`0 <= x <= n`) desugar to `(0 <= x) and (x <= n)`. |
+| 11 | Equality | `==`, `!=` (non-chaining) | Lower precedence than ordering so boolean equivalences like `is_positive(x) == x > 0` parse cleanly. |
+| 12 | Conjunction | `and`, `&&` | Left-associative, short-circuiting. |
+| 13 | Disjunction | `or`, `\|\|` | Left-associative, short-circuiting. |
+| 14 | Implication | `implies`, `=>` | Right-associative, short-circuiting. |
 
 **Built-In Contract Primitives:**
 
