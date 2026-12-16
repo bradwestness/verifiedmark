@@ -56,6 +56,7 @@ def main() -> int:
         "assets/seal.svg",
         "profiles/wasm.md",
         "profiles/dotnet.md",
+        "profiles/rust.md",
         "schemas/ast.v0.1.schema.json",
         "schemas/verify-report.v0.1.schema.json",
         "schemas/oracle-mcp.v0.1.schema.json",
@@ -101,7 +102,7 @@ def main() -> int:
             failures.append(f"invalid fixture unexpectedly passed ({path.relative_to(ROOT)})")
 
     profile_count = 0
-    for profile_name, pattern in (("wasm", "*.wasm.v.md"), ("dotnet", "*.cs.v.md")):
+    for profile_name, pattern in (("wasm", "*.wasm.v.md"), ("dotnet", "*.cs.v.md"), ("rust", "*.rs.v.md")):
         pfiles = sorted((ROOT / "conformance/profiles" / profile_name).glob(pattern))
         if not pfiles:
             failures.append(f"missing conformance fixtures for profile '{profile_name}'")

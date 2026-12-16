@@ -84,6 +84,7 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 | :--- | :--- | :--- | :--- |
 | **WebAssembly** | `verifiedmark-wasm/0.1` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
 | **.NET / C#** | `verifiedmark-dotnet/0.1` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
+| **Rust** | `verifiedmark-rust/0.1` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
 
 ### Implementing Toolchains
 
@@ -91,5 +92,6 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 | :--- | :--- | :--- |
 | **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-rust/0.1` | [Plimsoll](https://plimsoll.westness.cc) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/rust.md` for `*.rs.v.md` or `profiles/typescript.md` for `*.ts.v.md`) or register a new implementing toolchain, open a Pull Request against this repository.

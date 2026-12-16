@@ -60,12 +60,14 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "core": frozenset(),
     "wasm": frozenset({"dependencies", "includes", "entrypoint", "routes"}),
     "dotnet": frozenset(),
+    "rust": frozenset({"dependencies"}),
 }
 
 PROFILE_IDS: dict[str, str] = {
     "core": "verifiedmark-core/0.1",
     "wasm": "verifiedmark-wasm/0.1",
     "dotnet": "verifiedmark-dotnet/0.1",
+    "rust": "verifiedmark-rust/0.1",
 }
 
 
@@ -76,6 +78,8 @@ def infer_profile_from_path(path: str | None) -> str:
     lower = path.lower()
     if lower.endswith(".cs.v.md"):
         return "dotnet"
+    if lower.endswith(".rs.v.md"):
+        return "rust"
     if lower.endswith((".wasm.v.md", ".trn.v.md")):
         return "wasm"
     return "core"
@@ -507,9 +511,11 @@ class _SpecParser:
             low = clean_val.lower()
             if low == "int":
                 low = "unbounded"
-            if low not in ("checked", "unbounded", "bv32", "bv64"):
+            elif low == "wrapping":
+                low = "bv"
+            if low not in ("checked", "unbounded", "bv", "bv32", "bv64"):
                 self._err(
-                    f"invalid overflow mode '{clean_val}'; expected one of: unbounded, int, checked, bv32, bv64",
+                    f"invalid overflow mode '{clean_val}'; expected one of: unbounded, int, checked, bv, wrapping, bv32, bv64",
                     line=idx,
                 )
                 return

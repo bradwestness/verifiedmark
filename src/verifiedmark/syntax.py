@@ -16,7 +16,7 @@ from verifiedmark.model import (
 )
 
 IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-SIG_RE = re.compile(r"^`([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)\s*->\s*([^`]+)`$")
+SIG_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*$")
 FILE_REF_RE = re.compile(r'@file\("([^"]*)"\)')
 FUZZ_HEAD_RE = re.compile(r"^Fuzz\s*\(\s*(\d+)\s+runs\s*(?:,(.*))?\)$")
 SIM_HEAD_RE = re.compile(r"^Simulate\s*\(\s*(\d+)\s+seeds(?:\s*,\s*seed_start\s*:\s*(\d+))?\s*\)$")
@@ -95,16 +95,71 @@ def split_table_row(line: str) -> list[str]:
     return cells
 
 
+def _split_top_level_commas(text: str) -> list[str]:
+    parts: list[str] = []
+    cur: list[str] = []
+    depth_paren = 0
+    depth_angle = 0
+    depth_bracket = 0
+    for ch in text:
+        if ch == "(":
+            depth_paren += 1
+        elif ch == ")":
+            depth_paren = max(0, depth_paren - 1)
+        elif ch == "<":
+            depth_angle += 1
+        elif ch == ">":
+            depth_angle = max(0, depth_angle - 1)
+        elif ch == "[":
+            depth_bracket += 1
+        elif ch == "]":
+            depth_bracket = max(0, depth_bracket - 1)
+        elif ch == "," and depth_paren == 0 and depth_angle == 0 and depth_bracket == 0:
+            parts.append("".join(cur))
+            cur = []
+            continue
+        cur.append(ch)
+    parts.append("".join(cur))
+    return parts
+
+
 def parse_function_signature(sig: str) -> tuple[str, list[SpecParameter], str, list[str]] | None:
-    match = SIG_RE.match(sig)
-    if not match:
+    inner = unwrap_backticks(sig)
+    if inner is None:
         return None
-    fn_name, params_raw, ret_type = match.group(1), match.group(2).strip(), match.group(3).strip()
+    open_idx = inner.find("(")
+    if open_idx <= 0:
+        return None
+    fn_name = inner[:open_idx].strip()
+    if not SIG_NAME_RE.match(fn_name):
+        return None
+    depth = 0
+    close_idx = -1
+    for idx in range(open_idx, len(inner)):
+        if inner[idx] == "(":
+            depth += 1
+        elif inner[idx] == ")":
+            depth -= 1
+            if depth == 0:
+                close_idx = idx
+                break
+    if close_idx < 0:
+        return None
+    params_raw = inner[open_idx + 1 : close_idx].strip()
+    tail = inner[close_idx + 1 :].strip()
+    if not tail.startswith("->"):
+        return None
+    ret_type = tail[2:].strip()
+    if not ret_type:
+        return None
     params: list[SpecParameter] = []
     errors: list[str] = []
     if params_raw:
-        for raw_param in params_raw.split(","):
+        for raw_param in _split_top_level_commas(params_raw):
             part = raw_param.strip()
+            if part in ("self", "&self", "&mut self"):
+                params.append(SpecParameter(name="self", type=part))
+                continue
             if ":" not in part:
                 errors.append(f"malformed parameter '{part}' in '{fn_name}'")
                 continue
