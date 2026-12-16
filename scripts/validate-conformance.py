@@ -15,7 +15,9 @@ CORE_H2 = {
     "constants",
     "invariants",
     "limits",
+    "bindings",
     "behavior",
+    "interface",
     "tests",
     "expect failure",
     "state machine",
@@ -46,6 +48,7 @@ def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
     h1_count = 0
     seen_h2: set[str] = set()
     has_behavior = False
+    has_interface = False
     has_tests = False
     section = ""
 
@@ -83,12 +86,14 @@ def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
                 seen_h2.add(low)
             if low == "behavior":
                 has_behavior = True
+            elif low == "interface":
+                has_interface = True
             elif low == "tests":
                 has_tests = True
             section = low
             continue
 
-        if stripped.startswith("### ") and section in ("behavior", "tests"):
+        if stripped.startswith("### ") and section in ("behavior", "interface", "tests"):
             sig = stripped[4:].strip()
             m = SIG_RE.match(sig)
             if not m:
@@ -109,8 +114,8 @@ def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
         errors.append(f"line {fence_start}: unclosed fenced code block")
     if h1_count == 0:
         errors.append("line 1: missing top-level '# <name>' heading")
-    if has_behavior and has_tests:
-        errors.append("document cannot declare both '## Behavior' and '## Tests'")
+    if sum((has_behavior, has_interface, has_tests)) > 1:
+        errors.append("document may declare at most one of '## Behavior', '## Interface', or '## Tests'")
 
     return errors
 
