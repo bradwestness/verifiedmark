@@ -1,0 +1,82 @@
+# VerifiedMark Profile & Extension Guide (`v0.1`)
+
+**Status:** Working Draft `v0.1`  
+**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`)
+
+VerifiedMark is intentionally split into a small, language-agnostic **Core Specification** (`SPEC.md`) and runtime-specific **Profiles** (extensions). This lets completely different ecosystems—such as a self-hosted WebAssembly language (**Terrane**, `*.trn.md`) and a .NET/Roslyn analyzer & Z3 toolkit (**Floorplan**, `*.cs.md`)—share the exact same human authoring experience, contract language, and verification semantics while adding clean, idiomatic bindings for their own runtime.
+
+---
+
+## 1. Profile Identity & Discovery
+
+Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
+
+| Field | Format | Example (Terrane) | Example (Floorplan) |
+| :--- | :--- | :--- | :--- |
+| **Profile ID** | `<name>-<runtime>/<major>.<minor>` | `terrane-wasm/0.1` | `floorplan-dotnet/0.1` |
+| **Core Baseline** | `verifiedmark-core/<version>` + Level | `verifiedmark-core/0.1` (Level 2) | `verifiedmark-core/0.1` (Level 1 + FSM) |
+| **Spec File Suffix** | `*.<ext>.md` | `*.trn.md` | `*.cs.md` |
+| **Manifest File** *(optional)* | `_<name>.<ext>.md` | `_plate.trn.md` | *(optional directory policy)* |
+| **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
+
+Using a compound suffix (`*.<ext>.md`) ensures:
+1. GitHub, editors, and documentation pipelines automatically render every specification as standard Markdown.
+2. Multiple VerifiedMark profiles can coexist inside the same polyglot repository without filename collisions.
+
+---
+
+## 2. Permitted Extension Points
+
+A Profile **MAY** extend `verifiedmark-core/0.1` at the following five well-defined points:
+
+### 2.1 Host & Profile Types
+A Profile may add host-native primitive, collection, or qualified types to Section 5.1 of `SPEC.md`:
+- *Terrane example:* `buf` (indexed linear-memory `i64` buffer) and cross-plate qualified types `ns::TypeName` (e.g., `html::HtmlBuilder`).
+- *Floorplan example:* `long` (`Int64`), `decimal` (verified via exact Z3 `Real` arithmetic), and C# `readonly record struct` snapshots.
+
+### 2.2 Capability Tokens & Host Confinement
+A Profile may register additional capability tokens under `## Permissions` (Section 4.2) and define how capabilities are enforced at compile time or runtime:
+- *Terrane example:* `smt` and `wasm` nested-execution capabilities; Wasmtime import stripping so forbidden host functions cannot even be linked.
+- *Floorplan example:* Roslyn analyzers (`[FloorplanCore]`, `[FloorplanCapability]`, `[FloorplanShell]`) forbidding ambient I/O APIs across both hand-written and generated (`*.g.cs`) code.
+
+### 2.3 Profile Sections & Directives
+A Profile may define additional `H2` sections or extra directives within `## Limits`:
+- *Terrane example:*
+  - `## Limits` additions: `- Profile: embedded | standard | heavy`, `- Wasm size: <= N KB`, `- Memory: <= N KB`, `- Fuel: <= N`, `- Overflow: bv64`.
+  - Additional `H2` sections: `## Dependencies` (`#blake3` Merkle hash pins + `allow:` capability attenuation), `## Includes` (meta-plate composition), `## Entrypoint`, and `## Routes` (`METHOD /path -> handler`).
+- *Floorplan example:*
+  - Roslyn analyzer diagnostic mapping, SHA-256 disk proof cache (`.floorplan-cache/`), and C# `readonly record struct` positional table syntax.
+
+### 2.4 Implementation Binding & PR Diff Hygiene
+A Profile defines how Specification Documents locate their Implementation Artifacts and how PR reviews stay focused on specifications:
+- Profiles **SHOULD** recommend `.gitattributes` `linguist-generated=true` rules for agent-authored or generated implementation files (e.g., `**/.trn/**/*.trn linguist-generated=true`, `*.g.cs linguist-generated=true`) so human code review centers on the VerifiedMark specification.
+- Analyzers and verifiers **MUST** inspect generated/agent-owned implementation files at full strictness—marking a file `linguist-generated` for PR display **MUST NOT** exempt it from capability or contract verification.
+
+### 2.5 Interop & Artifact Export
+A Profile may define deterministic downstream exports derived from the VerifiedMark AST:
+- *Terrane example:* WebAssembly Interface Types (`.wit` with `///` doc comments), static API docs (`terrane doc`), and Cranelift AOT binaries (`.cwasm`).
+- *Floorplan example:* Incremental Roslyn source generation (`*.g.cs` contracts/scaffolding) and MSBuild compile-time verification diagnostics.
+
+---
+
+## 3. Non-Negotiable Core Invariants
+
+No Profile **MAY** violate the following trustworthiness guarantees from `verifiedmark-core/0.1`:
+
+1. **GFM Renderability:** Profile syntax **MUST** remain valid GitHub Flavored Markdown that renders cleanly without custom viewer plugins.
+2. **Anti-Cheat Contract Overlay:** Implementation code **MUST NOT** be able to pass verification by weakening postconditions or silently adding stricter preconditions than the VerifiedMark spec declares.
+3. **Monotonic Ceilings:** Whenever a Profile supports manifests or hierarchical policies, child policies and leaf specs **MUST NOT** widen parent `## Permissions` or numeric `## Limits`.
+4. **No `result` Parameter Shadowing:** Functions **MUST NOT** accept a parameter named `result`.
+5. **Fail-Closed Parsing:** Unclosed code fences, malformed Core contracts, unknown `## Invariants` types, or unsafe `@file(...)` paths (`..` or absolute paths) **MUST** fail verification explicitly—never silently skip checks.
+6. **Deterministic Verdicts & Witnesses:** Verification results **MUST** be deterministic across runs and operating systems, emitting structured diagnostics and concrete counterexample witnesses on refutation.
+
+---
+
+## 4. Known Profiles
+
+| Profile | ID | Spec Suffix | Repository |
+| :--- | :--- | :--- | :--- |
+| **Terrane (WebAssembly)** | `terrane-wasm/0.1` | `*.trn.md` | [bradwestness/terrane](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **Floorplan (.NET / Roslyn)** | `floorplan-dotnet/0.1` | `*.cs.md` | [bradwestness/Floorplan](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+
+To register a new Profile, open a Pull Request adding a row to the table above and linking to your Profile specification.
