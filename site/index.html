@@ -383,7 +383,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <span class="profile-badge">verifiedmark-dotnet/0.1</span>
             </div>
             <p>
-              Extends Core Level 1 + FSM with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> via exact Z3 <code>Real</code>, <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>), path-sensitive signed overflow rules, four idiomatic C# FSM signatures, and <code>*.g.cs</code> analyzer coverage rules.
+              Extends Core Level 1 &amp; Level 2 with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> + <code>decimal.Round</code> via exact Z3 <code>Real</code>, ordinal <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>, and <code>Nullable&lt;T&gt;</code> with path-sensitive dereference safety), checked and <code>bv32</code>/<code>bv64</code> overflow rules, four idiomatic C# FSM signatures, and <code>*.g.cs</code> analyzer coverage rules.
             </p>
             <div class="profile-meta">
               Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/dotnet.md"><code>profiles/dotnet.md</code></a> ·
@@ -401,7 +401,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
         </p>
         <ul class="wp-list">
           <li><strong><a href="https://github.com/bradwestness/terrane">Terrane</a></strong> (<code>*.trn.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 2) + <code>verifiedmark-wasm/0.1</code> with an 11-pass self-hosted WebAssembly compiler, Cranelift AOT backend, and 79 verified corpus modules.</li>
-          <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 1 + FSM) + <code>verifiedmark-dotnet/0.1</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental source generation, and disk-cached Z3 verification.</li>
+          <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 1 &amp; Level 2) + <code>verifiedmark-dotnet/0.1</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental guard &amp; xUnit test generation, deterministic fuzzing, and disk-cached Z3 verification.</li>
         </ul>
       </section>
 
