@@ -258,7 +258,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
   - Integers: decimal or `0x`/`-0x` hex (optional `_` / `,` separators).
   - Decimals / floats: standard decimal notation (`19.99`, `-0.5`).
   - Booleans: `true`, `false`.
-  - Strings / bytes: `"..."` (UTF-8) or `b"..."` (raw bytes) with escapes `\n`, `\r`, `\t`, `\0`, `\"`, `\\`, `\|`, `\xNN`.
+  - Strings / bytes: `"..."` (UTF-8), `'...'` (single-quoted UTF-8 where `"` requires no escaping, ideal for inline JSON/HTML), or `b"..."` (raw bytes) with escapes `\n`, `\r`, `\t`, `\0`, `\"`, `\'`, `\\`, `\|`, `\xNN`.
   - Lists / buffers: `[v1, v2, ...]`.
   - Enums: `Variant` or `Variant(arg1, ...)`.
   - Structs / records: `Type { field: val, ... }`, `{ field: val, ... }`, or positional `Type(arg1, ...)`.
@@ -282,13 +282,16 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 For functions with host capabilities (`db`, `fs`, `http`, `io`, `rng`, `clock`), `#### Scenario: <label>` declares deterministic pre-state setup, invocation arguments, and post-state assertions executed against virtualized host engines (zero mock glue code):
 
 ```markdown
-#### Scenario: paying an unpaid order persists paid=true
-- Given `db["order:ord1"] = "{\"id\":\"ord1\",\"cents\":2500,\"paid\":false}"`
-- Given `http POST "https://pay.test/charge" -> 200 "{\"ok\":true}"`
+#### Scenario: paying an unpaid order persists paid=true and rejects double-pay
+- Given `db["order:ord1"] = '{"id":"ord1","cents":2500,"paid":false}'`
+- Given `http POST "https://pay.test/charge" -> 200 '{"ok":true}'`
 - Given `fs["config/currency.txt"] = "USD"`
 - When `pay_order("ord1")`
-- Then `returns contains "\"paid\":true"`
-- Then `db["order:ord1"] == "{\"id\":\"ord1\",\"cents\":2500,\"paid\":true}"`
+- Then `returns contains '"paid":true'`
+- Then `db["order:ord1"] == '{"id":"ord1","cents":2500,"paid":true}'`
+- Then `http POST "https://pay.test/charge" was called`
+- When `pay_order("ord1")`
+- Then `returns contains "already paid"`
 ```
 
 Normative Core scenario clauses:
@@ -299,15 +302,18 @@ Normative Core scenario clauses:
   - `http <METHOD> "<url>" -> <status> <bytes>` — registers a deterministic virtual HTTP response.
   - `seed = <int>` — optional deterministic RNG/clock seed.
 - **Invocation (`- When ...`):**
-  - `When \`<fn>(arg1, ...)\`` — invokes the enclosing function with typed arguments (validated against `### \`fn(...)\``).
+  - `When \`<fn>(arg1, ...)\`` — invokes an exported function of the module (validating callee existence and arity). A scenario **MAY** contain multiple `- When ...` / `- Then ...` steps; all steps within a single `#### Scenario:` execute sequentially against the same persistent virtual host state (`db`, `fs`, `http` request log, and seeded RNG/clock).
 - **Post-state assertions (`- Then ...`):**
-  - `returns == <val>` — exact typed return equality.
+  - `returns == <val>` — exact typed return equality for the most recent `When` call.
   - `returns contains <bytes>` — byte-slice containment check on `bytes`/`text` returns.
-  - `stdout == <bytes>` — exact captured UTF-8 stdout equality.
+  - `stdout == <bytes>` — exact captured UTF-8 stdout equality for the most recent `When` call.
   - `db["<key>"] == <bytes>` / `db["<key>"] is absent` — post-invocation KV/database state.
   - `fs["<path>"] == <bytes>` / `fs["<path>"] is absent` — post-invocation filesystem state.
+  - `http <METHOD> "<url>" was called` — asserts at least one matching outbound virtual HTTP request was dispatched.
+  - `http <METHOD> "<url>" was called with <bytes>` — asserts a matching outbound virtual HTTP request was dispatched with exact request body `<bytes>`.
+  - `http <METHOD> "<url>" was not called` — asserts no matching outbound virtual HTTP request was dispatched.
 
-Profiles **MAY** add domain-specific `Then` shorthand assertions (such as `Then status == <int>` for HTTP response envelopes). Each scenario **MUST** execute in a fresh, isolated virtual host state.
+Profiles **MAY** add domain-specific `Then` shorthand assertions (such as `Then status == <int>` for HTTP response envelopes). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
 
 ### 8.4 Deterministic Fuzz Properties (`#### Fuzz`) *(Level 2)*
 
