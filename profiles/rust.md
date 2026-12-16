@@ -5,7 +5,7 @@
 **Core Baseline:** [VerifiedMark Core `v0.1` (Level 1 & Level 2)](../SPEC.md)  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **Rust Profile** (`verifiedmark-rust/0.1`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and `*.g.rs` diff-hiding conventions onto VerifiedMark Core `v0.1`.
+The **Rust Profile** (`verifiedmark-rust/0.1`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.1`.
 
 Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plimsoll)) bind this profile to concrete Cargo subcommands, `syn`/compiler analyzers, proc-macro test generators, Z3 proof caches, and MCP oracle servers.
 
@@ -19,9 +19,9 @@ Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plim
 | **Core Baseline** | `verifiedmark-core/0.1` (Level 1 & Level 2) |
 | **Specification File Suffix** | `*.rs.v.md` |
 | **Manifest Convention** *(optional)* | `_crate.rs.v.md` (crate root) and `_mod.rs.v.md` (module directory) with monotonic permission and limit ceilings |
-| **Implementation Artifact** | `<name>.g.rs` (bound into the module tree via `#[path = "<name>.g.rs"] mod <name>;` or an equivalent macro) |
-| **PR Diff Hygiene** | `*.g.rs linguist-generated=true` in `.gitattributes` |
-| **Analyzer Coverage Rule** | Conforming verifiers MUST inspect `*.g.rs` implementations at full strictness; `#[allow(...)]` or `#![allow(...)]` attributes inside `*.g.rs` MUST NOT bypass capability, `unsafe`, or contract checks. |
+| **Implementation Artifact** | `<name>.rs` (standard Rust module paired directly beside `<name>.rs.v.md`, with zero `#[path]` or runtime attribute ceremony) |
+| **PR Diff Hygiene** | Mark verified core crates or directories `linguist-generated=true` in `.gitattributes` (e.g., `crates/*-core/src/**/*.rs linguist-generated=true` or `src/verified/**/*.rs linguist-generated=true`) so PR review focuses on `*.rs.v.md`. |
+| **Analyzer Coverage Rule** | Conforming verifiers MUST inspect paired `<name>.rs` implementations at full strictness; `#[allow(...)]` or `#![allow(...)]` attributes MUST NOT bypass capability, `unsafe`, or contract checks. |
 
 All non-negotiable invariants from [`EXTENSIONS.md`](../EXTENSIONS.md) apply strictly.
 
@@ -98,7 +98,7 @@ In addition to Core capabilities (`pure`/`none`, `alloc`, `io`, `console`, `cloc
 
 ### 4.2 Static & Crate-Level Confinement Rules
 
-For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming Rust verifiers MUST statically forbid across both hand-written and `*.g.rs` code:
+For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming Rust verifiers MUST statically forbid across verified module implementations:
 
 1. **Zero `unsafe`:** Any `unsafe` token or `extern` FFI block (unless `unsafe` is explicitly permitted).
 2. **Zero ambient `std` I/O or OS effects:** `std::fs`, `std::net`, `std::io`, `std::env`, `std::process`, `std::time`, `std::thread`, and stdout/stderr macros (`print!`, `println!`, `eprint!`, `eprintln!`, `dbg!`).
