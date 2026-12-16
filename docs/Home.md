@@ -24,6 +24,7 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 
 - [[Core Specification (`v0.1`)|Core-Specification]]
 - [[Profile & Extension Guide|Extension-Guide]]
+- [[Machine Output & MCP Oracle Schema|Oracle-Schema]]
 - [[WebAssembly Profile (`verifiedmark-wasm/0.1`)|WebAssembly-Profile]]
 - [[.NET / C# Profile (`verifiedmark-dotnet/0.1`)|DotNet-Profile]]
 - [[Conformance Suite|Conformance]]

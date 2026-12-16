@@ -454,8 +454,10 @@ A conforming verifier **MUST** run gates in the following logical order, short-c
 8. `scenario` — Execute example tables, `#### Case`, `#### State Machine`, `## Sequence`, and `#### Fuzz`.
 9. `simulate` — Execute `#### Simulate` multi-seed sweeps and replay-determinism checks.
 
-Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** return a JSON object containing at minimum:
+Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`schemas/verify-report.v0.1.schema.json`](./schemas/verify-report.v0.1.schema.json) (`schema_version`: `"verifiedmark-report/0.1"`), containing at minimum:
+- `schema_version` (`"verifiedmark-report/0.1"`)
 - `passed` (`boolean`)
-- `stage` (`string` — stage name on failure, or `"ok"` / omitted on pass)
-- `message` (`string` — human- and agent-actionable explanation)
-- `witness` (`object`, optional — concrete failing inputs or `seed` whenever falsified by SMT, fuzzing, or simulation).
+- `diagnostics` (`array` of `{ stage, message, severity?, spec?, target?, line?, witness? }`; non-empty whenever `passed` is `false`, and containing zero `error` items whenever `passed` is `true`)
+- optional top-level `stage` (`"ok"` on pass, or failing stage name), `message`, `witness`, `summary`, and `extensions`.
+
+Toolchains that also expose an MCP verification server **SHOULD** follow the optional companion oracle tool convention in [`ORACLE.md`](./ORACLE.md) ([`schemas/oracle-mcp.v0.1.schema.json`](./schemas/oracle-mcp.v0.1.schema.json)).
