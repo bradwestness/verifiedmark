@@ -1,0 +1,106 @@
+# VerifiedMark Machine Output & Agent Oracle Convention (`v0.1`)
+
+**Status:** Working Draft `v0.1`  
+**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`, Section 12)  
+**Schemas:**
+- Normative Report Schema: [`schemas/verify-report.v0.1.schema.json`](./schemas/verify-report.v0.1.schema.json) (`https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json`)
+- Optional MCP Oracle Schemas: [`schemas/oracle-mcp.v0.1.schema.json`](./schemas/oracle-mcp.v0.1.schema.json) (`https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json`)
+
+This document separates two distinct machine interfaces:
+
+1. **Verification Report JSON Schema (Normative for CLI `--json` and Oracle Outputs):** Defines the exact JSON shape for verification verdicts, pipeline stages, diagnostics, and counterexample witnesses referenced by [`SPEC.md` Section 12](./SPEC.md#12-verification-pipeline--diagnostic-contract). Any CI reporter, IDE extension, or coding agent can parse reports from any VerifiedMark verifier identically.
+2. **MCP Agent Oracle Interface (Optional Companion Convention):** Defines a portable set of read-only/verification Model Context Protocol (MCP) tools for toolchains that choose to expose a live verification server. MCP is **not** required for `verifiedmark-core/0.1` conformance (CLI-only and compiler/analyzer-integrated verifiers remain fully conformant).
+
+---
+
+## 1. Verification Report JSON Contract (`verifiedmark-report/0.1`)
+
+Conforming machine-readable verification outputs **MUST** validate against [`schemas/verify-report.v0.1.schema.json`](./schemas/verify-report.v0.1.schema.json).
+
+### 1.1 Passing Report Example
+
+```json
+{
+  "schema_version": "verifiedmark-report/0.1",
+  "profile": "verifiedmark-dotnet/0.1",
+  "tool": { "name": "floorplan", "version": "0.1.0" },
+  "passed": true,
+  "stage": "ok",
+  "message": "Verified 5 spec(s): 47 Z3 proof(s) proved, 63 example row(s) passed, 1 state machine(s) verified.",
+  "summary": {
+    "specs_checked": 5,
+    "proofs_proved": 47,
+    "proofs_cached": 42,
+    "examples_checked": 63,
+    "state_machines_verified": 1
+  },
+  "diagnostics": []
+}
+```
+
+### 1.2 Failing Report with Counterexample Witness
+
+```json
+{
+  "schema_version": "verifiedmark-report/0.1",
+  "profile": "verifiedmark-dotnet/0.1",
+  "tool": { "name": "floorplan", "version": "0.1.0" },
+  "passed": false,
+  "stage": "proof",
+  "message": "Z3 found a counterexample violating postcondition on ClampWithCap.",
+  "witness": {
+    "kind": "smt",
+    "inputs": {
+      "qty": 50,
+      "cap.HasValue": true,
+      "cap.Value": 10
+    },
+    "actual": 50
+  },
+  "diagnostics": [
+    {
+      "stage": "proof",
+      "severity": "error",
+      "spec": "Inventory/CapRules.cs.md",
+      "target": "ClampWithCap",
+      "message": "Z3 found a counterexample violating postcondition: (=> (and cap.HasValue (> qty cap.Value)) (= result cap.Value))",
+      "witness": {
+        "kind": "smt",
+        "inputs": {
+          "qty": 50,
+          "cap.HasValue": true,
+          "cap.Value": 10
+        },
+        "actual": 50
+      }
+    }
+  ]
+}
+```
+
+### 1.3 Normative Rules
+
+1. **Inconsistency Forbidden:** When `passed` is `false`, `diagnostics` **MUST** contain at least one item. When `passed` is `true`, `diagnostics` **MUST NOT** contain any `error`-severity items.
+2. **Canonical Pipeline Stages:** Diagnostic `stage` values **MUST** use the canonical Core stage names (`parse`, `dependencies`, `check`, `capabilities`, `export`, `proof`, `budget`, `scenario`, `simulate`), plus `tool` exclusively for environment/infrastructure failures (such as a missing Z3 solver binary or unreadable directory).
+3. **Decoded Witnesses:** Counterexample `witness.inputs` **SHOULD** decode solver-internal representations back to host language values (signed integers from bit-vectors, enum member names from discriminants) and **MUST** include `witness.seed` whenever a `fuzz`, `scenario`, or `simulate` gate fails.
+4. **Open Profile Telemetry:** Profile- or tool-specific metrics (such as WebAssembly byte sizes, fuel counts, arena usage, or cache locations) **MUST** live under `extensions` rather than adding undeclared top-level keys.
+
+---
+
+## 2. Optional MCP Agent Oracle Interface (`verifiedmark-oracle/0.1`)
+
+Toolchains exposing an MCP server (such as `terrane mcp` or `dotnet fp mcp`) **SHOULD** expose the four canonical read-only/verification tools defined in [`schemas/oracle-mcp.v0.1.schema.json`](./schemas/oracle-mcp.v0.1.schema.json):
+
+| Tool Name | Purpose | Output Contract |
+| :--- | :--- | :--- |
+| `verifiedmark_verify` | Run the full verification pipeline on a spec file or directory. | `verify-report.v0.1.schema.json` |
+| `verifiedmark_prove_fn` | Fast inner-loop SMT proof check for a single function or subset of functions. | `verify-report.v0.1.schema.json` |
+| `verifiedmark_parse` | Parse a spec file or inline Markdown into a structured AST without running SMT solvers. | `verifiedmark-ast/0.1` (`passed`, `spec`, `diagnostics`) |
+| `verifiedmark_guide` | Return the version-locked Core + Profile authoring reference for coding agents. | `{ profile, topic, markdown }` |
+
+### 2.1 Protocol & Agent-Loop Semantics
+
+1. **Verification Failure Is Data, Not an RPC Crash:** When a specification or implementation fails verification (`parse`, `capabilities`, `proof`, `scenario`, etc.), `verifiedmark_verify` and `verifiedmark_prove_fn` **MUST** return a normal MCP tool result whose JSON payload conforms to `verify-report.v0.1.schema.json` with `"passed": false` and concrete `diagnostics`/`witness` entries. Reserve MCP/JSON-RPC errors strictly for malformed tool arguments, unknown tools, or I/O failures.
+2. **Read-Only & Sandboxed:** The four canonical oracle tools **MUST NOT** mutate repository files or execute unguarded host I/O outside sandboxed/virtualized test runners.
+3. **Deterministic Responses:** Identical inputs and seeds **MUST** produce deterministic diagnostics and witnesses across invocations.
+4. **Profile-Specific Tools Permitted:** Toolchains **MAY** register additional ecosystem-specific tools alongside the canonical four (for example, Terrane's `terrane_graph_put` / `terrane_std_catalog` or Floorplan's `floorplan_init`), and **MAY** alias existing tool names (such as `terrane_verify_file` → `verifiedmark_verify`) for backward compatibility.

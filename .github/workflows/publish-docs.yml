@@ -6,6 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'assets/**'
+      - 'schemas/**'
       - '.github/workflows/publish-docs.yml'
   workflow_dispatch:
 
@@ -28,9 +29,10 @@ jobs:
 
       - name: Assemble Pages bundle
         run: |
-          mkdir -p ./site-dist/assets
+          mkdir -p ./site-dist/assets ./site-dist/schemas
           cp -r ./site/* ./site-dist/
           cp -r ./assets/* ./site-dist/assets/
+          cp -r ./schemas/* ./site-dist/schemas/
           echo "verifiedmark.westness.cc" > ./site-dist/CNAME
 
       - name: Setup Pages

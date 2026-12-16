@@ -12,6 +12,7 @@
   <a href="https://verifiedmark.westness.cc/">Whitepaper</a> ·
   <a href="SPEC.md">Core Specification (v0.1)</a> ·
   <a href="EXTENSIONS.md">Extension Guide</a> ·
+  <a href="ORACLE.md">Oracle &amp; JSON Schema</a> ·
   <a href="https://github.com/bradwestness/verifiedmark/wiki">Wiki</a> ·
   <a href="conformance/">Conformance Suite</a>
 </p>

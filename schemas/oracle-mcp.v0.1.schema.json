@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json",
+  "title": "VerifiedMark Agent Oracle MCP Tool Schemas (v0.1)",
+  "description": "Optional standardized MCP tool input and output JSON Schemas for VerifiedMark verification oracles. Implementations may expose these standard tools alongside profile-specific tools.",
+  "type": "object",
+  "$defs": {
+    "overflowMode": {
+      "type": "string",
+      "enum": ["unbounded", "checked", "bv32", "bv64"],
+      "description": "Arithmetic overflow verification mode override."
+    },
+    "verifiedmark_verify_input": {
+      "type": "object",
+      "description": "Run the full VerifiedMark verification pipeline on a specification file or workspace directory.",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to a VerifiedMark specification file or workspace directory."
+        },
+        "implementation_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional explicit implementation file path when auto-resolution is overridden."
+        },
+        "overflow": {
+          "$ref": "#/$defs/overflowMode"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional deterministic seed override for fuzzing or simulation."
+        },
+        "no_cache": {
+          "type": "boolean",
+          "default": false,
+          "description": "Disable content-addressed proof caching for this invocation."
+        }
+      }
+    },
+    "verifiedmark_verify_output": {
+      "$ref": "https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json"
+    },
+    "verifiedmark_prove_fn_input": {
+      "type": "object",
+      "description": "Run fast targeted SMT proving for one or more functions in a specification/implementation pair.",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to the specification or implementation file."
+        },
+        "function": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Single function name to prove."
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Subset of function names to prove."
+        },
+        "overflow": {
+          "$ref": "#/$defs/overflowMode"
+        },
+        "no_cache": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "verifiedmark_prove_fn_output": {
+      "$ref": "https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json"
+    },
+    "verifiedmark_parse_input": {
+      "type": "object",
+      "description": "Parse a VerifiedMark specification (from disk or inline Markdown) into a structured AST without invoking SMT solvers.",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to a VerifiedMark specification file."
+        },
+        "markdown": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Inline VerifiedMark Markdown text to parse."
+        }
+      },
+      "oneOf": [
+        { "required": ["path"] },
+        { "required": ["markdown"] }
+      ]
+    },
+    "verifiedmark_parse_output": {
+      "type": "object",
+      "required": ["schema_version", "passed"],
+      "additionalProperties": true,
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "verifiedmark-ast/0.1"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object",
+          "description": "Parsed specification structure (name, document_kind, permissions, limits, constants, invariants, functions, state_machines).",
+          "additionalProperties": true
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json#/$defs/diagnostic"
+          }
+        }
+      }
+    },
+    "verifiedmark_guide_input": {
+      "type": "object",
+      "description": "Return the version-locked VerifiedMark Core and Profile authoring reference for coding agents.",
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "type": "string",
+          "enum": ["all", "spec", "contracts", "workflow"],
+          "default": "all"
+        }
+      }
+    },
+    "verifiedmark_guide_output": {
+      "type": "object",
+      "required": ["profile", "topic", "markdown"],
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

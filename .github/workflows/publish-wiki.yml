@@ -7,6 +7,7 @@ on:
       - 'docs/**'
       - 'SPEC.md'
       - 'EXTENSIONS.md'
+      - 'ORACLE.md'
       - 'profiles/**'
       - 'conformance/README.md'
       - '.github/workflows/publish-wiki.yml'
@@ -33,6 +34,7 @@ jobs:
           cp docs/* wiki-stage/
           cp SPEC.md wiki-stage/Core-Specification.md
           cp EXTENSIONS.md wiki-stage/Extension-Guide.md
+          cp ORACLE.md wiki-stage/Oracle-Schema.md
           cp profiles/wasm.md wiki-stage/WebAssembly-Profile.md
           cp profiles/dotnet.md wiki-stage/DotNet-Profile.md
           cp conformance/README.md wiki-stage/Conformance.md
@@ -43,8 +45,11 @@ jobs:
               ("](../EXTENSIONS.md)", "](Extension-Guide)"),
               ("](./SPEC.md)", "](Core-Specification)"),
               ("](../SPEC.md)", "](Core-Specification)"),
+              ("](./ORACLE.md)", "](Oracle-Schema)"),
               ("](./profiles/wasm.md)", "](WebAssembly-Profile)"),
               ("](./profiles/dotnet.md)", "](DotNet-Profile)"),
+              ("](./schemas/verify-report.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json)"),
+              ("](./schemas/oracle-mcp.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json)"),
           ]
           for p in pathlib.Path("wiki-stage").glob("*.md"):
               s = p.read_text(encoding="utf-8")

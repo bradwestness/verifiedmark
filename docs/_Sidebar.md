@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Core Specification (v0.1)|Core-Specification]]
 - [[Profile & Extension Guide|Extension-Guide]]
+- [[Oracle & JSON Schema|Oracle-Schema]]
 - [[WebAssembly Profile|WebAssembly-Profile]]
 - [[.NET / C# Profile|DotNet-Profile]]
 - [[Conformance Suite|Conformance]]

@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json",
+  "title": "VerifiedMark Verification Report (v0.1)",
+  "description": "Canonical machine-readable verification report, diagnostic, and counterexample witness schema for VerifiedMark Core v0.1 CLI (--json) and MCP verification oracles.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "passed",
+    "diagnostics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "verifiedmark-report/0.1",
+      "description": "Fixed report schema version identifier."
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^verifiedmark-[a-z0-9-]+/[0-9]+\\.[0-9]+$",
+      "description": "Canonical VerifiedMark Profile identifier used during verification (e.g. 'verifiedmark-dotnet/0.1', 'verifiedmark-wasm/0.1')."
+    },
+    "tool": {
+      "type": "object",
+      "description": "Implementing verifier identity.",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "passed": {
+      "type": "boolean",
+      "description": "True if and only if all verification gates succeeded with zero error-severity diagnostics."
+    },
+    "stage": {
+      "$ref": "#/$defs/reportStage",
+      "description": "Top-level summary stage: 'ok' when passed is true, or the primary failing pipeline stage when passed is false."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise human- and agent-actionable summary of the verification outcome."
+    },
+    "witness": {
+      "$ref": "#/$defs/witness",
+      "description": "Optional top-level witness shorthand mirroring the primary failing diagnostic's counterexample or seed."
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "diagnostics": {
+      "type": "array",
+      "description": "Ordered list of deterministic verification diagnostics emitted across pipeline stages.",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Open extension bag for profile- or tool-specific telemetry (e.g. Wasm byte size, fuel counts, arena usage, proof cache paths).",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "passed": { "const": false } },
+        "required": ["passed"]
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "stage": {
+      "type": "string",
+      "enum": [
+        "parse",
+        "dependencies",
+        "check",
+        "capabilities",
+        "export",
+        "proof",
+        "budget",
+        "scenario",
+        "simulate",
+        "tool"
+      ],
+      "description": "Normative VerifiedMark Core v0.1 pipeline stage ('tool' is reserved for environment/solver setup errors such as a missing Z3 binary)."
+    },
+    "reportStage": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "parse",
+        "dependencies",
+        "check",
+        "capabilities",
+        "export",
+        "proof",
+        "budget",
+        "scenario",
+        "simulate",
+        "tool"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "description": "Aggregate deterministic verification counts.",
+      "additionalProperties": false,
+      "properties": {
+        "specs_checked": { "type": "integer", "minimum": 0 },
+        "proofs_proved": { "type": "integer", "minimum": 0 },
+        "proofs_cached": { "type": "integer", "minimum": 0 },
+        "examples_checked": { "type": "integer", "minimum": 0 },
+        "state_machines_verified": { "type": "integer", "minimum": 0 },
+        "fuzz_runs": { "type": "integer", "minimum": 0 },
+        "simulations_run": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["stage", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warning"],
+          "default": "error"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional profile- or tool-specific diagnostic identifier (e.g. 'FP0002')."
+        },
+        "spec": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative path or logical name of the VerifiedMark specification file."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Function, type, state machine, or scenario identifier that failed verification."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional 1-based line number in the specification or implementation."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human- and agent-actionable failure explanation."
+        },
+        "witness": {
+          "$ref": "#/$defs/witness"
+        }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "description": "Concrete falsifying counterexample or deterministic replay witness produced by SMT solving, fuzzing, or chaos simulation.",
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["smt", "example", "fuzz", "fsm", "scenario", "simulate"],
+          "description": "Verification mechanism that produced this witness."
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Deterministic replay seed for fuzzing, sequence, or chaos simulation failures."
+        },
+        "inputs": {
+          "type": "object",
+          "description": "Map of parameter/variable names to concrete decoded values (for example, signed integers or decoded enum member names).",
+          "additionalProperties": true
+        },
+        "expected": {
+          "description": "Expected output or postcondition value when applicable."
+        },
+        "actual": {
+          "description": "Observed output or counterexample result value when applicable."
+        }
+      }
+    }
+  }
+}
