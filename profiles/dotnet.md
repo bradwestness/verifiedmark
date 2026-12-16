@@ -2,10 +2,10 @@
 
 **Status:** Working Draft `v0.1` (Canonical Language Profile)  
 **Profile ID:** `verifiedmark-dotnet/0.1`  
-**Core Baseline:** [VerifiedMark Core `v0.1` (Level 1 + FSM)](../SPEC.md)  
+**Core Baseline:** [VerifiedMark Core `v0.1` (Level 1 & Level 2)](../SPEC.md)  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **.NET / C# Profile** (`verifiedmark-dotnet/0.1`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, records, enums, string predicates, checked arithmetic, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.1`.
+The **.NET / C# Profile** (`verifiedmark-dotnet/0.1`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.1`.
 
 Implementing toolchains (such as [Floorplan](https://github.com/bradwestness/Floorplan)) bind this profile to their concrete Roslyn analyzers, source generators, proof caches, and CLI runners.
 
@@ -16,7 +16,7 @@ Implementing toolchains (such as [Floorplan](https://github.com/bradwestness/Flo
 | Property | Normative Specification |
 | :--- | :--- |
 | **Profile ID** | `verifiedmark-dotnet/0.1` |
-| **Core Baseline** | `verifiedmark-core/0.1` (Level 1 + Closed-World Mermaid `stateDiagram-v2` FSMs) |
+| **Core Baseline** | `verifiedmark-core/0.1` (Level 1 & Level 2) |
 | **Specification File Suffix** | `*.cs.md` |
 | **Implementation Artifact** | `<Name>.g.cs` (or `<Name>.*.g.cs`) |
 | **PR Diff Hygiene** | `*.g.cs linguist-generated=true` in `.gitattributes` |
@@ -32,22 +32,34 @@ In addition to Core portable types (`bool`, `int`, `string`, enums, structs), `v
 
 | C# / Spec Type | SMT-LIB2 Theory | Notes |
 | :--- | :--- | :--- |
-| `int` (`Int32`) | `Int` (bounded to `[-2^31, 2^31 - 1]` under `Overflow: checked`) | Signed 32-bit integer. |
-| `long` (`Int64`) | `Int` (bounded to `[-2^63, 2^63 - 1]` under `Overflow: checked`) | Signed 64-bit integer. |
-| `decimal` | Exact `Real` arithmetic | Base-10 decimal literals (`19.99`, `0.00`) proved without IEEE 754 binary rounding drift. |
-| `string` | SMT-LIB2 `String` theory | Supports built-in contract predicates `len(s)`, `starts_with(s, p)`, `ends_with(s, p)`, and `contains(s, p)`. |
-| `char` | Integer Unicode UTF-16 code unit (`0..=65535`) | Supports C# `char` literals in contracts and tables. |
+| `int` (`Int32`) | `Int` (or `(_ BitVec 32)` under `Overflow: bv32`) | Signed 32-bit integer; bounded to `[-2^31, 2^31 - 1]` under `Overflow: checked`. |
+| `long` (`Int64`) | `Int` (or `(_ BitVec 64)` under `Overflow: bv64`) | Signed 64-bit integer; bounded to `[-2^63, 2^63 - 1]` under `Overflow: checked`. |
+| `decimal` | Exact `Real` arithmetic | Base-10 decimal literals (`19.99`, `0.00`) proved without IEEE 754 binary rounding drift. Supports `decimal.Round` / `Math.Round(decimal, ...)` for constant digits `0..6` across all five `MidpointRounding` modes. |
+| `string` | SMT-LIB2 `String` theory | Supports built-in contract predicates `len(s)`, `starts_with(s, p)`, `ends_with(s, p)`, and `contains(s, p)`. C# lowering MUST enforce exact ordinal semantics (`StringComparison.Ordinal` or ordinal `char` overloads) and reject culture-sensitive or case-insensitive overloads fail-closed. |
+| `char` | Integer Unicode UTF-16 code unit (`0..=65535`) | Supports C# `char` literals in contracts, ordinal string predicates, and tables. |
 | `enum` | Bounded integer discriminant | Supports qualified (`OrderState.Paid`) and unqualified enum constants; counterexamples MUST decode back to C# enum member names. |
-| `readonly record struct` | Scalarized per-field SMT variables | Referenced via dotted names (`order.Subtotal`, `result.Total`); example tables accept both named (`Summary { Tax: 10.00, Total: 110.00 }`) and positional (`OrderSnapshot(1, 100.00, 0.00)`) record literals. |
+| `readonly record struct` | Scalarized per-field SMT variables | Referenced via dotted names (`order.Subtotal`, `result.Total`); example tables accept both named (`Summary { Tax: 10.00, Total: 110.00 }`), positional (`OrderSnapshot(1, 100.00, 0.00)`), and `default` literals. |
+| `Nullable<T>` (`T?`) | Scalarized pair (`HasValue: Bool`, `Value: Sort(T)`) | Supported for faithfully modeled scalar value types (`bool`, `int`, `long`, `decimal`, `enum`). Contracts support `.HasValue`, `.Value`, `x == null`, `x != null`, and same-type `a == b` / `a != b` equality (rejecting bare scalar comparisons like `x > 0` or `x == 5` and mixed-type `a == b` fail-closed). Example tables accept `null` cells. |
+
+### 2.1 `Nullable<T>` Verification Soundness Rules
+
+When verifying C# implementations operating on `Nullable<T>`, a conforming `verifiedmark-dotnet/0.1` verifier MUST uphold the following C# runtime semantics:
+
+1. **Dereference Safety (`InvalidOperationException`):** Every read of `x.Value` and every explicit unwrapping cast `(T)x` MUST emit a path-sensitive proof obligation requiring `x.HasValue == true` along all reachable paths (even when `Overflow: unbounded` or no explicit contract clauses are present).
+2. **Short-Circuit & Lifted Operators:** Null-coalescing (`x ?? y`) MUST short-circuit evaluation of `y` under `not x.HasValue`. Lifted relational comparisons (`<`, `<=`, `>`, `>=`) MUST evaluate to `false` when either operand is `null` while still checking safety obligations on any non-null operand. Lifted `bool? &` and `bool? |` MUST follow ECMA-334 3-valued logic (`false & null == false`, `true | null == true`).
+3. **Pattern Matching & Conversions:** `is null`, `is not null`, `is <const>`, `is <rel>`, narrowed `and` patterns (`is > 0 and < 10`, `is int v and > 0`), `is T v` / `is not T v` flow bindings, and exhaustive `switch` expressions MUST account for the `null` state. Narrowing, unsigned, floating-point, user-defined, and `Nullable<MyStruct>` conversions MUST fail closed unless exact range/wrapping semantics are modeled.
 
 ---
 
-## 3. Checked Arithmetic & Overflow Semantics (`## Limits`)
+## 3. Checked Arithmetic & Bit-Vector Overflow Semantics (`## Limits`)
 
-Under Core's `## Limits` -> `- Overflow: checked`, a conforming `verifiedmark-dotnet/0.1` verifier MUST prove path-sensitive absence of:
-1. Signed 32-bit (`int`) and 64-bit (`long`) addition, subtraction, multiplication, and unary negation (`int.MinValue`, `long.MinValue`) overflow.
-2. Integer division and remainder by zero, plus `MinValue / -1` and `MinValue % -1`.
-3. Overflow along reachable branches only, respecting short-circuit `&&`/`||` and C# `switch` arm guards.
+Under Core's `## Limits`, `verifiedmark-dotnet/0.1` supports both checked-overflow proving and fixed-width two's-complement bit-vector wrapping:
+
+- **`- Overflow: checked`:** A conforming verifier MUST prove path-sensitive absence of:
+  1. Signed 32-bit (`int`) and 64-bit (`long`) addition, subtraction, multiplication, and unary negation (`int.MinValue`, `long.MinValue`) overflow.
+  2. Integer division and remainder by zero, plus `MinValue / -1` and `MinValue % -1`.
+  3. Overflow along reachable branches only, respecting short-circuit `&&`/`||`, `??`, lifted nullable operand guards, and C# `switch` arm guards.
+- **`- Overflow: bv32` / `- Overflow: bv64`:** Models `int` (`bv32`) or `long` (`bv64`) as exact two's-complement bit-vectors (`(_ BitVec 32)` / `(_ BitVec 64)`) supporting hexadecimal literals (`0x...`) and bitwise/shift operators (`&`, `|`, `^`, `~`, `<<`, `>>`, `>>>` with C# shift-count masking `& 31` / `& 63`). Division/remainder-by-zero, `MinValue / -1`, `MinValue % -1`, and explicit C# `checked(...)` blocks MUST still emit exact proof obligations, and counterexamples MUST decode back to signed C# integers.
 
 ---
 
@@ -70,4 +82,4 @@ For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming `.NET` 
 
 ## 6. Known Implementations
 
-- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 + FSM) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).
+- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).
