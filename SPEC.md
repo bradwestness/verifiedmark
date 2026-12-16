@@ -133,13 +133,18 @@ Profiles **MAY** add host-specific types (such as `decimal`, `long`, `buf`, or q
 
 ### 5.2 `## Constants` *(Level 2)*
 
-Declares module-wide named constants substituted into contracts, fuzz ranges, inline example tables, and `#### Case` blocks:
+Declares module-wide named constants substituted into contracts, invariants, fuzz ranges/properties, inline example tables, and `#### Case` blocks:
 
 ```markdown
 ## Constants
 - `MAX_ITEMS = 1024`
 - `GREETING = "Hello!\n"`
 ```
+
+**Normative Rules:**
+1. **Reserved `result` Name:** No constant **MAY** be named `result`.
+2. **Uniqueness:** Duplicate constant declarations in the same document **MUST** be rejected.
+3. **Lexical Precedence:** Method parameters (in `## Behavior` contracts) and declared struct fields (in `## Invariants`) **MUST** take precedence over module constants so a constant can never silently shadow a parameter, struct field, or `result`.
 
 ### 5.3 `## Invariants` *(Level 2)*
 
@@ -152,8 +157,9 @@ Declares structural invariants bound to named struct/record types:
 
 **Normative Semantics:**
 1. Unqualified field names inside an invariant expression resolve to fields of the named type.
-2. For **every function** in the module—exported functions, non-exported internal helpers, and downstream consumers importing the type—every input parameter of type `T` automatically assumes `T`'s invariant(s) on entry, and every return value or mutated (`mut`) parameter of type `T` automatically requires `T`'s invariant(s) to be proved on exit.
-3. Referencing an unknown type name in `## Invariants` **MUST** fail verification.
+2. Every non-constant, non-enum-member identifier inside an invariant expression **MUST** resolve to a declared field of the named type; unknown or miscased field names and empty target types **MUST** fail verification (preventing vacuous proofs).
+3. For **every function** in the module—exported functions, non-exported internal helpers, and downstream consumers importing the type—every input parameter of type `T` automatically assumes `T`'s invariant(s) on entry, and every return value or mutated (`mut`) parameter of type `T` automatically requires `T`'s invariant(s) to be proved on exit.
+4. Referencing an unknown or ambiguous type name in `## Invariants` **MUST** fail verification.
 
 ---
 
@@ -202,10 +208,11 @@ From **highest** to **lowest** precedence:
 | 3 | Unary | `!`, `not`, `-` | Logical negation and unary minus. |
 | 4 | Multiplicative | `*`, `/`, `%` | Left-associative. |
 | 5 | Additive | `+`, `-` | Left-associative. |
-| 6 | Relational & Predicates | `==`, `!=`, `<`, `<=`, `>`, `>=` (chainable); `<e> is [not] <Variant>`; `<e> between <lo> and <hi>` | Chained comparisons (`0 <= x <= n`) desugar to `(0 <= x) and (x <= n)`. |
-| 7 | Conjunction | `and`, `&&` | Left-associative. |
-| 8 | Disjunction | `or`, `\|\|` | Left-associative. |
-| 9 | Implication | `implies`, `=>` | Right-associative. |
+| 6 | Ordering & Predicates | `<`, `<=`, `>`, `>=` (chainable); `<e> is [not] <Variant>`; `<e> between <lo> and <hi>` | Chained ordering comparisons (`0 <= x <= n`) desugar to `(0 <= x) and (x <= n)`. |
+| 7 | Equality | `==`, `!=` (non-chaining) | Lower precedence than ordering so boolean equivalences like `is_positive(x) == x > 0` parse cleanly. |
+| 8 | Conjunction | `and`, `&&` | Left-associative, short-circuiting. |
+| 9 | Disjunction | `or`, `\|\|` | Left-associative, short-circuiting. |
+| 10 | Implication | `implies`, `=>` | Right-associative, short-circuiting. |
 
 **Built-In Contract Primitives:**
 
@@ -275,7 +282,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 - `returns`: `@file("fixtures/escaped.html")`
 ````
 
-`@file("<rel-path>")` loads raw bytes relative to the specification directory. Absolute paths and `..` parent-directory traversal **MUST** be rejected.
+`@file("<rel-path>")` loads raw bytes relative to the specification directory. Path safety validation **MUST** apply everywhere `@file(...)` appears (including backtick-wrapped inline example table cells and lines with multiple `@file(...)` references): empty paths, leading/trailing spaces, control characters, drive qualifiers (`:`), absolute paths (`/` or `\`), and `..` parent-directory traversal **MUST** be rejected.
 
 ### 8.3 Stateful Host Scenarios (`#### Scenario: <label>`) *(Level 2)*
 

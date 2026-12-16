@@ -51,6 +51,7 @@ def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
     has_interface = False
     has_tests = False
     section = ""
+    seen_constants: set[str] = set()
 
     for idx, raw in enumerate(lines, start=1):
         stripped = raw.strip()
@@ -93,6 +94,17 @@ def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
             section = low
             continue
 
+        if section == "constants" and stripped.startswith("- "):
+            body = stripped[2:].strip()
+            if len(body) >= 3 and body.startswith("`") and body.endswith("`") and "=" in body[1:-1]:
+                const_name = body[1:-1].split("=", 1)[0].strip()
+                if const_name.lower() == "result":
+                    errors.append(f"line {idx}: forbidden reserved constant name 'result'")
+                elif const_name in seen_constants:
+                    errors.append(f"line {idx}: duplicate constant '{const_name}'")
+                else:
+                    seen_constants.add(const_name)
+
         if stripped.startswith("### ") and section in ("behavior", "interface", "tests"):
             sig = stripped[4:].strip()
             m = SIG_RE.match(sig)
@@ -107,7 +119,16 @@ def check_core_doc(text: str, extra_h2: set[str] | None = None) -> list[str]:
                             errors.append(f"line {idx}: forbidden reserved parameter name 'result'")
 
         for ref in FILE_REF_RE.findall(stripped):
-            if ref.startswith("/") or ref.startswith("\\") or ".." in pathlib.PurePosixPath(ref).parts:
+            if (
+                not ref
+                or ref != ref.strip()
+                or ref.startswith("/")
+                or ref.startswith("\\")
+                or ":" in ref
+                or ".." in pathlib.PurePosixPath(ref).parts
+                or ".." in ref
+                or any(ord(ch) < 32 for ch in ref)
+            ):
                 errors.append(f"line {idx}: unsafe @file fixture path '{ref}'")
 
     if in_fence:
