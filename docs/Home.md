@@ -17,8 +17,8 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
    - [[WebAssembly Profile (`verifiedmark-wasm/0.1`)|WebAssembly-Profile]]
    - [[.NET / C# Profile (`verifiedmark-dotnet/0.1`)|DotNet-Profile]]
 3. **Implementing Toolchains:** Concrete compilers, analyzers, and CLIs implementing VerifiedMark Core + a canonical Profile:
-   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.md`) — `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`
-   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.md`) — `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`
+   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`
+   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`
 
 ## Reference Index
 

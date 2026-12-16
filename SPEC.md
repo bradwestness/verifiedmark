@@ -13,8 +13,8 @@ Runtime- and language-specific extensions (such as WebAssembly resource budgets 
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHOULD NOT**, and **MAY** in this document are to be interpreted as described in RFC 2119.
 
-- **Specification Document:** A UTF-8 Markdown file (`<name>.<ext>.md`) declaring the public behavioral boundary of a module, service, or test suite.
-- **Manifest Document:** An optional directory-level Markdown file (such as `_plate.trn.md`) declaring monotonic capability and limit ceilings inherited by descendant specifications.
+- **Specification Document:** A UTF-8 Markdown file (`<name>.v.md`, or profile-qualified `<name>.<ext>.v.md`) declaring the public behavioral boundary of a module, service, or test suite.
+- **Manifest Document:** An optional directory-level VerifiedMark file (such as `_plate.trn.v.md`) declaring monotonic capability and limit ceilings inherited by descendant specifications.
 - **Implementation Artifact:** The target-language code checked against a Specification Document (for example, `.trn/*.trn` in Terrane or `*.g.cs` in Floorplan).
 - **Verifier (Oracle):** A conforming toolchain that parses a Specification Document, enforces its rules against an Implementation Artifact, and produces a deterministic pass/fail verdict with machine-readable diagnostics.
 
@@ -406,7 +406,7 @@ Attempts to charge `cents` for `order_id`.
 
 ### 10.2 Compile-Time Bindings (`## Bindings`)
 
-A directory manifest (such as `_plate.trn.md`) or composition root binds abstract interfaces to concrete `## Behavior` implementations via `## Bindings`:
+A directory manifest (such as `_plate.trn.v.md`) or composition root binds abstract interfaces to concrete `## Behavior` implementations via `## Bindings`:
 
 ```markdown
 ## Bindings

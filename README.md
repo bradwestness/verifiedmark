@@ -73,8 +73,8 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 
 | Ecosystem Profile | Profile ID | Spec Suffix | Implementing Tool(s) |
 | :--- | :--- | :--- | :--- |
-| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.1` | `*.wasm.md` / `*.trn.md` | **[Terrane](https://github.com/bradwestness/terrane)** (Core Level 2) |
-| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.1` | `*.cs.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** (Core Level 1 & Level 2) |
+| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.1` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** (Core Level 2) |
+| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.1` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** (Core Level 1 & Level 2) |
 
 See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., `rust`, `typescript`, `go`) or register a conforming tool.
 
@@ -85,12 +85,11 @@ See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., 
 This repository ships a zero-dependency, pure-stdlib Python reference parser, conformance linter, and report validator (`src/verifiedmark/`, `pyproject.toml`):
 
 ```bash
-# Lint specifications (human-readable or verifiedmark-report/0.1 JSON)
-PYTHONPATH=src python3 -m verifiedmark check conformance/valid --json
-PYTHONPATH=src python3 -m verifiedmark check conformance/profiles/dotnet --profile dotnet
+# Lint specifications (auto-detects profile from *.ext.v.md, ignores README.md)
+PYTHONPATH=src python3 -m verifiedmark check conformance/valid conformance/profiles --json
 
 # Parse a specification into canonical verifiedmark-ast/0.1 JSON
-PYTHONPATH=src python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.md
+PYTHONPATH=src python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
 
 # Validate a CLI/MCP verification report against verifiedmark-report/0.1
 PYTHONPATH=src python3 -m verifiedmark validate-report conformance/reports/valid_counterexample.json

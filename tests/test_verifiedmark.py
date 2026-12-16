@@ -11,6 +11,7 @@ from verifiedmark import (
     AST_SCHEMA_VERSION,
     REPORT_SCHEMA_VERSION,
     ParseError,
+    infer_profile_from_path,
     parse_document,
     parse_spec,
     validate_report,
@@ -22,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 class VerifiedMarkParserTests(unittest.TestCase):
     def test_all_official_valid_core_fixtures_parse_with_rich_ast(self) -> None:
-        valid_files = sorted((ROOT / "conformance/valid").glob("*.md"))
+        valid_files = sorted((ROOT / "conformance/valid").glob("*.v.md"))
         self.assertGreaterEqual(len(valid_files), 6)
         for path in valid_files:
             with self.subTest(fixture=path.name):
@@ -31,7 +32,7 @@ class VerifiedMarkParserTests(unittest.TestCase):
                 ast_dict = spec.to_dict()
                 self.assertEqual(ast_dict["name"], spec.name)
 
-        counter = parse_spec((ROOT / "conformance/valid/02_invariants_and_fuzz.md").read_text(encoding="utf-8"))
+        counter = parse_spec((ROOT / "conformance/valid/02_invariants_and_fuzz.v.md").read_text(encoding="utf-8"))
         self.assertEqual(counter.document_kind, "behavior")
         self.assertEqual(counter.limits.overflow, "checked")
         self.assertEqual(len(counter.constants), 1)
@@ -44,7 +45,7 @@ class VerifiedMarkParserTests(unittest.TestCase):
         self.assertEqual(len(counter.functions[0].fuzz[0].generators), 2)
 
         lifecycle = parse_spec(
-            (ROOT / "conformance/valid/03_state_machine_and_sequence.md").read_text(encoding="utf-8")
+            (ROOT / "conformance/valid/03_state_machine_and_sequence.v.md").read_text(encoding="utf-8")
         )
         self.assertEqual(len(lifecycle.state_machines), 1)
         self.assertEqual(lifecycle.state_machines[0].target_method, "step_order")
@@ -52,23 +53,23 @@ class VerifiedMarkParserTests(unittest.TestCase):
         self.assertEqual(len(lifecycle.sequences), 1)
         self.assertEqual(lifecycle.sequences[0].label, "happy-path fulfillment")
 
-        neg = parse_spec((ROOT / "conformance/valid/04_negative_test_suite.md").read_text(encoding="utf-8"))
+        neg = parse_spec((ROOT / "conformance/valid/04_negative_test_suite.v.md").read_text(encoding="utf-8"))
         self.assertEqual(neg.document_kind, "tests")
         self.assertIsNotNull(neg.expect_failure)
         assert neg.expect_failure is not None
         self.assertEqual(neg.expect_failure.stage, "proof")
         self.assertEqual(neg.expect_failure.contains, "can_refund")
 
-        iface = parse_spec((ROOT / "conformance/valid/05_interface_and_scenarios.md").read_text(encoding="utf-8"))
+        iface = parse_spec((ROOT / "conformance/valid/05_interface_and_scenarios.v.md").read_text(encoding="utf-8"))
         self.assertEqual(iface.document_kind, "interface")
         self.assertEqual(len(iface.functions), 1)
 
-        svc = parse_spec((ROOT / "conformance/valid/06_stateful_scenarios.md").read_text(encoding="utf-8"))
+        svc = parse_spec((ROOT / "conformance/valid/06_stateful_scenarios.v.md").read_text(encoding="utf-8"))
         self.assertEqual(len(svc.functions[0].scenarios), 1)
         self.assertEqual(len(svc.functions[0].scenarios[0].steps), 8)
 
     def test_all_official_invalid_core_fixtures_are_rejected(self) -> None:
-        invalid_files = sorted((ROOT / "conformance/invalid").glob("*.md"))
+        invalid_files = sorted((ROOT / "conformance/invalid").glob("*.v.md"))
         self.assertGreaterEqual(len(invalid_files), 9)
         for path in invalid_files:
             with self.subTest(fixture=path.name):
@@ -77,8 +78,9 @@ class VerifiedMarkParserTests(unittest.TestCase):
 
     def test_profile_fixtures_parse_with_matching_profile(self) -> None:
         for profile in ("wasm", "dotnet"):
-            for path in sorted((ROOT / "conformance/profiles" / profile).glob("*.md")):
+            for path in sorted((ROOT / "conformance/profiles" / profile).glob("*.v.md")):
                 with self.subTest(profile=profile, fixture=path.name):
+                    self.assertEqual(infer_profile_from_path(path.name), profile)
                     spec = parse_spec(path.read_text(encoding="utf-8"), profile=profile)
                     self.assertTrue(spec.name)
 
@@ -137,7 +139,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         bad_out = io.StringIO()
         bad_err = io.StringIO()
         bad_code = run_check(
-            [str(ROOT / "conformance/invalid/07_result_constant_shadow.md")],
+            [str(ROOT / "conformance/invalid/07_result_constant_shadow.v.md")],
             profile="core",
             as_json=True,
             out=bad_out,
@@ -149,10 +151,42 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(bad_report["stage"], "parse")
         self.assertEqual(validate_report(bad_report), [])
 
+    def test_cli_check_auto_detects_profiles_and_ignores_plain_markdown(self) -> None:
+        out = io.StringIO()
+        err = io.StringIO()
+        code = run_check(
+            [str(ROOT / "conformance/valid"), str(ROOT / "conformance/profiles")],
+            profile="auto",
+            as_json=True,
+            out=out,
+            err=err,
+        )
+        self.assertEqual(code, 0, err.getvalue())
+        report = json.loads(out.getvalue())
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["summary"]["specs_checked"], 9)
+
+        wasm_out = io.StringIO()
+        wasm_code = run_check(
+            [str(ROOT / "conformance/profiles/wasm")],
+            profile="auto",
+            as_json=True,
+            out=wasm_out,
+            err=io.StringIO(),
+        )
+        self.assertEqual(wasm_code, 0)
+        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.1")
+
+        # Scanning docs/ ignores plain *.md documentation files.
+        docs_out = io.StringIO()
+        docs_code = run_check([str(ROOT / "docs")], profile="auto", as_json=True, out=docs_out, err=io.StringIO())
+        self.assertEqual(docs_code, 0)
+        self.assertEqual(json.loads(docs_out.getvalue())["summary"]["specs_checked"], 0)
+
     def test_cli_parse_emits_ast_json_and_handles_stdin(self) -> None:
         out = io.StringIO()
         err = io.StringIO()
-        src = (ROOT / "conformance/profiles/dotnet/02_nullable_and_bitvec.md").read_text(encoding="utf-8")
+        src = (ROOT / "conformance/profiles/dotnet/02_nullable_and_bitvec.cs.v.md").read_text(encoding="utf-8")
         code = run_parse("-", profile="dotnet", out=out, err=err, stdin=io.StringIO(src))
         self.assertEqual(code, 0)
         payload = json.loads(out.getvalue())
@@ -161,6 +195,16 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.1")
         self.assertEqual(payload["spec"]["name"], "Inventory/CapRules")
         self.assertEqual(payload["spec"]["limits"]["overflow"], "bv32")
+
+        file_out = io.StringIO()
+        file_code = run_parse(
+            str(ROOT / "conformance/profiles/wasm/01_http_route_and_limits.wasm.v.md"),
+            profile="auto",
+            out=file_out,
+            err=io.StringIO(),
+        )
+        self.assertEqual(file_code, 0)
+        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.1")
 
     def test_cli_validate_report(self) -> None:
         out = io.StringIO()

@@ -62,7 +62,7 @@ Conforming machine-readable verification outputs **MUST** validate against [`sch
     {
       "stage": "proof",
       "severity": "error",
-      "spec": "Inventory/CapRules.cs.md",
+      "spec": "Inventory/CapRules.cs.v.md",
       "target": "ClampWithCap",
       "message": "Z3 found a counterexample violating postcondition: (=> (and cap.HasValue (> qty cap.Value)) (= result cap.Value))",
       "witness": {

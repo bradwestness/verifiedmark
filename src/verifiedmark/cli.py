@@ -9,15 +9,15 @@ import sys
 from typing import Any, Sequence
 
 from verifiedmark.model import Diagnostic
-from verifiedmark.parser import PROFILE_IDS, parse_document
+from verifiedmark.parser import PROFILE_IDS, infer_profile_from_path, parse_document
 from verifiedmark.report import AST_SCHEMA_VERSION, build_report, validate_report
 
-SPEC_SUFFIXES = (".md",)
+SPEC_SUFFIX = ".v.md"
 IGNORED_DIRS = frozenset({".git", "node_modules", "bin", "obj", "target", ".floorplan-cache", "__pycache__"})
 
 
 def discover_spec_files(paths: Sequence[pathlib.Path]) -> tuple[list[pathlib.Path], list[Diagnostic]]:
-    """Expand files and directories into sorted specification paths."""
+    """Expand files and directories into sorted `*.v.md` specification paths."""
     found: list[pathlib.Path] = []
     diagnostics: list[Diagnostic] = []
     for raw in paths:
@@ -29,7 +29,7 @@ def discover_spec_files(paths: Sequence[pathlib.Path]) -> tuple[list[pathlib.Pat
         if raw.is_file():
             found.append(raw)
             continue
-        for item in sorted(raw.rglob("*.md")):
+        for item in sorted(raw.rglob(f"*{SPEC_SUFFIX}")):
             if any(part in IGNORED_DIRS for part in item.parts):
                 continue
             if item.is_file():
@@ -40,7 +40,7 @@ def discover_spec_files(paths: Sequence[pathlib.Path]) -> tuple[list[pathlib.Pat
 def run_check(
     paths: Sequence[str],
     *,
-    profile: str = "core",
+    profile: str = "auto",
     as_json: bool = False,
     out: Any = None,
     err: Any = None,
@@ -51,9 +51,12 @@ def run_check(
 
     examples_checked = 0
     state_machines = 0
+    used_profiles: set[str] = set()
     for file_path in files:
+        file_profile = infer_profile_from_path(file_path.name) if profile == "auto" else profile
+        used_profiles.add(file_profile)
         text = file_path.read_text(encoding="utf-8")
-        res = parse_document(text, spec_path=str(file_path), profile=profile)
+        res = parse_document(text, spec_path=str(file_path), profile=file_profile)
         diagnostics.extend(res.diagnostics)
         if res.spec is not None:
             state_machines += len(res.spec.state_machines)
@@ -61,10 +64,15 @@ def run_check(
                 if fn.examples is not None:
                     examples_checked += len(fn.examples.rows)
 
+    if profile == "auto":
+        report_profile = next(iter(used_profiles)) if len(used_profiles) == 1 else "core"
+    else:
+        report_profile = profile
+
     report = build_report(
         diagnostics=diagnostics,
         specs_checked=len(files),
-        profile=PROFILE_IDS[profile],
+        profile=PROFILE_IDS[report_profile],
         examples_checked=examples_checked,
         state_machines_verified=state_machines,
     )
@@ -85,7 +93,7 @@ def run_check(
 def run_parse(
     target: str,
     *,
-    profile: str = "core",
+    profile: str = "auto",
     out: Any = None,
     err: Any = None,
     stdin: Any = None,
@@ -97,6 +105,7 @@ def run_parse(
     if target == "-":
         text = inp.read()
         spec_name = "<stdin>"
+        effective_profile = "core" if profile == "auto" else profile
     else:
         path = pathlib.Path(target)
         if not path.is_file():
@@ -104,12 +113,13 @@ def run_parse(
             return 2
         text = path.read_text(encoding="utf-8")
         spec_name = str(path)
+        effective_profile = infer_profile_from_path(path.name) if profile == "auto" else profile
 
-    res = parse_document(text, spec_path=spec_name, profile=profile)
+    res = parse_document(text, spec_path=spec_name, profile=effective_profile)
     payload: dict[str, Any] = {
         "schema_version": AST_SCHEMA_VERSION,
         "passed": res.passed,
-        "profile": PROFILE_IDS[profile],
+        "profile": PROFILE_IDS[effective_profile],
         "diagnostics": [d.to_dict() for d in res.diagnostics],
     }
     if res.spec is not None:
@@ -156,13 +166,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_check = sub.add_parser("check", help="Lint one or more VerifiedMark spec files or directories.")
+    profile_choices = ["auto", *sorted(PROFILE_IDS.keys())]
+
+    p_check = sub.add_parser("check", help="Lint one or more VerifiedMark (*.v.md) spec files or directories.")
     p_check.add_argument("paths", nargs="+", help="Spec file(s) or directory paths to check.")
     p_check.add_argument(
         "--profile",
-        choices=sorted(PROFILE_IDS.keys()),
-        default="core",
-        help="VerifiedMark profile rules to apply (default: core).",
+        choices=profile_choices,
+        default="auto",
+        help="VerifiedMark profile rules to apply (default: auto-detect from *.ext.v.md suffix).",
     )
     p_check.add_argument("--json", action="store_true", help="Emit verifiedmark-report/0.1 JSON.")
 
@@ -170,9 +182,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_parse.add_argument("file", help="Path to spec file, or '-' to read from stdin.")
     p_parse.add_argument(
         "--profile",
-        choices=sorted(PROFILE_IDS.keys()),
-        default="core",
-        help="VerifiedMark profile rules to apply (default: core).",
+        choices=profile_choices,
+        default="auto",
+        help="VerifiedMark profile rules to apply (default: auto-detect from *.ext.v.md suffix).",
     )
 
     p_val = sub.add_parser("validate-report", help="Validate a JSON file against verifiedmark-report/0.1.")

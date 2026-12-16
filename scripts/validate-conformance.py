@@ -84,8 +84,8 @@ def main() -> int:
         if not errs:
             failures.append(f"invalid report unexpectedly passed ({rpath.relative_to(ROOT)})")
 
-    valid_files = sorted((ROOT / "conformance/valid").glob("*.md"))
-    invalid_files = sorted((ROOT / "conformance/invalid").glob("*.md"))
+    valid_files = sorted((ROOT / "conformance/valid").glob("*.v.md"))
+    invalid_files = sorted((ROOT / "conformance/invalid").glob("*.v.md"))
     if not valid_files or not invalid_files:
         failures.append("conformance corpus must include both valid and invalid fixtures")
 
@@ -101,8 +101,8 @@ def main() -> int:
             failures.append(f"invalid fixture unexpectedly passed ({path.relative_to(ROOT)})")
 
     profile_count = 0
-    for profile_name in ("wasm", "dotnet"):
-        pfiles = sorted((ROOT / "conformance/profiles" / profile_name).glob("*.md"))
+    for profile_name, pattern in (("wasm", "*.wasm.v.md"), ("dotnet", "*.cs.v.md")):
+        pfiles = sorted((ROOT / "conformance/profiles" / profile_name).glob(pattern))
         if not pfiles:
             failures.append(f"missing conformance fixtures for profile '{profile_name}'")
         for path in pfiles:

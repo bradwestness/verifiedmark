@@ -9,7 +9,7 @@ Guidance for AI agents and contributors working in this repository.
 ## Repository Layout
 
 - `SPEC.md` — Normative **VerifiedMark Core v0.1** specification (language- and runtime-agnostic).
-- `EXTENSIONS.md` — Normative **Profile & Extension Framework** defining how language/runtime profiles (such as Terrane `*.trn.md` and Floorplan `*.cs.md`) extend Core without breaking soundness invariants.
+- `EXTENSIONS.md` — Normative **Profile & Extension Framework** defining how language/runtime profiles (such as Terrane `*.trn.v.md` and Floorplan `*.cs.v.md`) extend Core without breaking soundness invariants.
 - `conformance/valid/` — Valid VerifiedMark Core specification fixtures.
 - `conformance/invalid/` — Invalid fixtures that conforming parsers MUST reject (with expected failure metadata).
 - `scripts/validate-conformance.py` — Zero-dependency validator verifying conformance fixture syntax, heading rules, cross-links, and script file-size limits.

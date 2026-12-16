@@ -17,7 +17,7 @@ Implementing toolchains (such as [Floorplan](https://github.com/bradwestness/Flo
 | :--- | :--- |
 | **Profile ID** | `verifiedmark-dotnet/0.1` |
 | **Core Baseline** | `verifiedmark-core/0.1` (Level 1 & Level 2) |
-| **Specification File Suffix** | `*.cs.md` |
+| **Specification File Suffix** | `*.cs.v.md` |
 | **Implementation Artifact** | `<Name>.g.cs` (or `<Name>.*.g.cs`) |
 | **PR Diff Hygiene** | `*.g.cs linguist-generated=true` in `.gitattributes` |
 | **Analyzer Coverage Rule** | Conforming Roslyn analyzers MUST inspect generated/agent-owned `*.g.cs` implementations at full strictness (`GeneratedCodeAnalysisFlags.Analyze \| GeneratedCodeAnalysisFlags.ReportDiagnostics`). |
@@ -82,4 +82,4 @@ For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming `.NET` 
 
 ## 6. Known Implementations
 
-- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).
+- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).

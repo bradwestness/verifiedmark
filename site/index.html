@@ -277,17 +277,17 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <!-- Top Layer: Implementing Toolchains -->
               <rect x="26" y="44" width="218" height="62" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15" />
               <text x="135" y="64" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="600" fill="var(--ink)">Terrane</text>
-              <text x="135" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-secondary)">*.trn.md · 11-pass .wasm · AOT</text>
+              <text x="135" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-secondary)">*.trn.v.md · 12-pass .wasm · AOT</text>
               <text x="135" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="11" fill="var(--ink-muted)">CLI, MCP, Cranelift, SimHosts</text>
 
               <rect x="271" y="44" width="218" height="62" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15" />
               <text x="380" y="64" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="600" fill="var(--ink)">Floorplan</text>
-              <text x="380" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-secondary)">*.cs.md · Roslyn FP0001-0004</text>
+              <text x="380" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-secondary)">*.cs.v.md · Roslyn FP0001-0004</text>
               <text x="380" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="11" fill="var(--ink-muted)">dotnet fp, .floorplan-cache, *.g.cs</text>
 
               <rect x="516" y="44" width="218" height="62" rx="3" fill="var(--sheet)" stroke="var(--rule-strong)" stroke-width="1.1" stroke-dasharray="4 3" />
               <text x="625" y="64" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="14" font-weight="600" fill="var(--ink-secondary)">Future Verifiers</text>
-              <text x="625" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">*.rs.md · *.ts.md · *.go.md</text>
+              <text x="625" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">*.rs.v.md · *.ts.v.md · *.go.v.md</text>
               <text x="625" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="11" fill="var(--ink-muted)">Rust, TypeScript, Go toolchains</text>
 
               <!-- Connectors Top -> Middle -->
@@ -373,7 +373,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
             </p>
             <div class="profile-meta">
               Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/wasm.md"><code>profiles/wasm.md</code></a> ·
-              Tool: <a href="https://github.com/bradwestness/terrane">Terrane</a> (<code>*.trn.md</code>)
+              Tool: <a href="https://github.com/bradwestness/terrane">Terrane</a> (<code>*.trn.v.md</code>)
             </div>
           </div>
 
@@ -387,7 +387,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
             </p>
             <div class="profile-meta">
               Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/dotnet.md"><code>profiles/dotnet.md</code></a> ·
-              Tool: <a href="https://github.com/bradwestness/Floorplan">Floorplan</a> (<code>*.cs.md</code>)
+              Tool: <a href="https://github.com/bradwestness/Floorplan">Floorplan</a> (<code>*.cs.v.md</code>)
             </div>
           </div>
         </div>
@@ -400,8 +400,8 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           The repository ships a zero-dependency Python reference Core parser and CLI (<code>verifiedmark check</code>, <code>parse</code>, <code>validate-report</code>), canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.1.schema.json"><code>verify-report.v0.1</code></a>, <a href="/schemas/ast.v0.1.schema.json"><code>ast.v0.1</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.1.schema.json"><code>oracle-mcp.v0.1</code></a>), and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
         </p>
         <ul class="wp-list">
-          <li><strong><a href="https://github.com/bradwestness/terrane">Terrane</a></strong> (<code>*.trn.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 2) + <code>verifiedmark-wasm/0.1</code> with an 11-pass self-hosted WebAssembly compiler, Cranelift AOT backend, and 79 verified corpus modules.</li>
-          <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 1 &amp; Level 2) + <code>verifiedmark-dotnet/0.1</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental guard &amp; xUnit test generation, deterministic fuzzing, and disk-cached Z3 verification.</li>
+          <li><strong><a href="https://github.com/bradwestness/terrane">Terrane</a></strong> (<code>*.trn.v.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 2) + <code>verifiedmark-wasm/0.1</code> with a 12-pass self-hosted WebAssembly compiler, Cranelift AOT backend, and verified standard library plates.</li>
+          <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.v.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Implements <code>verifiedmark-core/0.1</code> (Level 1 &amp; Level 2) + <code>verifiedmark-dotnet/0.1</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental guard &amp; xUnit test generation, deterministic fuzzing, and disk-cached Z3 verification.</li>
         </ul>
       </section>
 

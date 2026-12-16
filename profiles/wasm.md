@@ -7,7 +7,7 @@
 
 The **WebAssembly Profile** (`verifiedmark-wasm/0.1`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
 
-Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terrane)) bind this profile to their concrete spec suffix (e.g., `*.trn.md` or `*.wasm.md`), compiler pipeline, and host runtime.
+Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terrane)) bind this profile to their concrete spec suffix (e.g., `*.trn.v.md` or `*.wasm.v.md`), compiler pipeline, and host runtime.
 
 ---
 
@@ -17,8 +17,8 @@ Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terra
 | :--- | :--- |
 | **Profile ID** | `verifiedmark-wasm/0.1` |
 | **Core Baseline** | `verifiedmark-core/0.1` (Level 2) |
-| **Recommended File Suffix** | `*.wasm.md` (or language-specific `*.<ext>.md` such as `*.trn.md`) |
-| **Manifest Convention** | Directory manifest (`_plate.<ext>.md` or `_manifest.<ext>.md`) with monotonic permission and limit ceilings |
+| **Recommended File Suffix** | `*.wasm.v.md` (or language-specific `*.<ext>.v.md` such as `*.trn.v.md`) |
+| **Manifest Convention** | Directory manifest (`_plate.<ext>.v.md` or `_manifest.<ext>.v.md`) with monotonic permission and limit ceilings |
 | **Import Confinement** | Disallowed host capabilities outside `## Permissions` MUST NOT be linked into the emitted `.wasm` import table. |
 
 All non-negotiable invariants from [`EXTENSIONS.md`](../EXTENSIONS.md) apply strictly.
@@ -140,4 +140,4 @@ Conforming verifiers SHOULD support deterministic `.wit` world export from the p
 
 ## 6. Known Implementations
 
-- **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.md`) — Self-hosted WebAssembly & Cranelift AOT language implementing `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`. See [Terrane Conformance & Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md).
+- **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — Self-hosted WebAssembly & Cranelift AOT language implementing `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`. See [Terrane Conformance & Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md).

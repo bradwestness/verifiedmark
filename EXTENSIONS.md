@@ -18,13 +18,14 @@ Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
 | :--- | :--- | :--- | :--- |
 | **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.1` | `verifiedmark-dotnet/0.1` |
 | **Core Baseline** | `verifiedmark-core/<version>` + Level | `verifiedmark-core/0.1` (Level 2) | `verifiedmark-core/0.1` (Level 2) |
-| **Spec File Suffix** | `*.<ext>.md` | `*.wasm.md` / `*.trn.md` | `*.cs.md` |
-| **Manifest File** *(optional)* | `_<name>.<ext>.md` | `_plate.trn.md` | *(optional directory policy)* |
+| **Spec File Suffix** | `*.v.md` (Core) / `*.<ext>.v.md` (Profile) | `*.wasm.v.md` / `*.trn.v.md` | `*.cs.v.md` |
+| **Manifest File** *(optional)* | `_<name>.<ext>.v.md` | `_plate.trn.v.md` | *(optional directory policy)* |
 | **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
 
-Using a compound suffix (`*.<ext>.md`) ensures:
+Using the `*.v.md` / `*.<ext>.v.md` suffix convention ensures:
 1. GitHub, editors, and documentation pipelines automatically render every specification as standard Markdown.
-2. Multiple VerifiedMark profiles can coexist inside the same polyglot repository without filename collisions.
+2. Universal globs (`**/*.v.md`) match every VerifiedMark specification across an entire repository without ever colliding with prose Markdown files (`README.md`, `CHANGELOG.md`, `AGENTS.md`).
+3. Multiple VerifiedMark profiles can coexist inside the same polyglot repository without filename collisions, and linters can auto-detect the active profile from the suffix.
 
 ---
 
@@ -81,8 +82,8 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 
 | Ecosystem | Profile ID | Spec Suffix | Canonical Profile Spec |
 | :--- | :--- | :--- | :--- |
-| **WebAssembly** | `verifiedmark-wasm/0.1` | `*.wasm.md` / `*.trn.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
-| **.NET / C#** | `verifiedmark-dotnet/0.1` | `*.cs.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
+| **WebAssembly** | `verifiedmark-wasm/0.1` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
+| **.NET / C#** | `verifiedmark-dotnet/0.1` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
 
 ### Implementing Toolchains
 
@@ -91,4 +92,4 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 | **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 
-To propose a new canonical ecosystem Profile (such as `profiles/rust.md` for `*.rs.md` or `profiles/typescript.md` for `*.ts.md`) or register a new implementing toolchain, open a Pull Request against this repository.
+To propose a new canonical ecosystem Profile (such as `profiles/rust.md` for `*.rs.v.md` or `profiles/typescript.md` for `*.ts.v.md`) or register a new implementing toolchain, open a Pull Request against this repository.

@@ -69,6 +69,18 @@ PROFILE_IDS: dict[str, str] = {
 }
 
 
+def infer_profile_from_path(path: str | None) -> str:
+    """Infer a VerifiedMark profile name from a specification filename suffix."""
+    if not path:
+        return "core"
+    lower = path.lower()
+    if lower.endswith(".cs.v.md"):
+        return "dotnet"
+    if lower.endswith((".wasm.v.md", ".trn.v.md")):
+        return "wasm"
+    return "core"
+
+
 class ParseError(ValueError):
     """Raised by parse_spec when a VerifiedMark document has parse diagnostics."""
 
