@@ -23,7 +23,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 A conforming VerifiedMark verifier **MUST** declare which level of Core `v0.1` it implements:
 
 - **Core Level 1 (Contracts & Examples):** Sections 2, 3, 4.1 (`## Permissions`), 5.1 (Core types), 6 (`## Behavior` + BDD contracts + expression grammar + anti-cheat overlay), 7.1 (`## Limits` -> `Overflow`), 8.1 (inline GFM example tables), and 11 (verification pipeline & diagnostics).
-- **Core Level 2 (Full Core):** Everything in Level 1 plus `## Constants`, `## Invariants`, `#### Case` & `@file(...)` fixtures, `#### Fuzz`, `#### Simulate`, Executable Mermaid diagrams (Section 9), and `## Tests` + `## Expect Failure` (Section 10).
+- **Core Level 2 (Full Core):** Everything in Level 1 plus `## Constants`, `## Invariants`, `#### Case` & `@file(...)` fixtures, `#### Scenario` stateful host fixtures, `#### Fuzz`, `#### Simulate`, Executable Mermaid diagrams (Section 9), `## Interface` & `## Bindings` (Section 10), and `## Tests` + `## Expect Failure` (Section 11).
 
 ---
 
@@ -36,7 +36,7 @@ A conforming VerifiedMark verifier **MUST** declare which level of Core `v0.1` i
    - **`H1` (`# <name>`):** Exactly one top-level document heading naming the module or manifest.
    - **`H2` (`## <Section>`):** Top-level specification sections. Duplicate `H2` sections of the same kind (other than multiple `## Sequence: <label>` or `## State Machine` sections) **MUST** be rejected.
    - **`H3` (`### \`<signature>\``):** Exported functions under `## Behavior` or test cases under `## Tests`.
-   - **`H4` (`#### <Subsection>`):** Per-function executable subsections (`#### Case`, `#### Fuzz`, `#### Simulate`, `#### State Machine`, `#### Sequence`).
+   - **`H4` (`#### <Subsection>`):** Per-function executable subsections (`#### Case`, `#### Scenario`, `#### Fuzz`, `#### Simulate`, `#### State Machine`, `#### Sequence`).
 5. **Identifiers & Paths:**
    - Identifier: `[A-Za-z_][A-Za-z0-9_]*`
    - Module path: slash-separated segments `[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*`
@@ -54,7 +54,9 @@ TopSection     = PermissionsSec
                | ConstantsSec
                | InvariantsSec
                | LimitsSec
+               | BindingsSec          (* Manifest / Composition Root *)
                | BehaviorSec
+               | InterfaceSec
                | TestsSec
                | ExpectFailureSec
                | StateMachineSec
@@ -63,7 +65,10 @@ TopSection     = PermissionsSec
                | ProfileSection ;     (* Defined by a VerifiedMark Profile *)
 ```
 
-A specification document **MUST** contain at most one of `## Behavior` or `## Tests`. A document containing `## Tests` is a **Test Suite** (`is_test_spec = true`).
+A specification document **MUST** contain at most one of `## Behavior`, `## Interface`, or `## Tests`:
+- `## Behavior` — concrete module (implementation artifact **REQUIRED**).
+- `## Interface` — abstract contract-only interface (implementation artifact **MUST NOT** exist; bound via `## Bindings`).
+- `## Tests` — test suite (`is_test_spec = true`, excluded from production exports).
 
 ---
 
@@ -272,7 +277,39 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 
 `@file("<rel-path>")` loads raw bytes relative to the specification directory. Absolute paths and `..` parent-directory traversal **MUST** be rejected.
 
-### 8.3 Deterministic Fuzz Properties (`#### Fuzz`) *(Level 2)*
+### 8.3 Stateful Host Scenarios (`#### Scenario: <label>`) *(Level 2)*
+
+For functions with host capabilities (`db`, `fs`, `http`, `io`, `rng`, `clock`), `#### Scenario: <label>` declares deterministic pre-state setup, invocation arguments, and post-state assertions executed against virtualized host engines (zero mock glue code):
+
+```markdown
+#### Scenario: paying an unpaid order persists paid=true
+- Given `db["order:ord1"] = "{\"id\":\"ord1\",\"cents\":2500,\"paid\":false}"`
+- Given `http POST "https://pay.test/charge" -> 200 "{\"ok\":true}"`
+- Given `fs["config/currency.txt"] = "USD"`
+- When `pay_order("ord1")`
+- Then `returns contains "\"paid\":true"`
+- Then `db["order:ord1"] == "{\"id\":\"ord1\",\"cents\":2500,\"paid\":true}"`
+```
+
+Normative Core scenario clauses:
+- **Setup (`- Given ...`):**
+  - `db["<key>"] = <bytes>` — seeds virtual KV/database key before execution.
+  - `db["<key>"] is absent` — explicitly asserts the key begins absent.
+  - `fs["<path>"] = <bytes>` — seeds virtual filesystem path before execution.
+  - `http <METHOD> "<url>" -> <status> <bytes>` — registers a deterministic virtual HTTP response.
+  - `seed = <int>` — optional deterministic RNG/clock seed.
+- **Invocation (`- When ...`):**
+  - `When \`<fn>(arg1, ...)\`` — invokes the enclosing function with typed arguments (validated against `### \`fn(...)\``).
+- **Post-state assertions (`- Then ...`):**
+  - `returns == <val>` — exact typed return equality.
+  - `returns contains <bytes>` — byte-slice containment check on `bytes`/`text` returns.
+  - `stdout == <bytes>` — exact captured UTF-8 stdout equality.
+  - `db["<key>"] == <bytes>` / `db["<key>"] is absent` — post-invocation KV/database state.
+  - `fs["<path>"] == <bytes>` / `fs["<path>"] is absent` — post-invocation filesystem state.
+
+Profiles **MAY** add domain-specific `Then` shorthand assertions (such as `Then status == <int>` for HTTP response envelopes). Each scenario **MUST** execute in a fresh, isolated virtual host state.
+
+### 8.4 Deterministic Fuzz Properties (`#### Fuzz`) *(Level 2)*
 
 ```markdown
 #### Fuzz (25 runs, `s`: bytes(0..=32), `k`: int(1..=25))
@@ -283,7 +320,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 - Standard generators: `int(lo..=hi)`, `bytes(lo..=hi)`, `ascii(lo..=hi)`, `buf(len_lo..=len_hi, val_lo..=val_hi)`.
 - Failures **MUST** report the failing seed and concrete witness inputs.
 
-### 8.4 Multi-Seed Chaos Simulation (`#### Simulate`) *(Level 2)*
+### 8.5 Multi-Seed Chaos Simulation (`#### Simulate`) *(Level 2)*
 
 ```markdown
 #### Simulate (50 seeds, seed_start: 1000)
@@ -325,7 +362,55 @@ Uses `flowchart LR|RL|TB|TD|BT` with capability-labeled edges (`modA -->|alloc, 
 
 ---
 
-## 10. Native Test Suites (`## Tests` & `## Expect Failure`) *(Level 2)*
+## 10. Spec-Only Interfaces & Compile-Time DI (`## Interface` & `## Bindings`) *(Level 2)*
+
+VerifiedMark supports dependency inversion without runtime reflection or mock classes:
+
+### 10.1 Spec-Only Interfaces (`## Interface`)
+
+An interface specification uses `## Interface` in place of `## Behavior` to declare a pure contract boundary with **no** implementation artifact:
+
+```markdown
+# payments/gateway
+
+Abstract payment gateway contract for charging customer orders.
+
+## Permissions
+- Only: `alloc`
+
+## Interface
+
+### `charge_order(order_id: bytes, cents: int) -> bool`
+
+Attempts to charge `cents` for `order_id`.
+
+- Given `cents > 0`
+- When `len(order_id) == 0`, returns `result == false`
+```
+
+- An interface specification **MUST NOT** be paired with an implementation artifact (presence of an implementation file for a `## Interface` spec is a verification error).
+- Consumers depending on an interface MAY be verified modularly against its `## Permissions` and `## Interface` contracts alone.
+
+### 10.2 Compile-Time Bindings (`## Bindings`)
+
+A directory manifest (such as `_plate.trn.md`) or composition root binds abstract interfaces to concrete `## Behavior` implementations via `## Bindings`:
+
+```markdown
+## Bindings
+- `payments/gateway` = `payments/stub_gateway`
+```
+
+**Normative Conformance Rules:**
+1. The left-hand target **MUST** resolve to a `## Interface` specification and the right-hand target **MUST** resolve to a concrete `## Behavior` module.
+2. **Behavioral Subtyping Proof:** Before linking, the verifier **MUST** prove that the bound implementation:
+   - stays within the interface's `## Permissions` ceiling,
+   - exports every function declared in the interface with exact matching signature, and
+   - satisfies every `Given` / `When` / `Returns` contract of the interface (via SMT proof overlay).
+3. **Fail-Closed Unbound Interfaces:** Linking or executing a concrete module that depends on an unbound `## Interface` **MUST** fail at the `dependencies` stage.
+
+---
+
+## 11. Native Test Suites (`## Tests` & `## Expect Failure`) *(Level 2)*
 
 Test specifications live in dedicated test files separate from production specs:
 
@@ -342,7 +427,7 @@ Standard stage names: `parse`, `dependencies`, `check`, `capabilities`, `export`
 
 ---
 
-## 11. Verification Pipeline & Diagnostic Contract
+## 12. Verification Pipeline & Diagnostic Contract
 
 A conforming verifier **MUST** run gates in the following logical order, short-circuiting on failure (unless `## Expect Failure` matches):
 

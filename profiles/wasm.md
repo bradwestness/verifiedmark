@@ -125,6 +125,7 @@ Declares static HTTP routes bound to exported `## Behavior` handlers:
 - Supported HTTP methods: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`.
 - Paths MUST start with `/` and contain no whitespace. `:param` segments bind route parameters; handler parameters named `headers`, `body`, `query`, `path`, or `method` (`bytes`) bind the corresponding request fields.
 - Every handler MUST exist under `## Behavior` and return a validated HTTP response envelope (`bytes`). Normalized route collisions MUST fail verification.
+- Inside `#### Scenario:` blocks for HTTP handlers returning a standard response envelope (`[status: u16_le][ct_len: u16_le][body_len: u32_le]...`), verifiers SHOULD support `- Then \`status == <int>\`` as a shorthand assertion on the decoded HTTP status code.
 
 ---
 
