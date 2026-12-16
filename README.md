@@ -10,9 +10,10 @@
 
 <p align="center">
   <a href="SPEC.md">Core Specification (v0.1)</a> ·
-  <a href="EXTENSIONS.md">Profile &amp; Extension Guide</a> ·
-  <a href="conformance/">Conformance Suite</a> ·
-  <a href="ROADMAP.md">Roadmap</a>
+  <a href="EXTENSIONS.md">Extension Guide</a> ·
+  <a href="profiles/wasm.md">WebAssembly Profile</a> ·
+  <a href="profiles/dotnet.md">.NET Profile</a> ·
+  <a href="conformance/">Conformance Suite</a>
 </p>
 
 ---
@@ -65,14 +66,16 @@ Every line renders natively on GitHub PRs while giving a conforming verifier eve
 
 ---
 
-## Implementing Profiles
+## Canonical Profiles & Implementing Tools
 
-| Project | Profile ID | Spec Suffix | Conformance |
+Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any family of verifiers in an ecosystem shares one portable spec format, while each tool documents its own CLI, analyzers, and caches in its own repo:
+
+| Ecosystem Profile | Profile ID | Spec Suffix | Implementing Tool(s) |
 | :--- | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `terrane-wasm/0.1` | `*.trn.md` | Core v0.1 Level 2 + Wasm/Plates/WIT Profile |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `floorplan-dotnet/0.1` | `*.cs.md` | Core v0.1 Level 1 + FSM + .NET/Roslyn Profile |
+| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.1` | `*.wasm.md` / `*.trn.md` | **[Terrane](https://github.com/bradwestness/terrane)** (Core Level 2) |
+| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.1` | `*.cs.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** (Core Level 1 + FSM) |
 
-See [`EXTENSIONS.md`](./EXTENSIONS.md) to define a VerifiedMark Profile for another language or runtime.
+See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., `rust`, `typescript`, `go`) or register a conforming tool.
 
 ---
 
