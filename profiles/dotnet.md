@@ -70,4 +70,4 @@ For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming `.NET` 
 
 ## 6. Known Implementations
 
-- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 + FSM) + `verifiedmark-dotnet/0.1`. See [Floorplan Conformance & Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/VerifiedMark-Profile.md).
+- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 + FSM) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).

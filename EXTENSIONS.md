@@ -89,6 +89,6 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 | Project | Implements | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
 | **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 1 + FSM) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/VerifiedMark-Profile.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 1 + FSM) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/rust.md` for `*.rs.md` or `profiles/typescript.md` for `*.ts.md`) or register a new implementing toolchain, open a Pull Request against this repository.
