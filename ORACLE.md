@@ -4,6 +4,7 @@
 **Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`, Section 12)  
 **Schemas:**
 - Normative Report Schema: [`schemas/verify-report.v0.1.schema.json`](./schemas/verify-report.v0.1.schema.json) (`https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json`)
+- Canonical AST Schema: [`schemas/ast.v0.1.schema.json`](./schemas/ast.v0.1.schema.json) (`https://verifiedmark.westness.cc/schemas/ast.v0.1.schema.json`)
 - Optional MCP Oracle Schemas: [`schemas/oracle-mcp.v0.1.schema.json`](./schemas/oracle-mcp.v0.1.schema.json) (`https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json`)
 
 This document separates two distinct machine interfaces:

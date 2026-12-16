@@ -1,0 +1,204 @@
+"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.1."""
+
+from __future__ import annotations
+
+import pathlib
+import re
+
+from verifiedmark.model import (
+    SpecBinding,
+    SpecConstant,
+    SpecContract,
+    SpecFuzz,
+    SpecInvariant,
+    SpecParameter,
+    SpecSimulate,
+)
+
+IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+SIG_RE = re.compile(r"^`([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)\s*->\s*([^`]+)`$")
+FILE_REF_RE = re.compile(r'@file\("([^"]*)"\)')
+FUZZ_HEAD_RE = re.compile(r"^Fuzz\s*\(\s*(\d+)\s+runs\s*(?:,(.*))?\)$")
+SIM_HEAD_RE = re.compile(r"^Simulate\s*\(\s*(\d+)\s+seeds(?:\s*,\s*seed_start\s*:\s*(\d+))?\s*\)$")
+TABLE_SEP_RE = re.compile(r"^\|(?:\s*:?-{3,}:?\s*\|)+$")
+WHEN_RE = re.compile(r"^When\s+`([^`]+)`\s*,\s*(?:returns|then)\s+`([^`]+)`$")
+THEN_OPS = ("==", "!=", "<=", ">=", "<", ">")
+
+
+def unwrap_backticks(value: str) -> str | None:
+    s = value.strip()
+    if len(s) >= 3 and s[0] == "`" and s[-1] == "`" and "`" not in s[1:-1]:
+        return s[1:-1]
+    return None
+
+
+def detect_fence_open(stripped: str) -> tuple[str, int, str] | None:
+    if stripped.startswith("```"):
+        n = len(stripped) - len(stripped.lstrip("`"))
+        info = stripped[n:].strip()
+        if "`" not in info:
+            return ("`", n, info)
+    if stripped.startswith("~~~"):
+        n = len(stripped) - len(stripped.lstrip("~"))
+        info = stripped[n:].strip()
+        if "~" not in info:
+            return ("~", n, info)
+    return None
+
+
+def is_safe_at_file_path(ref: str) -> bool:
+    if not ref or ref != ref.strip():
+        return False
+    if ref.startswith("/") or ref.startswith("\\") or ":" in ref:
+        return False
+    if ".." in ref or ".." in pathlib.PurePosixPath(ref).parts:
+        return False
+    return not any(ord(ch) < 32 for ch in ref)
+
+
+def find_unsafe_at_file_refs(stripped: str) -> list[str]:
+    return [ref for ref in FILE_REF_RE.findall(stripped) if not is_safe_at_file_path(ref)]
+
+
+def split_table_row(line: str) -> list[str]:
+    inner = line.strip()
+    if inner.startswith("|"):
+        inner = inner[1:]
+    if inner.endswith("|"):
+        inner = inner[:-1]
+    cells: list[str] = []
+    cur: list[str] = []
+    in_ticks = False
+    in_quotes = False
+    escaped = False
+    for ch in inner:
+        if escaped:
+            cur.append(ch)
+            escaped = False
+            continue
+        if ch == "\\" and (in_quotes or not in_ticks):
+            cur.append(ch)
+            escaped = True
+            continue
+        if ch == "`" and not in_quotes:
+            in_ticks = not in_ticks
+            cur.append(ch)
+        elif ch == '"' and not in_ticks:
+            in_quotes = not in_quotes
+            cur.append(ch)
+        elif ch == "|" and not in_ticks and not in_quotes:
+            cells.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    cells.append("".join(cur).strip())
+    return cells
+
+
+def parse_function_signature(sig: str) -> tuple[str, list[SpecParameter], str, list[str]] | None:
+    match = SIG_RE.match(sig)
+    if not match:
+        return None
+    fn_name, params_raw, ret_type = match.group(1), match.group(2).strip(), match.group(3).strip()
+    params: list[SpecParameter] = []
+    errors: list[str] = []
+    if params_raw:
+        for raw_param in params_raw.split(","):
+            part = raw_param.strip()
+            if ":" not in part:
+                errors.append(f"malformed parameter '{part}' in '{fn_name}'")
+                continue
+            pname, ptype = (p.strip() for p in part.split(":", 1))
+            if not pname or not ptype:
+                errors.append(f"malformed parameter '{part}' in '{fn_name}'")
+                continue
+            if pname.lower() == "result":
+                errors.append("forbidden reserved parameter name 'result'")
+            params.append(SpecParameter(name=pname, type=ptype))
+    return fn_name, params, ret_type, errors
+
+
+def parse_constant_bullet(stripped: str, line: int) -> tuple[SpecConstant | None, str | None]:
+    inner = unwrap_backticks(stripped[2:].strip())
+    if inner is None or "=" not in inner:
+        return None, f"malformed constant declaration '{stripped}'"
+    name, val = (p.strip() for p in inner.split("=", 1))
+    if not IDENT_RE.match(name) or not val:
+        return None, f"invalid constant identifier or value in '{inner}'"
+    if name.lower() == "result":
+        return None, "forbidden reserved constant name 'result'"
+    return SpecConstant(name=name, raw_value=val, line=line), None
+
+
+def parse_invariant_bullet(stripped: str, line: int) -> tuple[SpecInvariant | None, str | None]:
+    body = stripped[2:].strip()
+    if not body.startswith("`"):
+        return None, f"malformed invariant declaration '{stripped}'"
+    close = body.find("`", 1)
+    if close < 2:
+        return None, f"malformed invariant declaration '{stripped}'"
+    type_name = body[1:close].strip()
+    rest = body[close + 1 :].strip()
+    expr = unwrap_backticks(rest[1:].strip()) if rest.startswith(":") else None
+    if not IDENT_RE.match(type_name) or expr is None:
+        return None, f"malformed invariant declaration '{stripped}'"
+    return SpecInvariant(type_name=type_name, expression=expr, line=line), None
+
+
+def parse_binding_bullet(stripped: str, line: int) -> SpecBinding | None:
+    if not stripped.startswith("- ") or "=" not in stripped:
+        return None
+    left, right = (p.strip() for p in stripped[2:].split("=", 1))
+    iface = unwrap_backticks(left) or left
+    impl = unwrap_backticks(right) or right
+    if iface and impl:
+        return SpecBinding(interface=iface, implementation=impl, line=line)
+    return None
+
+
+def parse_fuzz_heading(heading: str) -> tuple[SpecFuzz | None, str | None]:
+    m = FUZZ_HEAD_RE.match(heading)
+    if not m:
+        return None, f"malformed Fuzz heading '{heading}'"
+    runs = int(m.group(1))
+    if runs < 1 or runs > 10_000:
+        return None, f"Fuzz runs '{runs}' must be in 1..10000"
+    gens: dict[str, str] = {}
+    rest = (m.group(2) or "").strip()
+    if rest:
+        for entry in rest.split(","):
+            if ":" in entry:
+                gname, gspec = entry.split(":", 1)
+                key = unwrap_backticks(gname) or gname.strip()
+                gens[key] = gspec.strip()
+    return SpecFuzz(runs=runs, generators=gens), None
+
+
+def parse_simulate_heading(heading: str) -> tuple[SpecSimulate | None, str | None]:
+    m = SIM_HEAD_RE.match(heading)
+    if not m:
+        return None, f"malformed Simulate heading '{heading}'"
+    seeds = int(m.group(1))
+    if seeds < 1 or seeds > 10_000:
+        return None, f"Simulate seeds '{seeds}' must be in 1..10000"
+    seed_start = int(m.group(2)) if m.group(2) is not None else 1
+    return SpecSimulate(seeds=seeds, seed_start=seed_start), None
+
+
+def parse_contract_bullet(body: str, line: int) -> SpecContract | None:
+    if body.startswith("Given "):
+        expr = unwrap_backticks(body[len("Given ") :])
+        return SpecContract(kind="given", expression=expr, line=line) if expr is not None else None
+    if body.startswith("Returns "):
+        expr = unwrap_backticks(body[len("Returns ") :])
+        return SpecContract(kind="returns", expression=expr, line=line) if expr is not None else None
+    if body.startswith("Then "):
+        expr = unwrap_backticks(body[len("Then ") :])
+        if expr is None:
+            return None
+        normalized = f"result {expr}" if expr.startswith(THEN_OPS) else expr
+        return SpecContract(kind="returns", expression=normalized, line=line)
+    m = WHEN_RE.match(body)
+    if m:
+        return SpecContract(kind="when_returns", condition=m.group(1), expression=m.group(2), line=line)
+    return None

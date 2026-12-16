@@ -49,6 +49,7 @@ jobs:
               ("](./profiles/wasm.md)", "](WebAssembly-Profile)"),
               ("](./profiles/dotnet.md)", "](DotNet-Profile)"),
               ("](./schemas/verify-report.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json)"),
+              ("](./schemas/ast.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/ast.v0.1.schema.json)"),
               ("](./schemas/oracle-mcp.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json)"),
           ]
           for p in pathlib.Path("wiki-stage").glob("*.md"):
