@@ -16,7 +16,8 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 2. **Canonical Ecosystem Profiles ([[Extension Guide|Extension-Guide]]):** Tool-agnostic language and runtime profiles hosted in `profiles/` so every verifier in an ecosystem shares one portable spec format:
    - [[WebAssembly Profile (`verifiedmark-wasm/0.1`)|WebAssembly-Profile]]
    - [[.NET / C# Profile (`verifiedmark-dotnet/0.1`)|DotNet-Profile]]
-3. **Implementing Toolchains:** Concrete compilers, analyzers, and CLIs implementing VerifiedMark Core + a canonical Profile:
+3. **Reference Parser & Implementing Toolchains:**
+   - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.1` (Level 1 & Level 2) parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.1` validator (`validate-report`)
    - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`
    - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`
 
