@@ -19,7 +19,9 @@ IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SIG_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*$")
 FILE_REF_RE = re.compile(r'@file\("([^"]*)"\)')
 FUZZ_HEAD_RE = re.compile(r"^Fuzz\s*\(\s*(\d+)\s+runs\s*(?:,(.*))?\)$")
-SIM_HEAD_RE = re.compile(r"^Simulate\s*\(\s*(\d+)\s+seeds(?:\s*,\s*seed_start\s*:\s*(\d+))?\s*\)$")
+SIM_HEAD_RE = re.compile(r"^Simulate\s*\(\s*(\d+)\s+seeds?(?:\s*,\s*seed_start\s*:\s*(\d+))?\s*\)$")
+SIM_SEED_CLAUSE_RE = re.compile(r"^seed\s*=")
+INT64_MAX = (1 << 63) - 1
 TABLE_SEP_RE = re.compile(r"^\|(?:\s*:?-{3,}:?\s*\|)+$")
 WHEN_RE = re.compile(r"^When\s+`([^`]+)`\s*,\s*(?:returns|then)\s+`([^`]+)`$")
 THEN_OPS = ("==", "!=", "<=", ">=", "<", ">")
@@ -237,6 +239,8 @@ def parse_simulate_heading(heading: str) -> tuple[SpecSimulate | None, str | Non
     if seeds < 1 or seeds > 10_000:
         return None, f"Simulate seeds '{seeds}' must be in 1..10000"
     seed_start = int(m.group(2)) if m.group(2) is not None else 1
+    if seed_start < 0 or seed_start > INT64_MAX - (seeds - 1):
+        return None, f"Simulate seed range [{seed_start}..{seed_start + seeds - 1}] exceeds signed 64-bit bounds"
     return SpecSimulate(seeds=seeds, seed_start=seed_start), None
 
 

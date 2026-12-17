@@ -103,6 +103,23 @@ Unknown, empty, or duplicate `- Auth:` or `- Tenant:` directives MUST be rejecte
 
 ---
 
-## 6. Known Implementations
+## 6. Deterministic Simulation & Fault-Injection Extensions (Extension Point 2.3)
 
-- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).
+In addition to Core Level 2 `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `stdout`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.1` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
+
+- **Crash/Restart Step (`#### Scenario:`):**
+  - `- When \`crash\`` — simulates an abrupt host crash and restart between sequential `When` steps: discards buffered/unflushed virtual filesystem writes and ephemeral in-memory shell state while preserving durable flushed (`fsync`) files, then re-instantiates the shell against the surviving virtual host state.
+- **Fault-Injection Directives (`#### Scenario:` & `#### Simulate`):**
+  - `- Fault \`http fail_rate = <0.0..=1.0>\`` — injects deterministic seeded transient HTTP failures at the specified probability.
+  - `- Fault \`http latency = <min>..<max>\`` — injects seeded virtual network latency (`ms`, `s`, `m`, `h`) on virtual HTTP requests.
+  - `- Fault \`fs disk_full = true|false\`` — simulates out-of-space (`ENOSPC`) write/flush failures on the virtual filesystem.
+  - `- Fault \`fs torn_write_rate = <0.0..=1.0>\`` — configures probability that unflushed writes persist as partial torn prefixes across `When \`crash\``.
+  - `- Fault \`fs latency = <min>..<max>\`` — configures seeded virtual disk I/O latency bounds.
+
+All probabilistic `- Fault` directives MUST draw exclusively from the run's seeded virtual RNG so the Core Replay Determinism Gate stays bit-for-bit identical across runs and OSes.
+
+---
+
+## 7. Known Implementations
+
+- **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`, `dotnet fp`) — .NET 10+ Roslyn capability-confinement analyzer, source generator, Faultline virtual host runner, and Z3 verifier implementing `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`. See [Floorplan Spec Format & Conformance](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md).

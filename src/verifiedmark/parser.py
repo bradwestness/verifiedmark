@@ -25,6 +25,7 @@ from verifiedmark.model import (
     SpecStateMachine,
 )
 from verifiedmark.syntax import (
+    SIM_SEED_CLAUSE_RE,
     TABLE_SEP_RE,
     detect_fence_open,
     find_unsafe_at_file_refs,
@@ -125,7 +126,12 @@ def parse_document(
     allowed_h2 = set(CORE_H2) | set(profile_extra_h2(profile))
     if extra_h2 is not None:
         allowed_h2 |= {h.strip().lower() for h in extra_h2}
-    return _SpecParser(text=text, spec_path=spec_path, allowed_h2=allowed_h2).parse()
+    return _SpecParser(
+        text=text,
+        spec_path=spec_path,
+        allowed_h2=allowed_h2,
+        profile=profile.strip().lower(),
+    ).parse()
 
 
 def parse_spec(
@@ -143,12 +149,13 @@ def parse_spec(
 
 
 class _SpecParser:
-    def __init__(self, text: str, spec_path: str | None, allowed_h2: set[str]) -> None:
+    def __init__(self, text: str, spec_path: str | None, allowed_h2: set[str], profile: str = "core") -> None:
         if text.startswith("\ufeff"):
             text = text[1:]
         self._lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
         self._spec_path = spec_path
         self._allowed_h2 = allowed_h2
+        self._profile = profile
         self._diagnostics: list[Diagnostic] = []
 
         self._name = ""
@@ -435,7 +442,7 @@ class _SpecParser:
             self._cur_sub = "scenario"
             self._cur_scenario = SpecScenario(label=heading[len("Scenario:") :].strip())
             self._cur_fn.scenarios.append(self._cur_scenario)
-        elif heading.startswith("Fuzz ") or heading.startswith("Fuzz("):
+        elif heading == "Fuzz" or heading.startswith("Fuzz ") or heading.startswith("Fuzz("):
             self._cur_sub = "fuzz"
             fuzz, err = parse_fuzz_heading(heading)
             if err:
@@ -443,7 +450,7 @@ class _SpecParser:
             elif fuzz is not None:
                 self._cur_fuzz = fuzz
                 self._cur_fn.fuzz.append(fuzz)
-        elif heading.startswith("Simulate ") or heading.startswith("Simulate("):
+        elif heading == "Simulate" or heading.startswith("Simulate ") or heading.startswith("Simulate("):
             self._cur_sub = "simulate"
             sim, err = parse_simulate_heading(heading)
             if err:
@@ -562,6 +569,24 @@ class _SpecParser:
         if self._cur_sub == "scenario" and self._cur_scenario is not None:
             if stripped.startswith("- "):
                 body = stripped[2:].strip()
+                if body.startswith("Fault "):
+                    if self._profile == "core":
+                        self._err(
+                            "'- Fault' directive is a profile extension and is not allowed in Core",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    expr = unwrap_backticks(body[len("Fault ") :])
+                    if expr is None:
+                        self._err(
+                            "Scenario '- Fault' directive must be backtick-delimited",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    self._cur_scenario.steps.append(SpecScenarioStep(kind="fault", expression=expr))
+                    return
                 for prefix, kind in (("Given ", "given"), ("When ", "when"), ("Then ", "then")):
                     if body.startswith(prefix):
                         expr = unwrap_backticks(body[len(prefix) :]) or body[len(prefix) :].strip()
@@ -576,9 +601,66 @@ class _SpecParser:
             return
         if self._cur_sub == "simulate" and self._cur_sim is not None:
             if stripped.startswith("- "):
-                prop = unwrap_backticks(stripped[2:])
-                if prop is not None:
-                    self._cur_sim.properties.append(prop)
+                body = stripped[2:].strip()
+                if body.startswith("Given "):
+                    if self._cur_sim.properties:
+                        self._err(
+                            "Simulate '- Given' directives must appear before property bullets",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    expr = unwrap_backticks(body[len("Given ") :])
+                    if expr is None:
+                        self._err(
+                            "Simulate '- Given' directive must be backtick-delimited",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    if SIM_SEED_CLAUSE_RE.match(expr.strip()):
+                        self._err(
+                            "Simulate '- Given' must not declare 'seed = ...'; seed range is controlled by the Simulate header",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    self._cur_sim.given.append(expr)
+                    return
+                if body.startswith("Fault "):
+                    if self._profile == "core":
+                        self._err(
+                            "'- Fault' directive is a profile extension and is not allowed in Core",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    if self._cur_sim.properties:
+                        self._err(
+                            "Simulate '- Fault' directives must appear before property bullets",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    expr = unwrap_backticks(body[len("Fault ") :])
+                    if expr is None:
+                        self._err(
+                            "Simulate '- Fault' directive must be backtick-delimited",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    self._cur_sim.faults.append(expr)
+                    return
+                prop = unwrap_backticks(body)
+                if prop is None:
+                    self._err(
+                        "Simulate property bullet must be backtick-delimited",
+                        line=idx,
+                        target=self._cur_fn.name,
+                    )
+                    return
+                self._cur_sim.properties.append(prop)
             return
         if stripped.startswith("|"):
             self._parse_table_line(stripped, idx)
@@ -620,3 +702,6 @@ class _SpecParser:
             for fuzz in fn.fuzz:
                 if not fuzz.properties:
                     self._err("Fuzz block must declare at least one property bullet", target=fn.name)
+            for sim in fn.simulate:
+                if not sim.properties:
+                    self._err("Simulate block must declare at least one property bullet", target=fn.name)
