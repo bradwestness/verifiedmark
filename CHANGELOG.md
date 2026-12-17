@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
 - **VerifiedMark `0.2` Working Draft (`verifiedmark-core/0.2`, `0.2.0`):**
   - **Unified Refinement, `## Implements` & Single-Winner `## Bindings` (`SPEC.md` §10, #28):** Added `## Implements` for many-to-many behavioral subtyping on `## Behavior` specs (`Type : interface` or module-level `interface`), restricted `## Bindings` to single-winner default DI bindings (rejecting duplicate LHS interfaces and `## Implements` on `## Interface`/`## Tests`), and unified both under one behavioral subtyping relation (permissions ceiling, monotonic limits, signature parity, and SMT contract overlay).
