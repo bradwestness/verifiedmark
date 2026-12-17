@@ -19,9 +19,9 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
    - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
 3. **Reference Parser & Implementing Toolchains:**
    - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.2` parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.2` validator (`validate-report`)
-   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `0.1` shipped; tracking `verifiedmark-wasm/0.2` draft
-   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `0.1` shipped; tracking `verifiedmark-dotnet/0.2` draft
-   - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `0.1` shipped; tracking `verifiedmark-rust/0.2` draft
+   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed)
+   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-dotnet/0.2` on `main`
+   - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-rust/0.2` on `main`
 
 ## Reference Index
 

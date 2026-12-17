@@ -69,8 +69,8 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 
 | Project | Status | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `0.1` shipped; tracking `verifiedmark-wasm/0.2` draft | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `0.1` shipped; tracking `verifiedmark-dotnet/0.2` draft | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
-| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `0.1` shipped; tracking `verifiedmark-rust/0.2` draft | [Plimsoll](https://plimsoll.westness.cc) |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.2` on `main` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.2` on `main` | [Plimsoll](https://plimsoll.westness.cc) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md`, `profiles/python.md` for `*.py.v.md`, or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

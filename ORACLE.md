@@ -80,11 +80,12 @@ Conforming machine-readable verification outputs **MUST** validate against [`sch
 4. **Optional Completeness Telemetry:** Tools supporting opt-in branch coverage or mutation testing **SHOULD** emit `summary.branch_coverage` and `summary.mutation_completeness` as `{ count, total }` non-negative integer pairs with `count <= total` (`count` = covered branches or killed mutants). Percentage is intentionally omitted to prevent drift; consumers deriving an integer percentage compute `100` when `total == 0` or `floor(count * 100 / total)`.
 5. **Federated Workspace Reports:** An orchestrator verifying a multi-language workspace **MAY** emit a single top-level `verifiedmark-report/0.2` object with `reports` containing the deterministic array of child per-profile `verifiedmark-report/0.2` reports (setting top-level `passed` to `true` iff every child report passed and zero error diagnostics exist).
 6. **Decoded Witnesses:** Witnesses live strictly on `diagnostics[].witness`. Counterexample `witness.inputs` **SHOULD** decode solver-internal representations back to host language values (signed integers from bit-vectors, enum member names from discriminants) and **MUST** include `witness.seed` whenever a `fuzz`, `scenario`, or `simulate` gate fails.
-7. **Open Profile Telemetry:** Profile- or tool-specific metrics (such as WebAssembly byte sizes, fuel counts, arena usage, or cache locations) **MUST** live under `extensions` rather than adding undeclared top-level keys.
+7. **Content Digests & Attestation Sidecars:** When emitting a report for cross-profile `## Imports` trust propagation (`SPEC.md` §10.4), verifiers **SHOULD** populate `digests` mapping each verified relative specification path to its lowercase prefixed content hash (`sha256:<64 hex>` or `blake3:<64 hex>`). Standalone persisted attestation reports use the sibling filename convention `<spec>.verified.json` (for example, `pricing.rs.v.md.verified.json`).
+8. **Open Profile Telemetry:** Profile- or tool-specific metrics (such as WebAssembly byte sizes, fuel counts, arena usage, or cache locations) **MUST** live under `extensions` rather than adding undeclared top-level keys.
 
 ---
 
-## 2. Optional MCP Agent Oracle Interface (`verifiedmark-oracle/0.2`)
+## 2. Optional MCP Agent Oracle Interface (`verifiedmark-oracle-mcp/0.2`)
 
 Toolchains exposing an MCP server (such as `terrane mcp`, `dotnet fp mcp`, or `cargo plimsoll mcp`) **SHOULD** expose the four canonical read-only/verification tools defined in [`schemas/oracle-mcp.v0.2.schema.json`](./schemas/oracle-mcp.v0.2.schema.json):
 

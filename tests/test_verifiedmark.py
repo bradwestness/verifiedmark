@@ -250,6 +250,8 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             "# Bad/WhenThenAlias\n## Behavior\n### `f(x: int) -> int`\n- When `x > 0`, then `result == x`\n",
             "# Bad/ThenInBehavior\n## Behavior\n### `f(x: int) -> int`\n- Then `>= 0`\n",
             "# Bad/StatesHeading\n## States\n```mermaid\nstateDiagram-v2\n  [*] --> A\n```\n",
+            "# Bad/ConsoleAlias\n## Permissions\n- Only: `console`\n",
+            "# Bad/UnknownCoreCap\n## Permissions\n- Only: `magic_cap`\n",
         ):
             res = parse_document(bad)
             self.assertFalse(res.passed, bad)

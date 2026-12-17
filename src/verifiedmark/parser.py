@@ -70,6 +70,25 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "rust": frozenset({"dependencies"}),
 }
 
+CORE_CAPABILITIES = frozenset(
+    {"pure", "alloc", "io", "clock", "rng", "async", "fs", "http", "db", "net"}
+)
+
+REMOVED_CAPABILITY_ALIASES = frozenset(
+    {
+        "none",
+        "memory",
+        "i/o",
+        "console",
+        "time",
+        "random",
+        "filesystem",
+        "database",
+        "network",
+        "sockets",
+    }
+)
+
 PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
     "core": frozenset(),
     "wasm": frozenset(),
@@ -515,6 +534,20 @@ class _SpecParser:
             if not caps:
                 self._err("permission directive must declare at least one capability", line=idx)
                 return
+            for cap in caps:
+                cap_low = cap.lower()
+                if cap_low in REMOVED_CAPABILITY_ALIASES:
+                    self._err(
+                        f"removed v0.1 capability alias '{cap}'; use canonical Core capabilities (SPEC.md §4.2)",
+                        line=idx,
+                    )
+                    return
+                if self._profile == "core" and cap_low not in CORE_CAPABILITIES:
+                    self._err(
+                        f"unrecognized Core capability '{cap}'; expected one of: {', '.join(sorted(CORE_CAPABILITIES))}",
+                        line=idx,
+                    )
+                    return
             if key_low == "only":
                 if self._perm_mode == "only":
                     self._err("duplicate '- Only:' permission directive", line=idx)

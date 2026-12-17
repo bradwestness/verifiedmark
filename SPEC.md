@@ -107,7 +107,7 @@ A document **MUST NOT** declare duplicate `- Only:` directives, mix `- Only:` wi
 | `db` | Confined storage / database access. |
 | `net` | Address-confined network sockets. |
 
-Profiles **MAY** register additional capability tokens (see `EXTENSIONS.md`).
+Profiles **MAY** register additional capability tokens (see `EXTENSIONS.md`). Unrecognized capability tokens not declared by the active Profile (including removed v0.1 aliases such as `none`, `console`, `time`, or `filesystem`) **MUST** be rejected.
 
 ### 4.3 Monotonic Inheritance
 
@@ -163,7 +163,7 @@ Declares structural invariants bound to named struct/record types:
 1. Unqualified field names inside an invariant expression resolve to fields of the named type.
 2. Every non-constant, non-enum-member identifier inside an invariant expression **MUST** resolve to a declared field of the named type; unknown or miscased field names and empty target types **MUST** fail verification (preventing vacuous proofs).
 3. For **every function** in the module—exported functions, non-exported internal helpers, and downstream consumers importing the type—every input parameter of type `T` automatically assumes `T`'s invariant(s) on entry, and every return value or mutated (`mut`) parameter of type `T` automatically requires `T`'s invariant(s) to be proved on exit.
-4. **Wrapped-Return Invariants:** When a function returns an optional or fallible wrapper containing `T` (`Option<T>` / `T?` or `Result<T, E>`), the verifier **MUST** require `T`'s invariant(s) on exit guarded by presence/success (`result is Some implies inv(unwrap(result))` / `result.HasValue implies inv(result.Value)` and `result is Ok implies inv(unwrap(result))`). Symmetrically, modular callers **MAY** assume `T`'s invariant(s) on the `Some` / non-null / `Ok` branch.
+4. **Wrapped-Return Invariants:** When the active Profile supports modeling an optional or fallible wrapper containing `T` (`Option<T>` / `T?` or `Result<T, E>`), the verifier **MUST** require `T`'s invariant(s) on exit guarded by presence/success (`result is Some implies inv(unwrap(result))` / `result.HasValue implies inv(result.Value)` and `result is Ok implies inv(unwrap(result))`). Symmetrically, modular callers **MAY** assume `T`'s invariant(s) on the `Some` / non-null / `Ok` branch. Unmodeled wrapper types **MUST** fail closed.
 5. Referencing an unknown or ambiguous type name in `## Invariants` **MUST** fail verification.
 
 ---
@@ -201,7 +201,7 @@ Clamps a requested timeout into `[minSeconds, maxSeconds]`.
 | `- Returns \`<expr>\`` | Unconditional postcondition proved on exit. | `ensures(<expr>)` |
 | `- When \`<cond>\`, returns \`<post>\`` | Conditional postcondition. | `ensures(<cond> implies <post>)` |
 
-**`result` Scope:** The reserved identifier `result` is strictly **out of scope** in `- Given` preconditions and in the `<cond>` guard of `- When \`<cond>\`, returns \`<post>\``; it is valid only in `- Returns` and `<post>`. Guarded postconditions over wrapped returns use `implies` (e.g., ``- Returns `result is Ok implies unwrap(result) <= subtotal` ``). Referencing `result` in a `- Given` clause or `- When` condition **MUST** be rejected.
+**`result` Scope:** The reserved identifier `result` is strictly **out of scope** in `- Given` preconditions and in the `<cond>` guard of `- When \`<cond>\`, returns \`<post>\``; it is valid only in `- Returns` and `<post>`. This covers bare `result` and `result.<field>`, excluding `.result` member access (such as `r.result`) and string literals. Guarded postconditions over wrapped returns use `implies` (e.g., ``- Returns `result is Ok implies unwrap(result) <= subtotal` ``). Referencing `result` in a `- Given` clause or `- When` condition **MUST** be rejected.
 
 ### 6.3 Contract Expression Grammar & Precedence
 
@@ -242,7 +242,7 @@ From **highest** to **lowest** precedence:
 | `load(buf, i)` / `load_u8(bytes, i)` | Indexed element or unsigned byte (`0..=255`) access. |
 | `forall(i, lo, hi, body)` | Bounded universal quantifier: `body` holds for every integer `i` with `lo <= i < hi`. |
 
-**String Length & Alphabet Soundness:** When lowering strings to an SMT theory whose length primitive counts Unicode scalar values (such as SMT-LIB2 2.6 `(str.len s)`), a verifier **MUST NOT** conflate solver length with a host runtime's byte length or UTF-16 code-unit length without proving equivalence (for example, discharging `is_ascii(s)` or modeling raw code units directly), and **MUST** fail closed on string literals exceeding the solver's modeled alphabet (for example, `> U+2FFFF` in SMT-LIB2 2.6).
+**String Length & Alphabet Soundness:** When lowering strings to an SMT theory whose length primitive counts Unicode scalar values (such as SMT-LIB2 2.6 `(str.len s)`), a verifier **MUST NOT** conflate solver length with a host runtime's byte length or UTF-16 code-unit length without proving equivalence (for example, discharging `is_ascii(s)`, BMP-only for UTF-16, or modeling raw code units directly), and **MUST** fail closed on string literals exceeding the solver's modeled alphabet (for example, `> U+2FFFF` in SMT-LIB2 2.6). Verifiers **MAY** omit the equivalence obligation for emptiness-only comparisons (`len(s) == 0`, `!= 0`, `> 0`, `<= 0`, `< 1`, `>= 1`), which are invariant across byte, UTF-16 code-unit, and Unicode scalar lengths. *(Non-normative note: older SMT solvers such as Z3 4.8.x can time out intersecting Kleene-star regexes; asserting the tautological hierarchy `is_ascii_alphanumeric(s) implies is_ascii_printable(s)` and `is_ascii_printable(s) implies (is_ascii(s) and not has_control_chars(s))` lets solvers discharge subset obligations by unit propagation.)*
 
 ### 6.4 Modular-Call Soundness & Anti-Circularity
 
@@ -273,7 +273,7 @@ When a verifier performs assume-guarantee modular verification (or inlines a cal
 
 Profiles **MAY** define additional numeric or semantic directives (such as binary size, memory, fuel, or panic-freedom), which **MUST** obey **Monotonic Narrowing** (Section 1).
 
-Unknown, empty, or duplicate `- Overflow:` directives **MUST** be rejected at parse time so typos can never silently degrade overflow checking to `unbounded`.
+When `- Overflow:` is omitted, Core defaults to `unbounded` unless the active Profile specifies otherwise (for example, `checked` in the Rust Profile). Unknown, empty, or duplicate `- Overflow:` directives **MUST** be rejected at parse time so typos can never silently degrade overflow checking to `unbounded`.
 
 ---
 
@@ -494,7 +494,7 @@ A specification in a polyglot workspace **MAY** declare `## Imports` to referenc
 1. **Path Safety & Workspace Confinement:** Import paths **MUST** satisfy the **workspace-confined Safe Relative Path** rule in Section 2.
 2. **Portable Boundary Types:** Functions imported across different profiles **MUST** use VerifiedMark Core portable types (Section 5.1) or profile-declared ABI mappings (such as WIT, JSON, or FFI).
 3. **Capability Attenuation:** Optional `(allow: <caps>)` further narrows the imported spec's effective capabilities at the import boundary; imported capabilities **MUST** remain within the consumer's effective `## Permissions`.
-4. **Trust Propagation & Fail-Closed Resolution:** A downstream verifier **MAY** assume an imported foreign spec's postconditions and `## Invariants` as axioms **ONLY** when the foreign spec has been verified without errors by a conforming verifier for its profile (matching its content hash). Missing, unverified, failing, or cyclic cross-profile imports **MUST** fail at the `dependencies` stage.
+4. **Trust Propagation & Fail-Closed Resolution:** A downstream verifier **MAY** assume an imported foreign spec's postconditions and `## Invariants` as axioms **ONLY** when the foreign spec has been verified without errors by a conforming verifier for its profile with a matching content digest (`digests` in `verifiedmark-report/0.2` using `sha256:<64 hex>` or `blake3:<64 hex>`, supplied via an orchestrator report or a sibling `<spec>.verified.json` sidecar; see `ORACLE.md` §1.3). Missing, unverified, mismatched-digest, failing, or cyclic cross-profile imports **MUST** fail at the `dependencies` stage.
 
 ---
 
