@@ -1,6 +1,6 @@
 # VerifiedMark Core Specification (`v0.2`)
 
-**Status:** Working Draft `v0.2` (Normative Specification)  
+**Status:** Release `v0.2` (Normative Specification)  
 **Identifier:** `verifiedmark-core/0.2`  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
