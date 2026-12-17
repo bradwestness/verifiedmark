@@ -682,6 +682,10 @@ table.booktabs tbody tr:last-child td {
   border-radius: var(--radius);
 }
 
+.profile-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .profile-card-head {
   display: flex;
   flex-wrap: wrap;

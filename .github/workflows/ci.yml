@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -20,7 +21,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Validate VerifiedMark specification & conformance fixtures
+        with:
+          fetch-depth: 0
+      - name: Validate VerifiedMark specification, version sync & conformance fixtures
         run: python3 scripts/validate-conformance.py
+      - name: Enforce VerifiedMark versioning & schema immutability policy
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          IS_EDITORIAL: ${{ contains(github.event.pull_request.labels.*.name, 'editorial') }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            if [ "$IS_EDITORIAL" = "true" ]; then
+              python3 scripts/check-version-policy.py --base-ref "origin/$BASE_REF" --allow-editorial
+            else
+              python3 scripts/check-version-policy.py --base-ref "origin/$BASE_REF"
+            fi
+          else
+            python3 scripts/check-version-policy.py
+          fi
       - name: Run Python reference parser & CLI unit tests
         run: PYTHONPATH=src python3 -m unittest discover -s tests -v

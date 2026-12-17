@@ -1,6 +1,6 @@
 # VerifiedMark Rust Profile (`verifiedmark-rust/0.1`)
 
-**Status:** Working Draft `v0.1` (Canonical Language Profile)  
+**Status:** Release `v0.1` (Canonical Language Profile)  
 **Profile ID:** `verifiedmark-rust/0.1`  
 **Core Baseline:** [VerifiedMark Core `v0.1` (Level 1 & Level 2)](../SPEC.md)  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)

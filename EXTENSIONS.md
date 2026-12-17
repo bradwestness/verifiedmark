@@ -1,12 +1,13 @@
 # VerifiedMark Profile & Extension Guide (`v0.1`)
 
-**Status:** Working Draft `v0.1`  
-**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`)
+**Status:** Release `v0.1`  
+**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`)  
+**Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.1` for WebAssembly or `verifiedmark-dotnet/0.1` for .NET / C#, with future profiles for Rust, TypeScript, and Go). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
-2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane** and **Floorplan**) that implement `verifiedmark-core/0.1` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.1` for WebAssembly, `verifiedmark-dotnet/0.1` for .NET / C#, and `verifiedmark-rust/0.1` for Rust, with future profiles for TypeScript, Python, and Go). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane**, **Floorplan**, and **Plimsoll**) that implement `verifiedmark-core/0.1` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
 
 ---
 
@@ -94,4 +95,4 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 | **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-rust/0.1` | [Plimsoll](https://plimsoll.westness.cc) |
 
-To propose a new canonical ecosystem Profile (such as `profiles/rust.md` for `*.rs.v.md` or `profiles/typescript.md` for `*.ts.v.md`) or register a new implementing toolchain, open a Pull Request against this repository.
+To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md`, `profiles/python.md` for `*.py.v.md`, or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

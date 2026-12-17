@@ -1,7 +1,8 @@
 # VerifiedMark Core Specification (`v0.1`)
 
-**Status:** Working Draft `v0.1` (Normative Specification)  
-**Identifier:** `verifiedmark-core/0.1`
+**Status:** Release `v0.1` (Normative Specification)  
+**Identifier:** `verifiedmark-core/0.1`  
+**Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 **VerifiedMark** is an open, language- and runtime-agnostic specification for **mechanically verifiable software specifications written in Markdown**. It is designed for trustworthy Spec-Driven Development (SDD): human authors write and review concise GitHub Flavored Markdown documents declaring capabilities, contracts, invariants, state machines, and scenarios, while static analyzers, SMT theorem provers (such as Z3), and deterministic test runners prove that an implementation satisfies the specification automatically.
 

@@ -8,6 +8,7 @@ on:
       - 'SPEC.md'
       - 'EXTENSIONS.md'
       - 'ORACLE.md'
+      - 'VERSIONING.md'
       - 'profiles/**'
       - 'conformance/README.md'
       - '.github/workflows/publish-wiki.yml'
@@ -35,8 +36,10 @@ jobs:
           cp SPEC.md wiki-stage/Core-Specification.md
           cp EXTENSIONS.md wiki-stage/Extension-Guide.md
           cp ORACLE.md wiki-stage/Oracle-Schema.md
+          cp VERSIONING.md wiki-stage/Versioning.md
           cp profiles/wasm.md wiki-stage/WebAssembly-Profile.md
           cp profiles/dotnet.md wiki-stage/DotNet-Profile.md
+          cp profiles/rust.md wiki-stage/Rust-Profile.md
           cp conformance/README.md wiki-stage/Conformance.md
           python3 - <<'PY'
           import pathlib, re
@@ -46,8 +49,12 @@ jobs:
               ("](./SPEC.md)", "](Core-Specification)"),
               ("](../SPEC.md)", "](Core-Specification)"),
               ("](./ORACLE.md)", "](Oracle-Schema)"),
+              ("](../ORACLE.md)", "](Oracle-Schema)"),
+              ("](./VERSIONING.md)", "](Versioning)"),
+              ("](../VERSIONING.md)", "](Versioning)"),
               ("](./profiles/wasm.md)", "](WebAssembly-Profile)"),
               ("](./profiles/dotnet.md)", "](DotNet-Profile)"),
+              ("](./profiles/rust.md)", "](Rust-Profile)"),
               ("](./schemas/verify-report.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json)"),
               ("](./schemas/ast.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/ast.v0.1.schema.json)"),
               ("](./schemas/oracle-mcp.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json)"),

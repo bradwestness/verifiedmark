@@ -4,8 +4,10 @@
 - [[Core Specification (v0.1)|Core-Specification]]
 - [[Profile & Extension Guide|Extension-Guide]]
 - [[Oracle & JSON Schema|Oracle-Schema]]
+- [[Versioning Policy|Versioning]]
 - [[WebAssembly Profile|WebAssembly-Profile]]
 - [[.NET / C# Profile|DotNet-Profile]]
+- [[Rust Profile|Rust-Profile]]
 - [[Conformance Suite|Conformance]]
 
 ---
