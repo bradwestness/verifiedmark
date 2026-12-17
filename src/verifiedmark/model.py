@@ -182,13 +182,20 @@ class SpecSimulate:
     seeds: int
     seed_start: int = 1
     properties: list[str] = field(default_factory=list)
+    given: list[str] = field(default_factory=list)
+    faults: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "seeds": self.seeds,
             "seed_start": self.seed_start,
             "properties": list(self.properties),
         }
+        if self.given:
+            out["given"] = list(self.given)
+        if self.faults:
+            out["faults"] = list(self.faults)
+        return out
 
 
 @dataclass

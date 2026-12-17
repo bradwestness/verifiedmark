@@ -314,21 +314,26 @@ Normative Core scenario clauses:
   - `db["<key>"] = <bytes>` — seeds virtual KV/database key before execution.
   - `db["<key>"] is absent` — explicitly asserts the key begins absent.
   - `fs["<path>"] = <bytes>` — seeds virtual filesystem path before execution.
+  - `fs["<path>"] is absent` — explicitly asserts the filesystem path begins absent.
   - `http <METHOD> "<url>" -> <status> <bytes>` — registers a deterministic virtual HTTP response.
+  - `http <METHOD> "<url>" -> timeout` — registers a deterministic virtual HTTP timeout failure.
+  - `clock = "<rfc3339-utc>"` — sets the deterministic starting virtual UTC timestamp (e.g., `clock = "2026-01-01T00:00:00Z"`).
   - `seed = <int>` — optional deterministic RNG/clock seed.
 - **Invocation (`- When ...`):**
   - `When \`<fn>(arg1, ...)\`` — invokes an exported function of the module (validating callee existence and arity). A scenario **MAY** contain multiple `- When ...` / `- Then ...` steps; all steps within a single `#### Scenario:` execute sequentially against the same persistent virtual host state (`db`, `fs`, `http` request log, and seeded RNG/clock).
+  - `When \`advance_clock(<duration>)\`` — advances the virtual host clock by a non-negative duration literal using unit `ms`, `s`, `m`, or `h` (e.g., `500ms`, `30s`, `5m`, `1h`) between sequential `When` steps.
 - **Post-state assertions (`- Then ...`):**
   - `returns == <val>` — exact typed return equality for the most recent `When` call.
   - `returns contains <bytes>` — byte-slice containment check on `bytes`/`text` returns.
   - `stdout == <bytes>` — exact captured UTF-8 stdout equality for the most recent `When` call.
+  - `stdout contains <bytes>` — byte-slice / UTF-8 substring containment check on captured stdout for the most recent `When` call.
   - `db["<key>"] == <bytes>` / `db["<key>"] is absent` — post-invocation KV/database state.
   - `fs["<path>"] == <bytes>` / `fs["<path>"] is absent` — post-invocation filesystem state.
   - `http <METHOD> "<url>" was called` — asserts at least one matching outbound virtual HTTP request was dispatched.
   - `http <METHOD> "<url>" was called with <bytes>` — asserts a matching outbound virtual HTTP request was dispatched with exact request body `<bytes>`.
   - `http <METHOD> "<url>" was not called` — asserts no matching outbound virtual HTTP request was dispatched.
 
-Profiles **MAY** add domain-specific `Then` shorthand assertions (such as `Then status == <int>` for HTTP response envelopes). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
+Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals are accepted inside `#### Scenario:` clauses, supporting standard escape sequences (`\n`, `\r`, `\t`, `\0`, `\'`, `\"`, `\\`, `\xNN`, `\uXXXX`). Profiles **MAY** add domain-specific `When`, `Then`, or fault-injection directives (such as `Then status == <int>` for HTTP response envelopes or simulator-specific crash/fault clauses). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
 
 ### 8.4 Deterministic Fuzz Properties (`#### Fuzz`) *(Level 2)*
 
@@ -345,10 +350,14 @@ Profiles **MAY** add domain-specific `Then` shorthand assertions (such as `Then 
 
 ```markdown
 #### Simulate (50 seeds, seed_start: 1000)
+- Given `clock = "2026-01-01T00:00:00Z"`
+- Given `db["order:ord1"] = '{"paid":false}'`
 - `run_broker(8, 25, 40, 20) == 8`
 ```
 
-- Sweeps `N` sequential seeds (`1 <= N <= 10,000`, default `seed_start = 1`).
+- Sweeps `N` sequential seeds (`1 <= N <= 10,000`, default `seed_start = 1`, `seed_start >= 0`, and `seed_start + N - 1 <= 2^63 - 1`); malformed headers, out-of-range bounds, seed-range overflow, or `#### Simulate` blocks with zero property bullets **MUST** be rejected at parse time.
+- **Optional Pre-State (`- Given ...`):** A `#### Simulate` block **MAY** declare one or more `- Given \`...\`` bullets before its property expressions using the Section 8.3 setup grammar (excluding `seed = ...`, which is controlled by the `Simulate` header and **MUST** be rejected inside `#### Simulate`). Each seed executes from a fresh virtual host initialized with those `Given` bindings.
+- **Profile Fault Injection:** Engine-specific chaos and durability fault-injection directives (such as torn writes, disk-full conditions, simulated crashes, latency distributions, or network partitions) are defined by language/runtime Profiles (`EXTENSIONS.md`) rather than Core Level 2. Any probabilistic profile fault **MUST** draw exclusively from the run's seeded virtual RNG so determinism is preserved.
 - **Replay Determinism Gate:** The verifier **MUST** execute the first seed twice and assert identical return value, stdout, and resource usage.
 - Failures **MUST** report the failing `seed` for single-seed deterministic replay.
 

@@ -164,7 +164,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 14)
+        self.assertEqual(report["summary"]["specs_checked"], 16)
 
         wasm_out = io.StringIO()
         wasm_code = run_check(
@@ -242,6 +242,47 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             "# Bad/EmptyOverflow\n## Limits\n- Overflow: ``\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
         ):
             res = parse_document(bad)
+            self.assertFalse(res.passed, bad)
+
+    def test_scenario_clock_simulate_prestate_and_profile_fault_directives(self) -> None:
+        core_doc = parse_spec(
+            (ROOT / "conformance/valid/08_clock_and_simulate.v.md").read_text(encoding="utf-8"),
+            profile="core",
+        )
+        fn = core_doc.functions[0]
+        self.assertEqual(len(fn.scenarios), 1)
+        self.assertEqual(len(fn.scenarios[0].steps), 10)
+        self.assertEqual(len(fn.simulate), 1)
+        self.assertEqual(fn.simulate[0].seeds, 10)
+        self.assertEqual(fn.simulate[0].seed_start, 100)
+        self.assertEqual(len(fn.simulate[0].given), 2)
+        self.assertEqual(fn.simulate[0].faults, [])
+        self.assertEqual(fn.simulate[0].properties, ['validate_session("tok1") == "valid"'])
+        sim_dict = fn.simulate[0].to_dict()
+        self.assertIn("given", sim_dict)
+        self.assertNotIn("faults", sim_dict)
+
+        dotnet_doc = parse_spec(
+            (ROOT / "conformance/profiles/dotnet/04_faultline_chaos_simulate.cs.v.md").read_text(encoding="utf-8"),
+            profile="dotnet",
+        )
+        dotnet_sim = dotnet_doc.functions[0].simulate[0]
+        self.assertEqual(dotnet_sim.seeds, 25)
+        self.assertEqual(len(dotnet_sim.given), 2)
+        self.assertEqual(len(dotnet_sim.faults), 3)
+        self.assertIn("faults", dotnet_sim.to_dict())
+
+        # Core must reject '- Fault' directives, seed= inside Simulate, bare Simulate, late Given, and int64 overflow.
+        for bad in (
+            "# Bad/CoreFault\n## Behavior\n### `f() -> bool`\n#### Simulate (2 seeds)\n- Fault `http fail_rate = 0.1`\n- `f()`\n",
+            "# Bad/CoreScenarioFault\n## Behavior\n### `f() -> bool`\n#### Scenario: bad\n- Fault `fs disk_full = true`\n- When `f()`\n",
+            "# Bad/SimSeedGiven\n## Behavior\n### `f() -> bool`\n#### Simulate (2 seeds)\n- Given `seed = 42`\n- `f()`\n",
+            "# Bad/SimLateGiven\n## Behavior\n### `f() -> bool`\n#### Simulate (2 seeds)\n- `f()`\n- Given `clock = \"2026-01-01T00:00:00Z\"`\n",
+            "# Bad/SimBare\n## Behavior\n### `f() -> bool`\n#### Simulate\n- `f()`\n",
+            "# Bad/SimOverflow\n## Behavior\n### `f() -> bool`\n#### Simulate (5 seeds, seed_start: 9223372036854775807)\n- `f()`\n",
+            "# Bad/SimUnquotedProp\n## Behavior\n### `f() -> bool`\n#### Simulate (1 seed)\n- f()\n",
+        ):
+            res = parse_document(bad, profile="core")
             self.assertFalse(res.passed, bad)
 
 
