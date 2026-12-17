@@ -20,12 +20,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 - **Verifier (Oracle):** A conforming toolchain that parses a Specification Document, enforces its rules against an Implementation Artifact, and produces a deterministic pass/fail verdict with machine-readable diagnostics.
 - **Monotonic Narrowing:** Across ancestor manifests, `## Implements`, `## Bindings`, `## Imports`, and modular calls, a dependent or implementing specification **MAY** tighten `## Permissions` (fewer allowed capabilities, more denied capabilities) and `## Limits` (stricter proof or resource bounds), and **MUST NOT** widen them.
 
-### 1.1 Conformance Levels
-
-A conforming VerifiedMark verifier **MUST** declare which level of Core `v0.2` it implements:
-
-- **Core Level 1 (Contracts & Examples):** Sections 2, 3, 4.1 (`## Permissions`), 5.1 (Core types), 6 (`## Behavior` + BDD contracts + expression grammar + anti-cheat overlay + modular-call soundness), 7.1 (`## Limits` -> `Overflow`), 8.1 (inline GFM example tables), and 12 (verification pipeline & diagnostics).
-- **Core Level 2 (Full Core):** Everything in Level 1 plus `## Constants`, `## Invariants`, `#### Case` & `@file(...)` fixtures, `#### Scenario` stateful host fixtures, `#### Fuzz`, `#### Simulate`, Executable Mermaid diagrams (Section 9), `## Interface`, `## Implements`, `## Bindings`, & `## Imports` (Section 10), and `## Tests` + `## Expect Failure` (Section 11).
+A conforming `verifiedmark-core/0.2` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
 
 ---
 
@@ -140,7 +135,7 @@ Function signatures under `## Behavior`, `## Interface`, and `## Tests` **MUST**
 
 Profiles **MAY** add host-specific types (such as `decimal`, `long`, `buf`, or qualified cross-module `ns::TypeName`).
 
-### 5.2 `## Constants` *(Level 2)*
+### 5.2 `## Constants`
 
 Declares module-wide named constants substituted into contracts, invariants, fuzz ranges/properties, inline example tables, and `#### Case` blocks:
 
@@ -155,7 +150,7 @@ Declares module-wide named constants substituted into contracts, invariants, fuz
 2. **Uniqueness:** Duplicate constant declarations in the same document **MUST** be rejected.
 3. **Lexical Precedence:** Method parameters (in `## Behavior` contracts) and declared struct fields (in `## Invariants`) **MUST** take precedence over module constants so a constant can never silently shadow a parameter, struct field, or `result`.
 
-### 5.3 `## Invariants` *(Level 2)*
+### 5.3 `## Invariants`
 
 Declares structural invariants bound to named struct/record types:
 
@@ -306,7 +301,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
   - Structs / records: `Type { field: val, ... }`, `{ field: val, ... }`, or positional `Type(arg1, ...)`.
   - Unit: `unit`.
 
-### 8.2 Multi-Line `#### Case: <label>` & `@file(...)` Fixtures *(Level 2)*
+### 8.2 Multi-Line `#### Case: <label>` & `@file(...)` Fixtures
 
 ````markdown
 #### Case: escaped HTML payload
@@ -319,7 +314,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 
 `@file("<rel-path>")` loads raw bytes relative to the specification directory. Every `@file(...)` occurrence (including inside backtick-wrapped table cells and lines with multiple references) **MUST** satisfy the **spec-local Safe Relative Path** rule in Section 2.
 
-### 8.3 Stateful Host Scenarios (`#### Scenario: <label>`) *(Level 2)*
+### 8.3 Stateful Host Scenarios (`#### Scenario: <label>`)
 
 For functions with host capabilities (`db`, `fs`, `http`, `io`, `rng`, `clock`), `#### Scenario: <label>` declares deterministic pre-state setup, invocation arguments, and post-state assertions executed against virtualized host engines (zero mock glue code):
 
@@ -362,7 +357,7 @@ Normative Core scenario clauses:
 
 Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals are accepted inside `#### Scenario:` clauses, using Section 2 string literal escapes. Profiles **MAY** add domain-specific `When`, `Then`, or fault-injection directives (such as `Then status == <int>` for HTTP response envelopes or simulator-specific crash/fault clauses). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
 
-### 8.4 Deterministic Fuzz Properties (`#### Fuzz`) *(Level 2)*
+### 8.4 Deterministic Fuzz Properties (`#### Fuzz`)
 
 ```markdown
 #### Fuzz (25 runs, `s`: bytes(0..=32), `k`: int(1..=25))
@@ -373,7 +368,7 @@ Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals a
 - Standard generators: `int(lo..=hi)`, `bytes(lo..=hi)`, `ascii(lo..=hi)`, `buf(len_lo..=len_hi, val_lo..=val_hi)`.
 - Failures **MUST** report the failing seed and concrete witness inputs.
 
-### 8.5 Multi-Seed Chaos Simulation (`#### Simulate`) *(Level 2)*
+### 8.5 Multi-Seed Chaos Simulation (`#### Simulate`)
 
 ```markdown
 #### Simulate (50 seeds, seed_start: 1000)
@@ -384,13 +379,13 @@ Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals a
 
 - Sweeps `N` sequential seeds (`1 <= N <= 10,000`, default `seed_start = 1`, `seed_start >= 0`, and `seed_start + N - 1 <= 2^63 - 1`); malformed headers, out-of-range bounds, seed-range overflow, or `#### Simulate` blocks with zero property bullets **MUST** be rejected at parse time.
 - **Optional Pre-State (`- Given ...`):** A `#### Simulate` block **MAY** declare one or more `- Given \`...\`` bullets before its property expressions using the Section 8.3 setup grammar (excluding `seed = ...`, which is controlled by the `Simulate` header and **MUST** be rejected inside `#### Simulate`). Each seed executes from a fresh virtual host initialized with those `Given` bindings.
-- **Profile Fault Injection:** Engine-specific chaos and durability fault-injection directives (such as torn writes, disk-full conditions, simulated crashes, latency distributions, or network partitions) are defined by language/runtime Profiles (`EXTENSIONS.md`) rather than Core Level 2. Any probabilistic profile fault **MUST** draw exclusively from the run's seeded virtual RNG so determinism is preserved.
+- **Profile Fault Injection:** Engine-specific chaos and durability fault-injection directives (such as torn writes, disk-full conditions, simulated crashes, latency distributions, or network partitions) are defined by language/runtime Profiles (`EXTENSIONS.md`) rather than Core. Any probabilistic profile fault **MUST** draw exclusively from the run's seeded virtual RNG so determinism is preserved.
 - **Replay Determinism Gate:** The verifier **MUST** execute the first seed twice and assert identical return value, stdout, and resource usage.
 - Failures **MUST** report the failing `seed` for single-seed deterministic replay.
 
 ---
 
-## 9. Executable Mermaid Diagrams *(Level 2)*
+## 9. Executable Mermaid Diagrams
 
 All diagrams use standard ```` ```mermaid ```` fences so they render natively in Markdown viewers while serving as executable verification gates.
 
@@ -419,7 +414,7 @@ Uses `flowchart LR|RL|TB|TD|BT` with capability-labeled edges (`modA -->|alloc, 
 
 ---
 
-## 10. Spec-Only Interfaces, Conformance, DI & Federation *(Level 2)*
+## 10. Spec-Only Interfaces, Conformance, DI & Federation
 
 VerifiedMark supports dependency inversion without runtime reflection or mock classes:
 
@@ -503,7 +498,7 @@ A specification in a polyglot workspace **MAY** declare `## Imports` to referenc
 
 ---
 
-## 11. Native Test Suites (`## Tests` & `## Expect Failure`) *(Level 2)*
+## 11. Native Test Suites (`## Tests` & `## Expect Failure`)
 
 Test specifications live in dedicated test files separate from production specs:
 

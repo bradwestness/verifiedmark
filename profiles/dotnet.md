@@ -2,7 +2,7 @@
 
 **Status:** Working Draft `v0.2` (Canonical Language Profile)  
 **Profile ID:** `verifiedmark-dotnet/0.2`  
-**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md), Level 1 & Level 2)  
+**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
 The **.NET / C# Profile** (`verifiedmark-dotnet/0.2`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.2`.
@@ -98,7 +98,7 @@ Unknown, empty, or duplicate `- Auth:` or `- Tenant:` directives MUST be rejecte
 
 ## 6. Deterministic Simulation & Fault-Injection Extensions (Extension Point 2.3)
 
-In addition to Core Level 2 `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `stdout`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.2` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
+In addition to Core `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `stdout`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.2` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
 
 - **Crash/Restart Step (`#### Scenario:`):**
   - `- When \`crash\`` — simulates an abrupt host crash and restart between sequential `When` steps: discards buffered/unflushed virtual filesystem writes and ephemeral in-memory service state while preserving durable flushed (`fsync`) files, then re-instantiates the service against the surviving virtual host state.

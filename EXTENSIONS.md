@@ -18,7 +18,7 @@ Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
 | Field | Format | Example (WebAssembly) | Example (.NET / C#) |
 | :--- | :--- | :--- | :--- |
 | **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.2` | `verifiedmark-dotnet/0.2` |
-| **Core Baseline** | `verifiedmark-core/<version>` + Level | `verifiedmark-core/0.2` (Level 2) | `verifiedmark-core/0.2` (Level 2) |
+| **Core Baseline** | `verifiedmark-core/<version>` | `verifiedmark-core/0.2` | `verifiedmark-core/0.2` |
 | **Spec File Suffix** | `*.v.md` (Core) / `*.<ext>.v.md` (Profile) | `*.wasm.v.md` / `*.trn.v.md` | `*.cs.v.md` |
 | **Manifest File** *(optional)* | `_<name>.<ext>.v.md` | `_plate.trn.v.md` | *(optional directory policy)* |
 | **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
@@ -69,8 +69,8 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 
 | Project | Status | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `0.1` shipped (Level 2); tracking `verifiedmark-wasm/0.2` draft | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `0.1` shipped (Level 2); tracking `verifiedmark-dotnet/0.2` draft | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
-| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `0.1` shipped (Level 2); tracking `verifiedmark-rust/0.2` draft | [Plimsoll](https://plimsoll.westness.cc) |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `0.1` shipped; tracking `verifiedmark-wasm/0.2` draft | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `0.1` shipped; tracking `verifiedmark-dotnet/0.2` draft | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `0.1` shipped; tracking `verifiedmark-rust/0.2` draft | [Plimsoll](https://plimsoll.westness.cc) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md`, `profiles/python.md` for `*.py.v.md`, or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).
