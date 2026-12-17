@@ -1,6 +1,6 @@
 # Billing/InvoiceRules
 
-Sample .NET Profile (`verifiedmark-dotnet/0.1`) specification exercising `decimal`, `long`, `readonly record struct`, and `## States`.
+Sample .NET Profile (`verifiedmark-dotnet/0.2`) specification exercising `decimal`, `long`, `readonly record struct`, and `## State Machine`.
 
 ## Permissions
 - Only: `pure`
@@ -8,7 +8,7 @@ Sample .NET Profile (`verifiedmark-dotnet/0.1`) specification exercising `decima
 ## Limits
 - Overflow: checked
 
-## States
+## State Machine
 - Verify: `CanTransition`
 
 ```mermaid

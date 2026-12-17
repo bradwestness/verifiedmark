@@ -35,7 +35,6 @@ ALLOWED_REPORT_KEYS = frozenset(
         "passed",
         "stage",
         "message",
-        "witness",
         "summary",
         "diagnostics",
         "reports",
@@ -110,8 +109,6 @@ def build_report(
         },
         "diagnostics": [d.to_dict() for d in diagnostics],
     }
-    if not passed and errors[0].witness is not None:
-        report["witness"] = errors[0].witness
     return report
 
 
@@ -169,25 +166,22 @@ def validate_report(data: object) -> list[str]:
     return errors
 
 
-def _validate_completeness_metric(metric: object, field_name: str, count_key: str) -> list[str]:
+def _validate_completeness_metric(metric: object, field_name: str) -> list[str]:
     if not isinstance(metric, dict):
         return [f"summary.{field_name} must be an object"]
     errs: list[str] = []
-    expected = {count_key, "total", "percent"}
+    expected = {"count", "total"}
     if set(metric.keys()) != expected:
         errs.append(f"summary.{field_name} must contain exactly keys {sorted(expected)}")
         return errs
-    count = metric[count_key]
+    count = metric["count"]
     total = metric["total"]
-    percent = metric["percent"]
     if isinstance(count, bool) or not isinstance(count, int) or count < 0:
-        errs.append(f"summary.{field_name}.{count_key} must be a non-negative integer")
+        errs.append(f"summary.{field_name}.count must be a non-negative integer")
     if isinstance(total, bool) or not isinstance(total, int) or total < 0:
         errs.append(f"summary.{field_name}.total must be a non-negative integer")
-    if isinstance(percent, bool) or not isinstance(percent, int) or not (0 <= percent <= 100):
-        errs.append(f"summary.{field_name}.percent must be an integer in 0..100")
     if not errs and count > total:
-        errs.append(f"summary.{field_name}.{count_key} ({count}) cannot exceed total ({total})")
+        errs.append(f"summary.{field_name}.count ({count}) cannot exceed total ({total})")
     return errs
 
 
@@ -202,10 +196,8 @@ def _validate_summary(summary: object) -> list[str]:
         if key in SUMMARY_INT_KEYS:
             if isinstance(val, bool) or not isinstance(val, int) or val < 0:
                 errs.append(f"summary.{key} must be a non-negative integer")
-        elif key == "branch_coverage":
-            errs.extend(_validate_completeness_metric(val, "branch_coverage", "covered"))
-        elif key == "mutation_completeness":
-            errs.extend(_validate_completeness_metric(val, "mutation_completeness", "killed"))
+        elif key in ("branch_coverage", "mutation_completeness"):
+            errs.extend(_validate_completeness_metric(val, key))
     return errs
 
 

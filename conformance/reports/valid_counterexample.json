@@ -8,15 +8,6 @@
   "passed": false,
   "stage": "proof",
   "message": "Z3 found a counterexample violating postcondition on clamp.",
-  "witness": {
-    "kind": "smt",
-    "inputs": {
-      "x": -5,
-      "lo": 0,
-      "hi": 10
-    },
-    "actual": -5
-  },
   "diagnostics": [
     {
       "stage": "proof",

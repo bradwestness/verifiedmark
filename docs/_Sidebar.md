@@ -1,7 +1,7 @@
 ### VerifiedMark Wiki
 
 - [[Home]]
-- [[Core Specification (v0.1)|Core-Specification]]
+- [[Core Specification (v0.2)|Core-Specification]]
 - [[Profile & Extension Guide|Extension-Guide]]
 - [[Oracle & JSON Schema|Oracle-Schema]]
 - [[Versioning Policy|Versioning]]

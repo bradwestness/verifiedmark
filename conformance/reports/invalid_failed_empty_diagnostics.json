@@ -1,5 +1,5 @@
 {
-  "schema_version": "verifiedmark-report/0.1",
+  "schema_version": "verifiedmark-report/0.2",
   "passed": false,
   "stage": "proof",
   "diagnostics": []

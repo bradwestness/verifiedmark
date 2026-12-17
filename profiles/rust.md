@@ -2,7 +2,7 @@
 
 **Status:** Working Draft `v0.2` (Canonical Language Profile)  
 **Profile ID:** `verifiedmark-rust/0.2`  
-**Core Baseline:** [VerifiedMark Core `v0.2` (Level 1 & Level 2)](../SPEC.md)  
+**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md), Level 1 & Level 2)  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
 The **Rust Profile** (`verifiedmark-rust/0.2`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.2`.
@@ -11,25 +11,23 @@ Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plim
 
 ---
 
-## 1. Profile Identity & File Conventions
+## 1. File Conventions & Analyzer Rules
 
 | Property | Normative Specification |
 | :--- | :--- |
-| **Profile ID** | `verifiedmark-rust/0.2` |
-| **Core Baseline** | `verifiedmark-core/0.2` (Level 1 & Level 2) |
 | **Specification File Suffix** | `*.rs.v.md` |
-| **Manifest Convention** *(optional)* | `_crate.rs.v.md` (crate root) and `_mod.rs.v.md` (module directory) with monotonic permission and limit ceilings |
-| **Implementation Artifact** | `<name>.rs` (standard Rust module paired directly beside `<name>.rs.v.md`, with zero `#[path]` or runtime attribute ceremony) |
-| **PR Diff Hygiene** | Mark verified implementation crates or directories `linguist-generated=true` in `.gitattributes` (e.g., `crates/*-core/src/**/*.rs linguist-generated=true` or `src/verified/**/*.rs linguist-generated=true`) so PR review focuses on `*.rs.v.md`. |
+| **Manifest Convention** *(optional)* | `_crate.rs.v.md` (crate root) and `_mod.rs.v.md` (module directory) |
+| **Implementation Artifact** | `<name>.rs` (standard Rust module paired directly beside `<name>.rs.v.md`) |
+| **PR Diff Hygiene** | Mark verified implementation crates or directories `linguist-generated=true` in `.gitattributes` (e.g., `crates/*-core/src/**/*.rs linguist-generated=true`). |
 | **Analyzer Coverage Rule** | Conforming verifiers MUST inspect paired `<name>.rs` implementations at full strictness; `#[allow(...)]` or `#![allow(...)]` attributes MUST NOT bypass capability, `unsafe`, or contract checks. |
 
 All non-negotiable invariants from [`EXTENSIONS.md`](../EXTENSIONS.md) apply strictly.
 
 ---
 
-## 2. Rust Host Types & SMT Semantics (Extension Point 2.1)
+## 2. Rust Host Types & SMT Semantics
 
-In addition to Core portable types (`bool`, `i32`, `int`/`i64`, `float`/`f64`, `bytes`/`text`/`string`/`str`, `unit`/`()`, structs, enums), `verifiedmark-rust/0.2` defines exact SMT-LIB2 semantics for idiomatic Rust types:
+Extends [Core portable types](../SPEC.md#51-core-portable-types) with:
 
 | Rust / Spec Type | SMT-LIB2 Theory | Notes |
 | :--- | :--- | :--- |
@@ -38,7 +36,7 @@ In addition to Core portable types (`bool`, `i32`, `int`/`i64`, `float`/`f64`, `
 | `isize`, `usize` | Target-width signed/unsigned integer | Governed by `- Pointer width: 64 \| 32 \| portable` under `## Limits` (default `64`; `portable` proves safety for both 32-bit and 64-bit targets). |
 | `NonZeroI*`, `NonZeroU*` | Integer with implicit invariant `val != 0` | `!= 0` is automatically assumed on entry and proved on construction. |
 | `char` | Unicode Scalar Value (`0..=0xD7FF` or `0xE000..=0x10FFFF`) | Never a UTF-16 surrogate code unit. |
-| `&str`, `String` | SMT-LIB2 `String` / UTF-8 byte sequence | `len(s)` denotes UTF-8 **byte length** (matching Rust `str::len()`). Supports Core string predicates `is_empty(s)`, `starts_with(s, p)`, `ends_with(s, p)`, `contains(s, p)`, `is_ascii(s)`, `is_ascii_printable(s)`, `is_ascii_alphanumeric(s)`, and `has_control_chars(s)`. Slicing `&s[a..b]` MUST prove `0 <= a <= b <= len(s)` and UTF-8 char-boundary safety. |
+| `&str`, `String` | SMT-LIB2 `String` / UTF-8 byte sequence | `len(s)` denotes **UTF-8 byte length** (matching `str::len()`); see Core §6.3 for the portable string predicates and SMT-LIB2 length/alphabet soundness rule. Slicing `&s[a..b]` MUST prove `0 <= a <= b <= len(s)` and UTF-8 char-boundary safety. |
 | `&[u8]`, `Vec<u8>`, `[T; N]`, `&[T]` | Indexed sequence with `len(x)` and `load(x, i)` | Indexing `x[i]` MUST emit `0 <= i < len(x)` proof obligation. |
 | `Option<T>` | Scalarized `(is_some: Bool, value: Sort(T))` or SMT datatype | Contracts support `x is Some`, `x is None`, `x == None`, `x == Some(v)`, and guarded `unwrap(x)` / `unwrap_or(x, d)`. |
 | `Result<T, E>` | Scalarized `(is_ok: Bool, ok: Sort(T), err: Sort(E))` or SMT datatype | Contracts support `x is Ok`, `x is Err`, `x == Ok(v)`, `x == Err(e)`, and guarded `unwrap(x)` / `unwrap_err(x)`. |
@@ -59,13 +57,12 @@ When verifying Rust implementations, a conforming `verifiedmark-rust/0.2` verifi
 3. **Division & Remainder:** `/` and `%` MUST prove `rhs != 0` and, for signed integers, `!(lhs == T::MIN && rhs == -1)` along all reachable paths.
 4. **Panic Freedom (`- Panic: forbid`, default):** Every reachable `.unwrap()`, `.expect(...)`, `slice[i]`, `panic!(...)`, `unreachable!(...)`, `todo!(...)`, `unimplemented!(...)`, and `assert!(...)` MUST emit a path-sensitive proof obligation requiring the panic path to be unreachable.
 5. **Fail-Closed Lowering:** Unsupported Rust expressions, casts (`as` narrowing where exact semantics are unmodeled), unsafe blocks, or unverified external function calls MUST fail verification explicitly rather than being treated as unconstrained or vacuously proved.
-6. **SMT-LIB2 `String` Length & Alphabet Soundness:** In SMT-LIB2 2.6, `(str.len s)` counts **Unicode scalar values (code points)**, not UTF-8 bytes, and string alphabets are bounded to `U+0000..=U+2FFFF`. A verifier lowering `&str`/`String` to SMT-LIB2 `String` **MUST NOT** conflate `(str.len s)` with Rust UTF-8 byte length without discharging an `is_ascii(s)` proof obligation (or modeling UTF-8 bytes directly), and **MUST** fail closed on string literals containing scalar values above `U+2FFFF` (or exceeding the solver's modeled alphabet).
 
 ---
 
-## 3. Rust-Specific `## Limits` Directives (Extension Point 2.3)
+## 3. Rust-Specific `## Limits` Directives
 
-Extends Core `## Limits` with panic-freedom, per-operand bit-vector mode, and pointer-width portability:
+Extends Core `## Limits` (`Overflow` defaults to `checked`; see Core §7.1):
 
 ```markdown
 ## Limits
@@ -76,19 +73,18 @@ Extends Core `## Limits` with panic-freedom, per-operand bit-vector mode, and po
 
 | Directive | Accepted Values | Default | Semantics |
 | :--- | :--- | :--- | :--- |
-| `- Overflow:` | `checked`, `unbounded` (`int`), `bv` (`wrapping`), `bv32`, `bv64` | `checked` | Under `bv`/`wrapping`, each integer operand is modeled as `(_ BitVec N)` matching its declared Rust width (`8..128`). |
 | `- Panic:` | `forbid`, `allow` | `forbid` | When `forbid`, proves path-sensitive absence of panics (`unwrap`, indexing, `panic!`, `unreachable!`, `assert!`, div/shift panics). |
 | `- Pointer width:` | `64`, `32`, `portable` | `64` | Governs `usize`/`isize` bounds; `portable` proves obligations under both 32-bit and 64-bit word sizes. |
 
-Numeric/monotonic limits compose monotonically from ancestor `_crate.rs.v.md` / `_mod.rs.v.md` manifests: children MAY tighten (`allow -> forbid`, `64 -> portable`) and MUST NOT weaken.
+Limits obey **Monotonic Narrowing** (Core §1): children MAY tighten (`allow -> forbid`, `64 -> portable`) and MUST NOT weaken.
 
 ---
 
-## 4. Capability Confinement Contract (Extension Point 2.2)
+## 4. Capability Confinement Contract
 
 ### 4.1 Rust-Specific Capability Tokens
 
-In addition to Core capabilities (`pure`/`none`, `alloc`, `io`, `console`, `clock`, `rng`, `async`, `fs`, `http`, `db`, `net`), `verifiedmark-rust/0.2` registers:
+Extends Core capabilities (Core §4.2) with:
 
 | Capability | Meaning |
 | :--- | :--- |
@@ -123,7 +119,7 @@ A crate manifest (`_crate.rs.v.md`) **MAY** declare a `## Dependencies` section 
 | :--- | :--- | :--- |
 | `- Only:` | `none` or `<crate>, ...` | Closed allowlist of direct runtime dependencies (`none` forbids all non-dev dependencies). |
 | `- Allow:` | `<crate>, ...` | Additive allowlist of direct runtime dependencies. |
-| `- Deny:` / `- Forbid:` | `<crate>, ...` | Explicitly forbidden crate names (takes precedence over allow). |
+| `- Deny:` | `<crate>, ...` | Explicitly forbidden crate names (takes precedence over allow). |
 | `- Transitive:` | `forbid`, `allow` | When `forbid`, audits `Cargo.lock` and rejects transitive dependencies not permitted by the policy. |
 | ``- `<crate>`: `<caps>` `` | Capability list | Per-crate capability ceiling; **MUST** stay within the enclosing crate's `## Permissions` ceiling. |
 
@@ -134,9 +130,9 @@ A crate manifest (`_crate.rs.v.md`) **MAY** declare a `## Dependencies` section 
 
 ---
 
-## 5. Rust State Machine Verification Signatures (`## States` / `#### State Machine`)
+## 5. Rust State Machine Verification Signatures
 
-In addition to Core's closed-world `stateDiagram-v2` rules (1-to-1 Rust `enum` completeness, determinism, reachability from `[*] --> Initial`, and dead-end/livelock soundness), `verifiedmark-rust/0.2` recognizes `- Verify: \`fn_name\`` under `## States` / `## State Machine` across idiomatic Rust transition signatures:
+In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-rust/0.2` supports exhaustive verification across idiomatic Rust transition signatures:
 
 - `(State, State) -> bool`
 - `(State, Event) -> bool`
@@ -153,11 +149,4 @@ In addition to Core's closed-world `stateDiagram-v2` rules (1-to-1 Rust `enum` c
   1. **Type-Qualified Binding Targets:** In `## Bindings`, the right-hand side **MAY** use `module::ConcreteType` (for example, ``- `discount_policy` = `policies::PercentDiscount` ``) when a module contains multiple `impl Trait for Type` blocks; ambiguous bare module targets **MUST** fail closed.
   2. **Method-Name Qualification:** `## Interface` headings **MAY** qualify method names as `Trait::method(...)` to disambiguate when a concrete type implements multiple traits sharing a method name.
   3. **Unused Parameter `_` Prefix:** A Rust `impl` parameter named `_name` (or `_`) **MAY** match spec parameter `name` for signature parity, provided parameter names are not swapped and the implementation body does not reference an unbound `_name` identifier.
-  4. **Limits Subtyping:** Concrete implementations declared in `## Implements` or `## Bindings` **MUST** monotonically respect `Overflow`, `Panic`, and `Pointer width` limits declared by the `## Interface`.
 - **Native `cargo test` Integration:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful services) alongside canonical `verifiedmark-report/0.2` JSON reports.
-
----
-
-## 7. Known Implementations
-
-- **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`, `cargo plimsoll`) — Stable Rust `syn` capability analyzer, proc-macro test generator, and Z3 verifier implementing `verifiedmark-core/0.2` (Level 1 & Level 2) + `verifiedmark-rust/0.2`.

@@ -1,6 +1,6 @@
 # Billing/DurableLedger
 
-Durable payment ledger shell exercising `verifiedmark-dotnet/0.1` Faultline crash/restart and fault-injection directives.
+Durable payment ledger service exercising `verifiedmark-dotnet/0.2` Faultline crash/restart and fault-injection directives.
 
 ## Permissions
 - Only: `db`, `fs`, `http`, `clock`, `rng`

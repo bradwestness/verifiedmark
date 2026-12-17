@@ -1,6 +1,6 @@
 # cargo/manifest_rules
 
-Sample Rust Profile (`verifiedmark-rust/0.1`) specification exercising `Option<T>`, `Result<T, E>`, panic-freedom, and `Option<State>` state machine transitions.
+Sample Rust Profile (`verifiedmark-rust/0.2`) specification exercising `Option<T>`, `Result<T, E>`, panic-freedom, and `Option<State>` state machine transitions.
 
 ## Permissions
 - Only: `pure`
@@ -9,7 +9,7 @@ Sample Rust Profile (`verifiedmark-rust/0.1`) specification exercising `Option<T
 - Overflow: checked
 - Panic: forbid
 
-## States
+## State Machine
 - Verify: `transition`
 
 ```mermaid

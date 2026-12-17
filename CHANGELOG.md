@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Editorial Terminology Alignment (`profiles/dotnet.md` §5.1, #35; `profiles/rust.md`):** Renamed `"Per-Slice Shell Capability Confinement"` to `"Per-Slice Capability Confinement"` and aligned lingering `"shell"` wording with VerifiedMark's uniform spec / service / capability terminology.
+- **Cross-Document & Schema Deduplication (`SPEC.md`, `ORACLE.md`, `EXTENSIONS.md`, `profiles/*.md`, `schemas/*.v0.2.schema.json`):** Centralized Safe Relative Paths, String Literal Escapes, and Monotonic Narrowing in `SPEC.md`; pointed `SPEC.md §11`–`§12` to canonical stage and `ORACLE.md` report definitions instead of repeating them; trimmed repeated Core type/capability/string-predicate/FSM lists and `Known Implementations` footers from `profiles/*.md`; fixed stale `[FloorplanCore]`/`[FloorplanShell]` and toolchain `0.2` status entries in `EXTENSIONS.md`, `docs/Home.md`, and `docs/_Sidebar.md`; composed `reportStage` via `$ref` to `stage`, unified `branchCoverage` / `mutationCompleteness` into `$defs/completenessMetric` (`{ count, total }`, dropping redundant `percent`), removed top-level `witness` shorthand in favor of `diagnostics[].witness`, added `profile` regex to `ast.v0.2`, and shared `$defs/overflowMode` between `ast.v0.2` and `oracle-mcp.v0.2`.
+
+### Removed
+- **Breaking `0.2` Draft Canonicalizations (Single Spelling Per Construct):**
+  - Removed permission directive aliases (`Allows:`, `Denies:`, `Forbid:`, `Forbids:` in Core and `Forbid:` in Rust `## Dependencies`) and capability aliases (`none`, `memory`, `i/o`, `console`, `time`, `random`, `filesystem`, `database`, `network`, `sockets`).
+  - Removed `- Then \`<op> <rhs>\`` contract shorthand (use `- Returns \`result <op> <rhs>\``), `, then` alias on `- When`, `is(e, Variant)` functional duplicate, and symbolic logical operator aliases (`!`, `&&`, `||`, `=>`; use `not`, `and`, `or`, `implies`).
+  - Promoted `bv` (per-operand declared-width bit-vector) into Core `## Limits` -> `Overflow: checked | unbounded | bv` and removed `SMT mode:`, `Arithmetic:`, `int`, `wrapping`, `bv32`, and `bv64`.
+  - Removed `## States` H2 alias (use `## State Machine`), redundant Core type aliases (`float`, `text`, `str`, `()`), Wasm limit/type aliases (`Preset`, `Wasm`, `Binary size`, `Arena`, `Arena memory`, `Instructions`, `strict`, `default`, `compiler`, `list`, `buffer`), and `.NET` `Auth`/`Tenant` aliases (`anonymous`, `optional`).
+  - Updated `src/verifiedmark/` reference parser to strictly reject removed aliases and added invalid conformance fixtures `19`–`22` and `invalid_top_level_witness.json`.
 
 ## [0.1.0] - 2026-12-17
 

@@ -1,6 +1,6 @@
 # framing/bit_flags
 
-Sample Rust Profile (`verifiedmark-rust/0.1`) specification exercising fixed-width unsigned integers (`u8`, `u32`), `## Constants`, `Overflow: bv`, and `Pointer width: portable`.
+Sample Rust Profile (`verifiedmark-rust/0.2`) specification exercising fixed-width unsigned integers (`u8`, `u32`), `## Constants`, `Overflow: bv`, and `Pointer width: portable`.
 
 ## Permissions
 - Only: `pure`

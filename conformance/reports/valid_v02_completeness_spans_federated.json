@@ -8,8 +8,8 @@
   "summary": {
     "specs_checked": 6,
     "proofs_proved": 12,
-    "branch_coverage": { "covered": 20, "total": 20, "percent": 100 },
-    "mutation_completeness": { "killed": 15, "total": 16, "percent": 93 }
+    "branch_coverage": { "count": 20, "total": 20 },
+    "mutation_completeness": { "count": 15, "total": 16 }
   },
   "diagnostics": [
     {

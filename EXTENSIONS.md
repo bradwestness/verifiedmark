@@ -32,48 +32,26 @@ Using the `*.v.md` / `*.<ext>.v.md` suffix convention ensures:
 
 ## 2. Permitted Extension Points
 
-A Profile **MAY** extend `verifiedmark-core/0.2` at the following five well-defined points:
+A Profile **MAY** extend `verifiedmark-core/0.2` at five well-defined points (see [`profiles/`](./profiles/) for concrete ecosystem definitions):
 
-### 2.1 Host & Profile Types
-A Profile may add host-native primitive, collection, or qualified types to Section 5.1 of `SPEC.md`:
-- *Terrane example:* `buf` (indexed linear-memory `i64` buffer) and cross-plate qualified types `ns::TypeName` (e.g., `html::HtmlBuilder`).
-- *Floorplan example:* `long` (`Int64`), `decimal` (verified via exact Z3 `Real` arithmetic), and C# `readonly record struct` snapshots.
-
-### 2.2 Capability Tokens & Host Confinement
-A Profile may register additional capability tokens under `## Permissions` (Section 4.2) and define how capabilities are enforced at compile time or runtime:
-- *Terrane example:* `smt` and `wasm` nested-execution capabilities; Wasmtime import stripping so forbidden host functions cannot even be linked.
-- *Floorplan example:* Roslyn analyzers (`[FloorplanCore]`, `[FloorplanCapability]`, `[FloorplanShell]`) forbidding ambient I/O APIs across both hand-written and generated (`*.g.cs`) code.
-
-### 2.3 Profile Sections & Directives
-A Profile may define additional `H2` sections or extra directives within `## Limits`:
-- *Terrane example:*
-  - `## Limits` additions: `- Profile: embedded | standard | heavy`, `- Wasm size: <= N KB`, `- Memory: <= N KB`, `- Fuel: <= N`, `- Overflow: bv64`.
-  - Additional `H2` sections: `## Dependencies` (`#blake3` Merkle hash pins + `allow:` capability attenuation), `## Includes` (meta-plate composition), `## Entrypoint`, and `## Routes` (`METHOD /path -> handler`).
-- *Floorplan example:*
-  - Roslyn analyzer diagnostic mapping, SHA-256 disk proof cache (`.floorplan-cache/`), and C# `readonly record struct` positional table syntax.
-
-### 2.4 Implementation Binding & PR Diff Hygiene
-A Profile defines how Specification Documents locate their Implementation Artifacts and how PR reviews stay focused on specifications:
-- Profiles **SHOULD** recommend `.gitattributes` `linguist-generated=true` rules for agent-authored or generated implementation files (e.g., `**/.trn/**/*.trn linguist-generated=true`, `*.g.cs linguist-generated=true`) so human code review centers on the VerifiedMark specification.
-- Analyzers and verifiers **MUST** inspect generated/agent-owned implementation files at full strictness—marking a file `linguist-generated` for PR display **MUST NOT** exempt it from capability or contract verification.
-
-### 2.5 Interop & Artifact Export
-A Profile may define deterministic downstream exports derived from the VerifiedMark AST:
-- *Terrane example:* WebAssembly Interface Types (`.wit` with `///` doc comments), static API docs (`terrane doc`), and Cranelift AOT binaries (`.cwasm`).
-- *Floorplan example:* Incremental Roslyn source generation (`*.g.cs` contracts/scaffolding) and MSBuild compile-time verification diagnostics.
+1. **Host & Profile Types:** Add host-native primitive, collection, or qualified types to Core §5.1 (for example, `decimal`, `Option<T>`, `buf`, or `ns::TypeName`).
+2. **Capability Tokens & Host Confinement:** Register additional tokens under `## Permissions` (Core §4.2) and define compile-time or runtime enforcement (for example, Wasm import stripping or Roslyn `[FloorplanSpec]` / `[FloorplanCapability]` analyzers).
+3. **Profile Sections & Directives:** Add profile-scoped `H2` sections (such as `## Dependencies` or `## Routes`), extra `## Limits` directives (such as `Wasm size`, `Fuel`, or `Panic`), or scenario/simulation extensions.
+4. **Implementation Binding & PR Diff Hygiene:** Define how specs map to implementation artifacts. Profiles **SHOULD** recommend `.gitattributes` `linguist-generated=true` rules for generated/agent-owned implementations (for example, `*.g.cs`, `**/.trn/**/*.trn`), and verifiers **MUST** inspect them at full strictness regardless of Linguist hints.
+5. **Interop & Artifact Export:** Define deterministic downstream exports derived from the AST (for example, `.wit` worlds, generated `*.g.cs` contracts, or native test suites).
 
 ---
 
 ## 3. Non-Negotiable Core Invariants
 
-No Profile **MAY** violate the following trustworthiness guarantees from `verifiedmark-core/0.2`:
+No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 
-1. **GFM Renderability:** Profile syntax **MUST** remain valid GitHub Flavored Markdown that renders cleanly without custom viewer plugins.
-2. **Anti-Cheat Contract Overlay:** Implementation code **MUST NOT** be able to pass verification by weakening postconditions or silently adding stricter preconditions than the VerifiedMark spec declares.
-3. **Monotonic Ceilings:** Whenever a Profile supports manifests or hierarchical policies, child policies and leaf specs **MUST NOT** widen parent `## Permissions` or numeric `## Limits`.
-4. **No `result` Parameter Shadowing:** Functions **MUST NOT** accept a parameter named `result`.
-5. **Fail-Closed Parsing:** Unclosed code fences, malformed Core contracts, unknown `## Invariants` types, or unsafe `@file(...)` paths (`..` or absolute paths) **MUST** fail verification explicitly—never silently skip checks.
-6. **Deterministic Verdicts & Witnesses:** Verification results **MUST** be deterministic across runs and operating systems, emitting structured diagnostics and concrete counterexample witnesses on refutation.
+1. **GFM Renderability** (Core §2.3): Valid GitHub Flavored Markdown without custom viewer plugins.
+2. **Anti-Cheat Contract Overlay** (Core §6.1): Spec contracts are authoritative; implementations cannot weaken postconditions or strengthen preconditions.
+3. **Monotonic Narrowing** (Core §1, §4.3, §6.4): Child manifests, implementations, bindings, and imports cannot widen `## Permissions` or `## Limits`.
+4. **`result` Reservation & Scope** (Core §5.2, §6.1–§6.2): `result` cannot name a constant or parameter, and is out of scope in `- Given` and `- When` guards.
+5. **Fail-Closed Parsing & Lowering** (Core §2.7, §6.3, §7.1): Unclosed fences, malformed contracts, unknown directives/types, and unsafe paths fail explicitly.
+6. **Deterministic Verdicts & Witnesses** (Core §12, `ORACLE.md`): Bit-for-bit deterministic reports with concrete counterexample witnesses on refutation.
 
 ---
 
@@ -89,10 +67,10 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 
 ### Implementing Toolchains
 
-| Project | Implements | Tool Conformance & Bindings |
+| Project | Status | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.2` (Level 2) + `verifiedmark-wasm/0.2` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.2` (Level 2) + `verifiedmark-dotnet/0.2` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
-| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-core/0.2` (Level 2) + `verifiedmark-rust/0.2` | [Plimsoll](https://plimsoll.westness.cc) |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `0.1` shipped (Level 2); tracking `verifiedmark-wasm/0.2` draft | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `0.1` shipped (Level 2); tracking `verifiedmark-dotnet/0.2` draft | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `0.1` shipped (Level 2); tracking `verifiedmark-rust/0.2` draft | [Plimsoll](https://plimsoll.westness.cc) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md`, `profiles/python.md` for `*.py.v.md`, or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).
