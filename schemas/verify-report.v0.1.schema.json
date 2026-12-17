@@ -19,7 +19,7 @@
     "profile": {
       "type": "string",
       "pattern": "^verifiedmark-[a-z0-9-]+/[0-9]+\\.[0-9]+$",
-      "description": "Canonical VerifiedMark Profile identifier used during verification (e.g. 'verifiedmark-dotnet/0.1', 'verifiedmark-wasm/0.1')."
+      "description": "Canonical VerifiedMark Profile identifier used during verification (e.g. 'verifiedmark-dotnet/0.1', 'verifiedmark-rust/0.1', 'verifiedmark-wasm/0.1')."
     },
     "tool": {
       "type": "object",

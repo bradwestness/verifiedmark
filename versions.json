@@ -1,0 +1,61 @@
+{
+  "release": "0.1.0",
+  "core": {
+    "id": "verifiedmark-core/0.1",
+    "version": "0.1",
+    "status": "frozen",
+    "spec": "SPEC.md"
+  },
+  "schemas": {
+    "ast": {
+      "id": "verifiedmark-ast/0.1",
+      "version": "0.1",
+      "status": "frozen",
+      "file": "schemas/ast.v0.1.schema.json"
+    },
+    "report": {
+      "id": "verifiedmark-report/0.1",
+      "version": "0.1",
+      "status": "frozen",
+      "file": "schemas/verify-report.v0.1.schema.json"
+    },
+    "oracle_mcp": {
+      "id": "verifiedmark-oracle-mcp/0.1",
+      "version": "0.1",
+      "status": "frozen",
+      "file": "schemas/oracle-mcp.v0.1.schema.json"
+    }
+  },
+  "profiles": {
+    "wasm": {
+      "id": "verifiedmark-wasm/0.1",
+      "version": "0.1",
+      "core_baseline": "verifiedmark-core/0.1",
+      "status": "frozen",
+      "spec": "profiles/wasm.md",
+      "suffix": "*.wasm.v.md",
+      "wiki_page": "WebAssembly-Profile",
+      "tools": ["Terrane"]
+    },
+    "dotnet": {
+      "id": "verifiedmark-dotnet/0.1",
+      "version": "0.1",
+      "core_baseline": "verifiedmark-core/0.1",
+      "status": "frozen",
+      "spec": "profiles/dotnet.md",
+      "suffix": "*.cs.v.md",
+      "wiki_page": "DotNet-Profile",
+      "tools": ["Floorplan"]
+    },
+    "rust": {
+      "id": "verifiedmark-rust/0.1",
+      "version": "0.1",
+      "core_baseline": "verifiedmark-core/0.1",
+      "status": "frozen",
+      "spec": "profiles/rust.md",
+      "suffix": "*.rs.v.md",
+      "wiki_page": "Rust-Profile",
+      "tools": ["Plimsoll"]
+    }
+  }
+}

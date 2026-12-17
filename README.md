@@ -13,6 +13,7 @@
   <a href="SPEC.md">Core Specification (v0.1)</a> ·
   <a href="EXTENSIONS.md">Extension Guide</a> ·
   <a href="ORACLE.md">Oracle &amp; JSON Schema</a> ·
+  <a href="VERSIONING.md">Versioning</a> ·
   <a href="https://github.com/bradwestness/verifiedmark/wiki">Wiki</a> ·
   <a href="conformance/">Conformance Suite</a>
 </p>
@@ -77,7 +78,7 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 | **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.1` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** (Core Level 1 & Level 2) |
 | **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.1` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** (Core Level 1 & Level 2) |
 
-See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., `rust`, `typescript`, `go`) or register a conforming tool.
+See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., `typescript`, `python`, `go`) or register a conforming tool, and [`VERSIONING.md`](./VERSIONING.md) for spec, profile, and schema versioning rules.
 
 ---
 
