@@ -1,4 +1,4 @@
-"""VerifiedMark Core v0.1 zero-dependency reference parser, linter, and report validator."""
+"""VerifiedMark Core v0.2 zero-dependency reference parser, linter, and report validator."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from verifiedmark.model import (
     SpecExpectFailure,
     SpecFunction,
     SpecFuzz,
+    SpecImplements,
+    SpecImport,
     SpecInvariant,
     SpecLimits,
     SpecParameter,
@@ -40,7 +42,7 @@ from verifiedmark.report import (
     validate_report,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AST_SCHEMA_VERSION",
@@ -60,6 +62,8 @@ __all__ = [
     "SpecExpectFailure",
     "SpecFunction",
     "SpecFuzz",
+    "SpecImplements",
+    "SpecImport",
     "SpecInvariant",
     "SpecLimits",
     "SpecParameter",

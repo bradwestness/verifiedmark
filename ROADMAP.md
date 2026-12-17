@@ -5,7 +5,7 @@ Forward-looking priorities for **VerifiedMark** in **Now / Next / Later** order.
 > **Guiding principle — Dogfood every Profile:** New canonical language Profiles (`profiles/*.md`) are co-designed and validated alongside a real implementing verifier rather than authored purely on paper, ensuring Core and Profile ergonomics hold up against real compilers, type checkers, and test runners.
 
 ## Now
-- **Cross-implementation conformance & oracle alignment:** Wire `conformance/` fixtures directly into Terrane CI (Floorplan and Plimsoll already test Core fixtures in CI) and align Terrane, Floorplan, and Plimsoll `--json` / MCP outputs to `schemas/verify-report.v0.1.schema.json` and `ORACLE.md`.
+- **Cross-implementation conformance & oracle alignment:** Wire `conformance/` fixtures directly into Terrane CI (Floorplan and Plimsoll already test Core fixtures in CI) and align Terrane, Floorplan, and Plimsoll `--json` / MCP outputs to `schemas/verify-report.v0.2.schema.json` and `ORACLE.md`.
 - **Publish `verifiedmark` to PyPI:** Ship automated OIDC PyPI releases for the pure-stdlib Python reference parser & CLI (`uvx verifiedmark check` / `pipx install verifiedmark`) so CI workflows can lint VerifiedMark specs in one line.
 
 ## Next

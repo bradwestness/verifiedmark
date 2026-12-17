@@ -31,18 +31,33 @@ class VersionPolicyTests(unittest.TestCase):
             "schemas/verify-report.v0.1.schema.json",
             "schemas/oracle-mcp.v0.1.schema.json",
         }
+        self.v01_versions = copy.deepcopy(self.base_versions)
+        self.v01_versions["release"] = "0.1.0"
+        self.v01_versions["core"]["version"] = "0.1"
+        self.v01_versions["core"]["id"] = "verifiedmark-core/0.1"
+        self.v01_versions["core"]["status"] = "frozen"
+        for s in self.v01_versions["schemas"].values():
+            s["version"] = "0.1"
+            s["id"] = s["id"].replace("/0.2", "/0.1")
+            s["status"] = "frozen"
+            s["file"] = s["file"].replace(".v0.2.", ".v0.1.")
+        for p in self.v01_versions["profiles"].values():
+            p["version"] = "0.1"
+            p["id"] = p["id"].replace("/0.2", "/0.1")
+            p["core_baseline"] = "verifiedmark-core/0.1"
+            p["status"] = "frozen"
 
     def test_current_repo_passes_version_sync_and_doc_parity(self) -> None:
         manifest, errors = VALIDATOR.check_versions_and_parity(ROOT)
         self.assertEqual(errors, [])
         self.assertIn("rust", manifest["profiles"])
-        self.assertEqual(manifest["profiles"]["rust"]["id"], "verifiedmark-rust/0.1")
+        self.assertEqual(manifest["profiles"]["rust"]["id"], "verifiedmark-rust/0.2")
 
     def test_rejects_mutating_published_schema_even_with_editorial_label(self) -> None:
         errs = POLICY.evaluate_policy(
-            head_versions=self.base_versions,
+            head_versions=self.v01_versions,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag={"schemas/ast.v0.1.schema.json"},
             pr_changed_files={"schemas/ast.v0.1.schema.json", "CHANGELOG.md"},
@@ -51,7 +66,7 @@ class VersionPolicyTests(unittest.TestCase):
         self.assertTrue(any("MUST NOT be modified" in e for e in errs), errs)
 
     def test_allows_adding_new_versioned_schema_file(self) -> None:
-        head = copy.deepcopy(self.base_versions)
+        head = copy.deepcopy(self.v01_versions)
         head["schemas"]["ast"]["version"] = "0.2"
         head["schemas"]["ast"]["id"] = "verifiedmark-ast/0.2"
         head["schemas"]["ast"]["status"] = "draft"
@@ -59,7 +74,7 @@ class VersionPolicyTests(unittest.TestCase):
         errs = POLICY.evaluate_policy(
             head_versions=head,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag={"schemas/ast.v0.2.schema.json"},
             pr_changed_files={"schemas/ast.v0.2.schema.json", "versions.json", "CHANGELOG.md"},
@@ -69,9 +84,9 @@ class VersionPolicyTests(unittest.TestCase):
 
     def test_rejects_normative_core_change_without_version_bump(self) -> None:
         errs = POLICY.evaluate_policy(
-            head_versions=self.base_versions,
+            head_versions=self.v01_versions,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag=set(),
             pr_changed_files={"SPEC.md", "CHANGELOG.md"},
@@ -81,9 +96,9 @@ class VersionPolicyTests(unittest.TestCase):
 
     def test_allows_editorial_core_change_with_editorial_label(self) -> None:
         errs = POLICY.evaluate_policy(
-            head_versions=self.base_versions,
+            head_versions=self.v01_versions,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag=set(),
             pr_changed_files={"SPEC.md", "CHANGELOG.md"},
@@ -92,14 +107,14 @@ class VersionPolicyTests(unittest.TestCase):
         self.assertEqual(errs, [])
 
     def test_allows_core_bump_to_0_2_draft(self) -> None:
-        head = copy.deepcopy(self.base_versions)
+        head = copy.deepcopy(self.v01_versions)
         head["core"]["version"] = "0.2"
         head["core"]["id"] = "verifiedmark-core/0.2"
         head["core"]["status"] = "draft"
         errs = POLICY.evaluate_policy(
             head_versions=head,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag=set(),
             pr_changed_files={"SPEC.md", "conformance/valid/09_new.v.md", "versions.json", "CHANGELOG.md"},
@@ -110,9 +125,9 @@ class VersionPolicyTests(unittest.TestCase):
     def test_profile_versions_independently_from_core(self) -> None:
         # Changing profiles/rust.md without bumping rust version fails...
         errs_fail = POLICY.evaluate_policy(
-            head_versions=self.base_versions,
+            head_versions=self.v01_versions,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag=set(),
             pr_changed_files={"profiles/rust.md", "CHANGELOG.md"},
@@ -121,14 +136,14 @@ class VersionPolicyTests(unittest.TestCase):
         self.assertTrue(any("Profile 'rust'" in e for e in errs_fail), errs_fail)
 
         # ...while bumping only profiles.rust to 0.2 passes without touching Core or other profiles.
-        head = copy.deepcopy(self.base_versions)
+        head = copy.deepcopy(self.v01_versions)
         head["profiles"]["rust"]["version"] = "0.2"
         head["profiles"]["rust"]["id"] = "verifiedmark-rust/0.2"
         head["profiles"]["rust"]["status"] = "draft"
         errs_ok = POLICY.evaluate_policy(
             head_versions=head,
             tag_name="v0.1.0",
-            tag_versions=self.base_versions,
+            tag_versions=self.v01_versions,
             tag_schema_files=self.tag_schemas,
             schema_files_modified_since_tag=set(),
             pr_changed_files={"profiles/rust.md", "versions.json", "CHANGELOG.md"},

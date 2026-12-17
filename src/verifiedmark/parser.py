@@ -1,4 +1,4 @@
-"""Zero-dependency reference parser for VerifiedMark Core v0.1 (Level 1 & Level 2)."""
+"""Zero-dependency reference parser for VerifiedMark Core v0.2 (Level 1 & Level 2)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from verifiedmark.model import (
     SpecExpectFailure,
     SpecFunction,
     SpecFuzz,
+    SpecImplements,
+    SpecImport,
     SpecInvariant,
     SpecLimits,
     SpecPermissions,
@@ -27,6 +29,7 @@ from verifiedmark.model import (
 from verifiedmark.syntax import (
     SIM_SEED_CLAUSE_RE,
     TABLE_SEP_RE,
+    contains_result_ident,
     detect_fence_open,
     find_unsafe_at_file_refs,
     parse_binding_bullet,
@@ -34,6 +37,8 @@ from verifiedmark.syntax import (
     parse_contract_bullet,
     parse_function_signature,
     parse_fuzz_heading,
+    parse_implements_bullet,
+    parse_import_bullet,
     parse_invariant_bullet,
     parse_simulate_heading,
     split_table_row,
@@ -46,6 +51,8 @@ CORE_H2 = frozenset(
         "constants",
         "invariants",
         "limits",
+        "implements",
+        "imports",
         "bindings",
         "behavior",
         "interface",
@@ -65,10 +72,10 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
 }
 
 PROFILE_IDS: dict[str, str] = {
-    "core": "verifiedmark-core/0.1",
-    "wasm": "verifiedmark-wasm/0.1",
-    "dotnet": "verifiedmark-dotnet/0.1",
-    "rust": "verifiedmark-rust/0.1",
+    "core": "verifiedmark-core/0.2",
+    "wasm": "verifiedmark-wasm/0.2",
+    "dotnet": "verifiedmark-dotnet/0.2",
+    "rust": "verifiedmark-rust/0.2",
 }
 
 
@@ -177,7 +184,11 @@ class _SpecParser:
         self._constants: list[SpecConstant] = []
         self._seen_constants: set[str] = set()
         self._invariants: list[SpecInvariant] = []
+        self._implements: list[SpecImplements] = []
+        self._implements_line: int | None = None
+        self._imports: list[SpecImport] = []
         self._bindings: list[SpecBinding] = []
+        self._seen_binding_interfaces: set[str] = set()
         self._functions: list[SpecFunction] = []
         self._state_machines: list[SpecStateMachine] = []
         self._sequences: list[SpecSequence] = []
@@ -260,6 +271,8 @@ class _SpecParser:
             limits=SpecLimits(self._overflow, self._limit_directives),
             constants=self._constants,
             invariants=self._invariants,
+            implements=self._implements,
+            imports=self._imports,
             bindings=self._bindings,
             functions=self._functions,
             state_machines=self._state_machines,
@@ -355,10 +368,26 @@ class _SpecParser:
                 self._invariants.append(inv)
         elif self._section == "limits":
             self._parse_limits_line(stripped, idx)
+        elif self._section == "implements" and stripped.startswith("- "):
+            imp, err = parse_implements_bullet(stripped, idx)
+            if err:
+                self._err(err, line=idx)
+            elif imp is not None:
+                self._implements.append(imp)
+        elif self._section == "imports" and stripped.startswith("- "):
+            spec_imp, err = parse_import_bullet(stripped, idx)
+            if err:
+                self._err(err, line=idx)
+            elif spec_imp is not None:
+                self._imports.append(spec_imp)
         elif self._section == "bindings":
             binding = parse_binding_bullet(stripped, idx)
             if binding is not None:
-                self._bindings.append(binding)
+                if binding.interface in self._seen_binding_interfaces:
+                    self._err(f"duplicate binding for interface '{binding.interface}'", line=idx)
+                else:
+                    self._seen_binding_interfaces.add(binding.interface)
+                    self._bindings.append(binding)
         elif self._section == "expect failure":
             self._parse_expect_failure_line(stripped)
         elif self._section in ("state machine", "states"):
@@ -402,6 +431,8 @@ class _SpecParser:
             self._has_tests = True
         elif low == "expect failure":
             self._has_expect_section = True
+        elif low == "implements":
+            self._implements_line = idx
         elif low == "sequence" or low.startswith("sequence:"):
             self._cur_seq_label = heading[len("sequence:") :].strip() if low.startswith("sequence:") else ""
             self._cur_seq_seed = None
@@ -667,7 +698,20 @@ class _SpecParser:
         elif stripped.startswith("- "):
             contract = parse_contract_bullet(stripped[2:].strip(), idx)
             if contract is not None:
-                self._cur_fn.contracts.append(contract)
+                if contract.kind == "given" and contains_result_ident(contract.expression):
+                    self._err(
+                        "'result' is out of scope in '- Given' precondition",
+                        line=idx,
+                        target=self._cur_fn.name,
+                    )
+                elif contract.kind == "when_returns" and contract.condition and contains_result_ident(contract.condition):
+                    self._err(
+                        "'result' is out of scope in '- When' condition",
+                        line=idx,
+                        target=self._cur_fn.name,
+                    )
+                else:
+                    self._cur_fn.contracts.append(contract)
 
     def _parse_table_line(self, stripped: str, idx: int) -> None:
         assert self._cur_fn is not None
@@ -696,6 +740,8 @@ class _SpecParser:
             self._err("missing top-level '# <name>' heading", line=1)
         if sum((self._has_behavior, self._has_interface, self._has_tests)) > 1:
             self._err("document may declare at most one of '## Behavior', '## Interface', or '## Tests'")
+        if self._implements_line is not None and (self._has_interface or self._has_tests):
+            self._err("'## Implements' is not allowed on '## Interface' or '## Tests' documents", line=self._implements_line)
         if self._has_expect_section and self._expect_stage is None:
             self._err("'## Expect Failure' requires a '- Stage: `<stage>`' directive")
         for fn in self._functions:
