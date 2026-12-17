@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed `- Then \`<op> <rhs>\`` contract shorthand (use `- Returns \`result <op> <rhs>\``), `, then` alias on `- When`, `is(e, Variant)` functional duplicate, and symbolic logical operator aliases (`!`, `&&`, `||`, `=>`; use `not`, `and`, `or`, `implies`).
   - Promoted `bv` (per-operand declared-width bit-vector) into Core `## Limits` -> `Overflow: checked | unbounded | bv` and removed `SMT mode:`, `Arithmetic:`, `int`, `wrapping`, `bv32`, and `bv64`.
   - Removed `## States` H2 alias (use `## State Machine`), redundant Core type aliases (`float`, `text`, `str`, `()`), Wasm limit/type aliases (`Preset`, `Wasm`, `Binary size`, `Arena`, `Arena memory`, `Instructions`, `strict`, `default`, `compiler`, `list`, `buffer`), and `.NET` `Auth`/`Tenant` aliases (`anonymous`, `optional`).
+  - Removed the unenforced Core Level 1 / Level 2 conformance-level split in favor of a single flat `verifiedmark-core/0.2` baseline (with `coverage` and `mutation` as the only optional pipeline stages, and fail-closed rejection for unimplemented constructs).
   - Updated `src/verifiedmark/` reference parser to strictly reject removed aliases and added invalid conformance fixtures `19`–`22` and `invalid_top_level_witness.json`.
 
 ## [0.1.0] - 2026-12-17

@@ -2,7 +2,7 @@
 
 **Status:** Working Draft `v0.2` (Canonical Runtime Profile)  
 **Profile ID:** `verifiedmark-wasm/0.2`  
-**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md), Level 2)  
+**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
 The **WebAssembly Profile** (`verifiedmark-wasm/0.2`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.

@@ -1,4 +1,4 @@
-"""Zero-dependency reference parser for VerifiedMark Core v0.2 (Level 1 & Level 2)."""
+"""Zero-dependency reference parser for VerifiedMark Core v0.2."""
 
 from __future__ import annotations
 
