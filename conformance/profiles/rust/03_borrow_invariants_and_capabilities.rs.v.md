@@ -18,5 +18,5 @@ Sample Rust Profile (`verifiedmark-rust/0.2`) specification exercising `&mut` re
 
 Increments the occupancy counter up to `cap`, returning the new occupancy or `Err(BufferError::Full)`.
 
-- When `old(self.count) < self.cap`, returns `result == Ok(old(self.count) + 1) and self.count == old(self.count) + 1`
-- When `old(self.count) == self.cap`, returns `result == Err(BufferError::Full) and self.count == old(self.count)`
+- When `self.count < self.cap`, returns `result == Ok(old(self.count) + 1) and self.count == old(self.count) + 1`
+- When `self.count == self.cap`, returns `result == Err(BufferError::Full) and self.count == old(self.count)`

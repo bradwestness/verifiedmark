@@ -38,6 +38,7 @@ ALLOWED_REPORT_KEYS = frozenset(
         "summary",
         "diagnostics",
         "reports",
+        "digests",
         "extensions",
     }
 )
@@ -74,6 +75,7 @@ ALLOWED_DIAGNOSTIC_KEYS = frozenset(
 )
 
 PROFILE_ID_RE = re.compile(r"^verifiedmark-[a-z0-9-]+/[0-9]+\.[0-9]+$")
+DIGEST_RE = re.compile(r"^(sha256|blake3):[0-9a-f]{64}$")
 
 
 def build_report(
@@ -162,6 +164,17 @@ def validate_report(data: object) -> list[str]:
                     errors.append(f"reports[{idx}]: {c_err}")
                 if passed is True and isinstance(child, dict) and child.get("passed") is False:
                     errors.append(f"passed report cannot contain failing child reports[{idx}]")
+
+    digests = data.get("digests")
+    if digests is not None:
+        if not isinstance(digests, dict):
+            errors.append("'digests' must be an object")
+        else:
+            for k, v in digests.items():
+                if not isinstance(k, str) or not k:
+                    errors.append("digests keys must be non-empty strings")
+                elif not isinstance(v, str) or not DIGEST_RE.match(v):
+                    errors.append(f"digests['{k}'] must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
 
     return errors
 
