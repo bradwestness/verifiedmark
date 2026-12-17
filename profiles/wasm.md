@@ -1,11 +1,11 @@
-# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.1`)
+# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.2`)
 
-**Status:** Release `v0.1` (Canonical Runtime Profile)  
-**Profile ID:** `verifiedmark-wasm/0.1`  
-**Core Baseline:** [VerifiedMark Core `v0.1` (Level 2)](../SPEC.md)  
+**Status:** Working Draft `v0.2` (Canonical Runtime Profile)  
+**Profile ID:** `verifiedmark-wasm/0.2`  
+**Core Baseline:** [VerifiedMark Core `v0.2` (Level 2)](../SPEC.md)  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **WebAssembly Profile** (`verifiedmark-wasm/0.1`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
+The **WebAssembly Profile** (`verifiedmark-wasm/0.2`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
 
 Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terrane)) bind this profile to their concrete spec suffix (e.g., `*.trn.v.md` or `*.wasm.v.md`), compiler pipeline, and host runtime.
 
@@ -15,8 +15,8 @@ Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terra
 
 | Property | Normative Specification |
 | :--- | :--- |
-| **Profile ID** | `verifiedmark-wasm/0.1` |
-| **Core Baseline** | `verifiedmark-core/0.1` (Level 2) |
+| **Profile ID** | `verifiedmark-wasm/0.2` |
+| **Core Baseline** | `verifiedmark-core/0.2` (Level 2) |
 | **Recommended File Suffix** | `*.wasm.v.md` (or language-specific `*.<ext>.v.md` such as `*.trn.v.md`) |
 | **Manifest Convention** | Directory manifest (`_plate.<ext>.v.md` or `_manifest.<ext>.v.md`) with monotonic permission and limit ceilings |
 | **Import Confinement** | Disallowed host capabilities outside `## Permissions` MUST NOT be linked into the emitted `.wasm` import table. |
@@ -27,11 +27,11 @@ All non-negotiable invariants from [`EXTENSIONS.md`](../EXTENSIONS.md) apply str
 
 ## 2. Extended Types (Extension Point 2.1)
 
-In addition to Core portable types (`bool`, `i32`, `int`/`i64`, `float`/`f64`, `bytes`/`text`/`string`/`str`, `unit`, local structs/enums), `verifiedmark-wasm/0.1` adds:
+In addition to Core portable types (`bool`, `i32`, `int`/`i64`, `float`/`f64`, `bytes`/`text`/`string`/`str`, `unit`, local structs/enums), `verifiedmark-wasm/0.2` adds:
 
 | Type | Aliases | Semantics |
 | :--- | :--- | :--- |
-| `buf` | `list`, `buffer` | Indexed linear-memory `i64` buffer with bounds-checked length `len(b)` and element access `load(b, i)`. |
+| `buf` | `list`, `buffer` | Indexed linear-memory `i64` buffer with bounds-checked length `len(b)` and element access `load(b, i)`. (For `bytes`/`text`, `len(s)` denotes **raw byte length**; per Core §6.3, SMT-LIB2 `String` lowering MUST prove equivalence such as `is_ascii(s)` and fail closed on literals exceeding the solver alphabet.) |
 | `<ns>::<TypeName>` | — | Cross-package qualified struct or enum type imported from a declared dependency (e.g., `html::HtmlBuilder`, `std/alloc/str_buf::StrBuf`). Downstream modules automatically inherit the dependency's `## Invariants` for `<ns>::<TypeName>`. |
 
 ---
@@ -140,4 +140,4 @@ Conforming verifiers SHOULD support deterministic `.wit` world export from the p
 
 ## 6. Known Implementations
 
-- **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — Self-hosted WebAssembly & Cranelift AOT language implementing `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`. See [Terrane Conformance & Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md).
+- **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — Self-hosted WebAssembly & Cranelift AOT language implementing `verifiedmark-core/0.2` (Level 2) + `verifiedmark-wasm/0.2`. See [Terrane Conformance & Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md).

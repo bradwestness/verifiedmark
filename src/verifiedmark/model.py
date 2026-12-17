@@ -1,4 +1,4 @@
-"""Typed AST models for VerifiedMark Core v0.1 specifications."""
+"""Typed AST models for VerifiedMark Core v0.2 specifications."""
 
 from __future__ import annotations
 
@@ -8,15 +8,19 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Diagnostic:
-    """Single deterministic VerifiedMark diagnostic matching verify-report.v0.1."""
+    """Single deterministic VerifiedMark diagnostic matching verify-report.v0.2."""
 
     stage: str
     message: str
     severity: str = "error"
     code: str | None = None
     spec: str | None = None
+    file: str | None = None
     target: str | None = None
     line: int | None = None
+    column: int | None = None
+    end_line: int | None = None
+    end_column: int | None = None
     witness: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -29,10 +33,18 @@ class Diagnostic:
             out["code"] = self.code
         if self.spec is not None:
             out["spec"] = self.spec
+        if self.file is not None:
+            out["file"] = self.file
         if self.target is not None:
             out["target"] = self.target
         if self.line is not None:
             out["line"] = self.line
+        if self.column is not None:
+            out["column"] = self.column
+        if self.end_line is not None:
+            out["end_line"] = self.end_line
+        if self.end_column is not None:
+            out["end_column"] = self.end_column
         if self.witness is not None:
             out["witness"] = self.witness
         return out
@@ -84,6 +96,45 @@ class SpecInvariant:
 
     def to_dict(self) -> dict[str, Any]:
         return {"type_name": self.type_name, "expression": self.expression, "line": self.line}
+
+
+@dataclass(frozen=True)
+class SpecImplements:
+    """Many-to-many interface conformance declaration from '## Implements'."""
+
+    interface: str
+    line: int
+    target: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "interface": self.interface,
+            "line": self.line,
+        }
+        if self.target is not None:
+            out["target"] = self.target
+        return out
+
+
+@dataclass(frozen=True)
+class SpecImport:
+    """Cross-module or cross-profile spec import declaration from '## Imports'."""
+
+    path: str
+    line: int
+    alias: str | None = None
+    allow: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "path": self.path,
+            "line": self.line,
+        }
+        if self.alias is not None:
+            out["alias"] = self.alias
+        if self.allow:
+            out["allow"] = list(self.allow)
+        return out
 
 
 @dataclass(frozen=True)
@@ -275,6 +326,8 @@ class SpecDocument:
     limits: SpecLimits = field(default_factory=SpecLimits)
     constants: list[SpecConstant] = field(default_factory=list)
     invariants: list[SpecInvariant] = field(default_factory=list)
+    implements: list[SpecImplements] = field(default_factory=list)
+    imports: list[SpecImport] = field(default_factory=list)
     bindings: list[SpecBinding] = field(default_factory=list)
     functions: list[SpecFunction] = field(default_factory=list)
     state_machines: list[SpecStateMachine] = field(default_factory=list)
@@ -292,6 +345,8 @@ class SpecDocument:
             "limits": self.limits.to_dict(),
             "constants": [c.to_dict() for c in self.constants],
             "invariants": [i.to_dict() for i in self.invariants],
+            "implements": [imp.to_dict() for imp in self.implements],
+            "imports": [imp.to_dict() for imp in self.imports],
             "bindings": [b.to_dict() for b in self.bindings],
             "functions": [f.to_dict() for f in self.functions],
             "state_machines": [sm.to_dict() for sm in self.state_machines],

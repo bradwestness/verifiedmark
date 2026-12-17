@@ -1,4 +1,4 @@
-"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.1."""
+"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.2."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ from verifiedmark.model import (
     SpecConstant,
     SpecContract,
     SpecFuzz,
+    SpecImplements,
+    SpecImport,
     SpecInvariant,
     SpecParameter,
     SpecSimulate,
@@ -24,6 +26,8 @@ SIM_SEED_CLAUSE_RE = re.compile(r"^seed\s*=")
 INT64_MAX = (1 << 63) - 1
 TABLE_SEP_RE = re.compile(r"^\|(?:\s*:?-{3,}:?\s*\|)+$")
 WHEN_RE = re.compile(r"^When\s+`([^`]+)`\s*,\s*(?:returns|then)\s+`([^`]+)`$")
+IMPORT_ALLOW_RE = re.compile(r"\s*\(\s*allow\s*:\s*([^)]*)\)\s*$")
+IMPORT_FROM_RE = re.compile(r"^`([^`]+)`\s+from\s+`([^`]+)`$")
 THEN_OPS = ("==", "!=", "<=", ">=", "<", ">")
 
 
@@ -211,6 +215,107 @@ def parse_binding_bullet(stripped: str, line: int) -> SpecBinding | None:
     if iface and impl:
         return SpecBinding(interface=iface, implementation=impl, line=line)
     return None
+
+
+def parse_implements_bullet(stripped: str, line: int) -> tuple[SpecImplements | None, str | None]:
+    if not stripped.startswith("- "):
+        return None, None
+    body = stripped[2:].strip()
+    if ":" in body:
+        # Split on ':' outside backticks so `Type` : `iface` or `Type` : `a/b` works cleanly.
+        in_ticks = False
+        colon_idx = -1
+        for i, ch in enumerate(body):
+            if ch == "`":
+                in_ticks = not in_ticks
+            elif ch == ":" and not in_ticks:
+                colon_idx = i
+                break
+        if colon_idx >= 0:
+            left = unwrap_backticks(body[:colon_idx].strip())
+            right = unwrap_backticks(body[colon_idx + 1 :].strip())
+            if not left or not right:
+                return None, f"malformed implements declaration '{stripped}'"
+            return SpecImplements(target=left.strip(), interface=right.strip(), line=line), None
+    iface = unwrap_backticks(body)
+    if not iface:
+        return None, f"malformed implements declaration '{stripped}'"
+    return SpecImplements(interface=iface.strip(), line=line), None
+
+
+def is_safe_import_path(ref: str) -> bool:
+    if not ref or ref != ref.strip():
+        return False
+    if ref.startswith("/") or ref.startswith("\\") or ":" in ref:
+        return False
+    return not any(ord(ch) < 32 for ch in ref)
+
+
+def parse_import_bullet(stripped: str, line: int) -> tuple[SpecImport | None, str | None]:
+    if not stripped.startswith("- "):
+        return None, None
+    body = stripped[2:].strip()
+    allow: list[str] = []
+    m_allow = IMPORT_ALLOW_RE.search(body)
+    if m_allow:
+        raw_caps = m_allow.group(1)
+        allow = [cleaned for part in raw_caps.split(",") if (cleaned := part.strip().strip("`").strip())]
+        if not allow:
+            return None, f"import '(allow: ...)' must declare at least one capability in '{stripped}'"
+        body = body[: m_allow.start()].strip()
+
+    alias: str | None = None
+    path: str | None = None
+    m_from = IMPORT_FROM_RE.match(body)
+    if m_from:
+        alias = m_from.group(1).strip()
+        path = m_from.group(2).strip()
+        if not IDENT_RE.match(alias):
+            return None, f"invalid import alias '{alias}' in '{stripped}'"
+    else:
+        path = unwrap_backticks(body)
+
+    if path is None or not is_safe_import_path(path):
+        return None, f"malformed or unsafe import path in '{stripped}'"
+    return SpecImport(path=path, line=line, alias=alias, allow=allow), None
+
+
+def contains_result_ident(expr: str) -> bool:
+    """Return True if bare identifier `result` appears outside string literals and not after '.'."""
+    in_quote: str | None = None
+    escaped = False
+    n = len(expr)
+    i = 0
+    while i < n:
+        ch = expr[i]
+        if escaped:
+            escaped = False
+            i += 1
+            continue
+        if in_quote is not None:
+            if ch == "\\":
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            in_quote = ch
+            i += 1
+            continue
+        if ch.isalpha() or ch == "_":
+            start = i
+            while i < n and (expr[i].isalnum() or expr[i] == "_"):
+                i += 1
+            if expr[start:i] == "result":
+                prev = start - 1
+                while prev >= 0 and expr[prev].isspace():
+                    prev -= 1
+                if prev < 0 or expr[prev] != ".":
+                    return True
+            continue
+        i += 1
+    return False
 
 
 def parse_fuzz_heading(heading: str) -> tuple[SpecFuzz | None, str | None]:

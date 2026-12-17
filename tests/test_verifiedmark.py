@@ -164,7 +164,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 16)
+        self.assertEqual(report["summary"]["specs_checked"], 19)
 
         wasm_out = io.StringIO()
         wasm_code = run_check(
@@ -175,7 +175,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             err=io.StringIO(),
         )
         self.assertEqual(wasm_code, 0)
-        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.1")
+        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.2")
 
         # Scanning docs/ ignores plain *.md documentation files.
         docs_out = io.StringIO()
@@ -192,7 +192,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["schema_version"], AST_SCHEMA_VERSION)
         self.assertTrue(payload["passed"])
-        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.1")
+        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.2")
         self.assertEqual(payload["spec"]["name"], "Inventory/CapRules")
         self.assertEqual(payload["spec"]["limits"]["overflow"], "bv32")
 
@@ -204,7 +204,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             err=io.StringIO(),
         )
         self.assertEqual(file_code, 0)
-        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.1")
+        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.2")
 
     def test_cli_validate_report(self) -> None:
         out = io.StringIO()
@@ -284,6 +284,40 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         ):
             res = parse_document(bad, profile="core")
             self.assertFalse(res.passed, bad)
+
+    def test_v02_implements_imports_result_scope_and_string_predicates(self) -> None:
+        doc = parse_spec(
+            (ROOT / "conformance/valid/10_implements_and_imports.v.md").read_text(encoding="utf-8"),
+            profile="core",
+        )
+        self.assertEqual(len(doc.implements), 2)
+        self.assertEqual(doc.implements[0].target, "CappedFlatDiscount")
+        self.assertEqual(doc.implements[0].interface, "commerce/discount_policy")
+        self.assertEqual(len(doc.imports), 2)
+        self.assertEqual(doc.imports[0].alias, "pricing")
+        self.assertEqual(doc.imports[0].path, "../rust-core/src/pricing.rs.v.md")
+        self.assertIsNone(doc.imports[1].alias)
+        self.assertEqual(doc.imports[1].allow, ["pure"])
+        ast_dict = doc.to_dict()
+        self.assertEqual(len(ast_dict["implements"]), 2)
+        self.assertEqual(len(ast_dict["imports"]), 2)
+
+        # Bare `result` in Given/When is rejected, while `result` inside a string literal or field access is allowed.
+        self.assertFalse(
+            parse_document("# Bad\n## Behavior\n### `f(x: int) -> int`\n- Given `result > 0`\n").passed
+        )
+        self.assertTrue(
+            parse_document('# Ok\n## Behavior\n### `f(s: string) -> bool`\n- When `contains(s, "result")`, returns `result == true`\n').passed
+        )
+        self.assertTrue(
+            parse_document("# Ok2\n## Behavior\n### `f(r: Resp) -> bool`\n- When `r.result > 0`, returns `result == true`\n").passed
+        )
+
+        # Module-level ## Implements without target prefix
+        mod_imp = parse_spec("# Mod\n## Implements\n- `payments/gateway`\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n")
+        self.assertEqual(len(mod_imp.implements), 1)
+        self.assertIsNone(mod_imp.implements[0].target)
+        self.assertEqual(mod_imp.implements[0].interface, "payments/gateway")
 
 
 if __name__ == "__main__":

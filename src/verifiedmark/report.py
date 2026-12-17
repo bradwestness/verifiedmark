@@ -1,4 +1,4 @@
-"""VerifiedMark report (verifiedmark-report/0.1) builder and structural validator."""
+"""VerifiedMark report (verifiedmark-report/0.2) builder and structural validator."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from typing import Any
 
 from verifiedmark.model import Diagnostic
 
-REPORT_SCHEMA_VERSION = "verifiedmark-report/0.1"
-AST_SCHEMA_VERSION = "verifiedmark-ast/0.1"
+REPORT_SCHEMA_VERSION = "verifiedmark-report/0.2"
+AST_SCHEMA_VERSION = "verifiedmark-ast/0.2"
 
 VALID_STAGES = frozenset(
     {
@@ -21,6 +21,8 @@ VALID_STAGES = frozenset(
         "budget",
         "scenario",
         "simulate",
+        "coverage",
+        "mutation",
         "tool",
     }
 )
@@ -36,11 +38,12 @@ ALLOWED_REPORT_KEYS = frozenset(
         "witness",
         "summary",
         "diagnostics",
+        "reports",
         "extensions",
     }
 )
 
-ALLOWED_SUMMARY_KEYS = frozenset(
+SUMMARY_INT_KEYS = frozenset(
     {
         "specs_checked",
         "proofs_proved",
@@ -52,6 +55,25 @@ ALLOWED_SUMMARY_KEYS = frozenset(
     }
 )
 
+ALLOWED_SUMMARY_KEYS = SUMMARY_INT_KEYS | frozenset({"branch_coverage", "mutation_completeness"})
+
+ALLOWED_DIAGNOSTIC_KEYS = frozenset(
+    {
+        "stage",
+        "severity",
+        "code",
+        "spec",
+        "file",
+        "target",
+        "line",
+        "column",
+        "end_line",
+        "end_column",
+        "message",
+        "witness",
+    }
+)
+
 PROFILE_ID_RE = re.compile(r"^verifiedmark-[a-z0-9-]+/[0-9]+\.[0-9]+$")
 
 
@@ -59,18 +81,18 @@ def build_report(
     *,
     diagnostics: list[Diagnostic],
     specs_checked: int,
-    profile: str = "verifiedmark-core/0.1",
+    profile: str = "verifiedmark-core/0.2",
     tool_name: str = "verifiedmark",
-    tool_version: str = "0.1.0",
+    tool_version: str = "0.2.0",
     examples_checked: int = 0,
     state_machines_verified: int = 0,
 ) -> dict[str, Any]:
-    """Build a report conforming strictly to verifiedmark-report/0.1."""
+    """Build a report conforming strictly to verifiedmark-report/0.2."""
     errors = [d for d in diagnostics if d.severity == "error"]
     passed = len(errors) == 0
     stage = "ok" if passed else errors[0].stage
     message = (
-        f"Checked {specs_checked} spec(s): all Core v0.1 structural checks passed."
+        f"Checked {specs_checked} spec(s): all Core v0.2 structural checks passed."
         if passed
         else f"Failed {len(errors)} check(s) across {specs_checked} spec(s): {errors[0].message}"
     )
@@ -94,7 +116,7 @@ def build_report(
 
 
 def validate_report(data: object) -> list[str]:
-    """Validate a JSON object against verifiedmark-report/0.1 rules."""
+    """Validate a JSON object against verifiedmark-report/0.2 rules."""
     if not isinstance(data, dict):
         return ["report root must be a JSON object"]
 
@@ -120,15 +142,7 @@ def validate_report(data: object) -> list[str]:
 
     summary = data.get("summary")
     if summary is not None:
-        if not isinstance(summary, dict):
-            errors.append("'summary' must be an object")
-        else:
-            extra_summary = set(summary.keys()) - ALLOWED_SUMMARY_KEYS
-            if extra_summary:
-                errors.append(f"unexpected summary keys: {sorted(extra_summary)}")
-            for key, val in summary.items():
-                if isinstance(val, bool) or not isinstance(val, int) or val < 0:
-                    errors.append(f"summary.{key} must be a non-negative integer")
+        errors.extend(_validate_summary(summary))
 
     diagnostics = data.get("diagnostics")
     if not isinstance(diagnostics, list):
@@ -141,13 +155,67 @@ def validate_report(data: object) -> list[str]:
     for idx, diag in enumerate(diagnostics):
         errors.extend(_validate_diagnostic(diag, idx, passed))
 
+    reports = data.get("reports")
+    if reports is not None:
+        if not isinstance(reports, list):
+            errors.append("'reports' must be an array")
+        else:
+            for idx, child in enumerate(reports):
+                for c_err in validate_report(child):
+                    errors.append(f"reports[{idx}]: {c_err}")
+                if passed is True and isinstance(child, dict) and child.get("passed") is False:
+                    errors.append(f"passed report cannot contain failing child reports[{idx}]")
+
     return errors
+
+
+def _validate_completeness_metric(metric: object, field_name: str, count_key: str) -> list[str]:
+    if not isinstance(metric, dict):
+        return [f"summary.{field_name} must be an object"]
+    errs: list[str] = []
+    expected = {count_key, "total", "percent"}
+    if set(metric.keys()) != expected:
+        errs.append(f"summary.{field_name} must contain exactly keys {sorted(expected)}")
+        return errs
+    count = metric[count_key]
+    total = metric["total"]
+    percent = metric["percent"]
+    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        errs.append(f"summary.{field_name}.{count_key} must be a non-negative integer")
+    if isinstance(total, bool) or not isinstance(total, int) or total < 0:
+        errs.append(f"summary.{field_name}.total must be a non-negative integer")
+    if isinstance(percent, bool) or not isinstance(percent, int) or not (0 <= percent <= 100):
+        errs.append(f"summary.{field_name}.percent must be an integer in 0..100")
+    if not errs and count > total:
+        errs.append(f"summary.{field_name}.{count_key} ({count}) cannot exceed total ({total})")
+    return errs
+
+
+def _validate_summary(summary: object) -> list[str]:
+    if not isinstance(summary, dict):
+        return ["'summary' must be an object"]
+    errs: list[str] = []
+    extra_summary = set(summary.keys()) - ALLOWED_SUMMARY_KEYS
+    if extra_summary:
+        errs.append(f"unexpected summary keys: {sorted(extra_summary)}")
+    for key, val in summary.items():
+        if key in SUMMARY_INT_KEYS:
+            if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+                errs.append(f"summary.{key} must be a non-negative integer")
+        elif key == "branch_coverage":
+            errs.extend(_validate_completeness_metric(val, "branch_coverage", "covered"))
+        elif key == "mutation_completeness":
+            errs.extend(_validate_completeness_metric(val, "mutation_completeness", "killed"))
+    return errs
 
 
 def _validate_diagnostic(diag: object, idx: int, passed: object) -> list[str]:
     if not isinstance(diag, dict):
         return [f"diagnostics[{idx}] must be an object"]
     errs: list[str] = []
+    extra = set(diag.keys()) - ALLOWED_DIAGNOSTIC_KEYS
+    if extra:
+        errs.append(f"diagnostics[{idx}] has unexpected keys: {sorted(extra)}")
     if diag.get("stage") not in VALID_STAGES:
         errs.append(f"diagnostics[{idx}].stage '{diag.get('stage')}' is invalid")
     msg = diag.get("message")
@@ -158,7 +226,16 @@ def _validate_diagnostic(diag: object, idx: int, passed: object) -> list[str]:
         errs.append(f"diagnostics[{idx}].severity '{sev}' is invalid")
     if passed is True and sev == "error":
         errs.append(f"passed report cannot contain error-severity diagnostics[{idx}]")
+    file_val = diag.get("file")
+    if file_val is not None and (not isinstance(file_val, str) or not file_val):
+        errs.append(f"diagnostics[{idx}].file must be a non-empty string")
+    for pos_key in ("line", "column", "end_line", "end_column"):
+        val = diag.get(pos_key)
+        if val is not None and (isinstance(val, bool) or not isinstance(val, int) or val < 1):
+            errs.append(f"diagnostics[{idx}].{pos_key} must be a positive integer")
     line = diag.get("line")
-    if line is not None and (isinstance(line, bool) or not isinstance(line, int) or line < 1):
-        errs.append(f"diagnostics[{idx}].line must be a positive integer")
+    end_line = diag.get("end_line")
+    if isinstance(line, int) and isinstance(end_line, int) and not isinstance(line, bool) and not isinstance(end_line, bool):
+        if end_line < line:
+            errs.append(f"diagnostics[{idx}].end_line ({end_line}) cannot be less than line ({line})")
     return errs

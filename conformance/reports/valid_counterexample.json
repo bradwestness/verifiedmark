@@ -1,6 +1,6 @@
 {
-  "schema_version": "verifiedmark-report/0.1",
-  "profile": "verifiedmark-wasm/0.1",
+  "schema_version": "verifiedmark-report/0.2",
+  "profile": "verifiedmark-wasm/0.2",
   "tool": {
     "name": "terrane",
     "version": "0.1.0"

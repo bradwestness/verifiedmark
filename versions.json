@@ -1,57 +1,57 @@
 {
-  "release": "0.1.0",
+  "release": "0.2.0",
   "core": {
-    "id": "verifiedmark-core/0.1",
-    "version": "0.1",
-    "status": "frozen",
+    "id": "verifiedmark-core/0.2",
+    "version": "0.2",
+    "status": "draft",
     "spec": "SPEC.md"
   },
   "schemas": {
     "ast": {
-      "id": "verifiedmark-ast/0.1",
-      "version": "0.1",
-      "status": "frozen",
-      "file": "schemas/ast.v0.1.schema.json"
+      "id": "verifiedmark-ast/0.2",
+      "version": "0.2",
+      "status": "draft",
+      "file": "schemas/ast.v0.2.schema.json"
     },
     "report": {
-      "id": "verifiedmark-report/0.1",
-      "version": "0.1",
-      "status": "frozen",
-      "file": "schemas/verify-report.v0.1.schema.json"
+      "id": "verifiedmark-report/0.2",
+      "version": "0.2",
+      "status": "draft",
+      "file": "schemas/verify-report.v0.2.schema.json"
     },
     "oracle_mcp": {
-      "id": "verifiedmark-oracle-mcp/0.1",
-      "version": "0.1",
-      "status": "frozen",
-      "file": "schemas/oracle-mcp.v0.1.schema.json"
+      "id": "verifiedmark-oracle-mcp/0.2",
+      "version": "0.2",
+      "status": "draft",
+      "file": "schemas/oracle-mcp.v0.2.schema.json"
     }
   },
   "profiles": {
     "wasm": {
-      "id": "verifiedmark-wasm/0.1",
-      "version": "0.1",
-      "core_baseline": "verifiedmark-core/0.1",
-      "status": "frozen",
+      "id": "verifiedmark-wasm/0.2",
+      "version": "0.2",
+      "core_baseline": "verifiedmark-core/0.2",
+      "status": "draft",
       "spec": "profiles/wasm.md",
       "suffix": "*.wasm.v.md",
       "wiki_page": "WebAssembly-Profile",
       "tools": ["Terrane"]
     },
     "dotnet": {
-      "id": "verifiedmark-dotnet/0.1",
-      "version": "0.1",
-      "core_baseline": "verifiedmark-core/0.1",
-      "status": "frozen",
+      "id": "verifiedmark-dotnet/0.2",
+      "version": "0.2",
+      "core_baseline": "verifiedmark-core/0.2",
+      "status": "draft",
       "spec": "profiles/dotnet.md",
       "suffix": "*.cs.v.md",
       "wiki_page": "DotNet-Profile",
       "tools": ["Floorplan"]
     },
     "rust": {
-      "id": "verifiedmark-rust/0.1",
-      "version": "0.1",
-      "core_baseline": "verifiedmark-core/0.1",
-      "status": "frozen",
+      "id": "verifiedmark-rust/0.2",
+      "version": "0.2",
+      "core_baseline": "verifiedmark-core/0.2",
+      "status": "draft",
       "spec": "profiles/rust.md",
       "suffix": "*.rs.v.md",
       "wiki_page": "Rust-Profile",

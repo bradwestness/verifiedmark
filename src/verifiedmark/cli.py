@@ -1,4 +1,4 @@
-"""Zero-dependency CLI for VerifiedMark Core v0.1 linting, AST parsing, and report validation."""
+"""Zero-dependency CLI for VerifiedMark Core v0.2 linting, AST parsing, and report validation."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any, Sequence
 
 from verifiedmark.model import Diagnostic
 from verifiedmark.parser import PROFILE_IDS, infer_profile_from_path, parse_document
-from verifiedmark.report import AST_SCHEMA_VERSION, build_report, validate_report
+from verifiedmark.report import AST_SCHEMA_VERSION, REPORT_SCHEMA_VERSION, build_report, validate_report
 
 SPEC_SUFFIX = ".v.md"
 IGNORED_DIRS = frozenset({".git", "node_modules", "bin", "obj", "target", ".floorplan-cache", "__pycache__"})
@@ -155,14 +155,14 @@ def run_validate_report(target: str, *, out: Any = None, err: Any = None, stdin:
             print(f"FAIL  {msg}", file=stderr)
         return 1
 
-    print("PASS  valid verifiedmark-report/0.1 document.", file=stdout)
+    print(f"PASS  valid {REPORT_SCHEMA_VERSION} document.", file=stdout)
     return 0
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="verifiedmark",
-        description="VerifiedMark Core v0.1 reference parser, conformance linter, and report validator.",
+        description="VerifiedMark Core v0.2 reference parser, conformance linter, and report validator.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -176,9 +176,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="auto",
         help="VerifiedMark profile rules to apply (default: auto-detect from *.ext.v.md suffix).",
     )
-    p_check.add_argument("--json", action="store_true", help="Emit verifiedmark-report/0.1 JSON.")
+    p_check.add_argument("--json", action="store_true", help="Emit verifiedmark-report/0.2 JSON.")
 
-    p_parse = sub.add_parser("parse", help="Parse a VerifiedMark spec and emit verifiedmark-ast/0.1 JSON.")
+    p_parse = sub.add_parser("parse", help="Parse a VerifiedMark spec and emit verifiedmark-ast/0.2 JSON.")
     p_parse.add_argument("file", help="Path to spec file, or '-' to read from stdin.")
     p_parse.add_argument(
         "--profile",
@@ -187,7 +187,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="VerifiedMark profile rules to apply (default: auto-detect from *.ext.v.md suffix).",
     )
 
-    p_val = sub.add_parser("validate-report", help="Validate a JSON file against verifiedmark-report/0.1.")
+    p_val = sub.add_parser("validate-report", help="Validate a JSON file against verifiedmark-report/0.2.")
     p_val.add_argument("file", help="Path to JSON report file, or '-' to read from stdin.")
 
     return parser

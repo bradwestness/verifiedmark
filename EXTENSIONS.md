@@ -1,13 +1,13 @@
-# VerifiedMark Profile & Extension Guide (`v0.1`)
+# VerifiedMark Profile & Extension Guide (`v0.2`)
 
-**Status:** Release `v0.1`  
-**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.1`)  
+**Status:** Working Draft `v0.2`  
+**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.2`)  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.1` for WebAssembly, `verifiedmark-dotnet/0.1` for .NET / C#, and `verifiedmark-rust/0.1` for Rust, with future profiles for TypeScript, Python, and Go). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
-2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane**, **Floorplan**, and **Plimsoll**) that implement `verifiedmark-core/0.1` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, and `verifiedmark-rust/0.2` for Rust, with future profiles for TypeScript, Python, and Go). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane**, **Floorplan**, and **Plimsoll**) that implement `verifiedmark-core/0.2` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
 
 ---
 
@@ -17,8 +17,8 @@ Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
 
 | Field | Format | Example (WebAssembly) | Example (.NET / C#) |
 | :--- | :--- | :--- | :--- |
-| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.1` | `verifiedmark-dotnet/0.1` |
-| **Core Baseline** | `verifiedmark-core/<version>` + Level | `verifiedmark-core/0.1` (Level 2) | `verifiedmark-core/0.1` (Level 2) |
+| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.2` | `verifiedmark-dotnet/0.2` |
+| **Core Baseline** | `verifiedmark-core/<version>` + Level | `verifiedmark-core/0.2` (Level 2) | `verifiedmark-core/0.2` (Level 2) |
 | **Spec File Suffix** | `*.v.md` (Core) / `*.<ext>.v.md` (Profile) | `*.wasm.v.md` / `*.trn.v.md` | `*.cs.v.md` |
 | **Manifest File** *(optional)* | `_<name>.<ext>.v.md` | `_plate.trn.v.md` | *(optional directory policy)* |
 | **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
@@ -32,7 +32,7 @@ Using the `*.v.md` / `*.<ext>.v.md` suffix convention ensures:
 
 ## 2. Permitted Extension Points
 
-A Profile **MAY** extend `verifiedmark-core/0.1` at the following five well-defined points:
+A Profile **MAY** extend `verifiedmark-core/0.2` at the following five well-defined points:
 
 ### 2.1 Host & Profile Types
 A Profile may add host-native primitive, collection, or qualified types to Section 5.1 of `SPEC.md`:
@@ -66,7 +66,7 @@ A Profile may define deterministic downstream exports derived from the VerifiedM
 
 ## 3. Non-Negotiable Core Invariants
 
-No Profile **MAY** violate the following trustworthiness guarantees from `verifiedmark-core/0.1`:
+No Profile **MAY** violate the following trustworthiness guarantees from `verifiedmark-core/0.2`:
 
 1. **GFM Renderability:** Profile syntax **MUST** remain valid GitHub Flavored Markdown that renders cleanly without custom viewer plugins.
 2. **Anti-Cheat Contract Overlay:** Implementation code **MUST NOT** be able to pass verification by weakening postconditions or silently adding stricter preconditions than the VerifiedMark spec declares.
@@ -83,16 +83,16 @@ No Profile **MAY** violate the following trustworthiness guarantees from `verifi
 
 | Ecosystem | Profile ID | Spec Suffix | Canonical Profile Spec |
 | :--- | :--- | :--- | :--- |
-| **WebAssembly** | `verifiedmark-wasm/0.1` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
-| **.NET / C#** | `verifiedmark-dotnet/0.1` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
-| **Rust** | `verifiedmark-rust/0.1` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
+| **WebAssembly** | `verifiedmark-wasm/0.2` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
+| **.NET / C#** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
+| **Rust** | `verifiedmark-rust/0.2` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
 
 ### Implementing Toolchains
 
 | Project | Implements | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-dotnet/0.1` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
-| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-core/0.1` (Level 2) + `verifiedmark-rust/0.1` | [Plimsoll](https://plimsoll.westness.cc) |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-core/0.2` (Level 2) + `verifiedmark-wasm/0.2` | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-core/0.2` (Level 2) + `verifiedmark-dotnet/0.2` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-core/0.2` (Level 2) + `verifiedmark-rust/0.2` | [Plimsoll](https://plimsoll.westness.cc) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md`, `profiles/python.md` for `*.py.v.md`, or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

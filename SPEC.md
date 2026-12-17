@@ -1,7 +1,7 @@
-# VerifiedMark Core Specification (`v0.1`)
+# VerifiedMark Core Specification (`v0.2`)
 
-**Status:** Release `v0.1` (Normative Specification)  
-**Identifier:** `verifiedmark-core/0.1`  
+**Status:** Working Draft `v0.2` (Normative Specification)  
+**Identifier:** `verifiedmark-core/0.2`  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 **VerifiedMark** is an open, language- and runtime-agnostic specification for **mechanically verifiable software specifications written in Markdown**. It is designed for trustworthy Spec-Driven Development (SDD): human authors write and review concise GitHub Flavored Markdown documents declaring capabilities, contracts, invariants, state machines, and scenarios, while static analyzers, SMT theorem provers (such as Z3), and deterministic test runners prove that an implementation satisfies the specification automatically.
@@ -21,10 +21,10 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 
 ### 1.1 Conformance Levels
 
-A conforming VerifiedMark verifier **MUST** declare which level of Core `v0.1` it implements:
+A conforming VerifiedMark verifier **MUST** declare which level of Core `v0.2` it implements:
 
-- **Core Level 1 (Contracts & Examples):** Sections 2, 3, 4.1 (`## Permissions`), 5.1 (Core types), 6 (`## Behavior` + BDD contracts + expression grammar + anti-cheat overlay), 7.1 (`## Limits` -> `Overflow`), 8.1 (inline GFM example tables), and 11 (verification pipeline & diagnostics).
-- **Core Level 2 (Full Core):** Everything in Level 1 plus `## Constants`, `## Invariants`, `#### Case` & `@file(...)` fixtures, `#### Scenario` stateful host fixtures, `#### Fuzz`, `#### Simulate`, Executable Mermaid diagrams (Section 9), `## Interface` & `## Bindings` (Section 10), and `## Tests` + `## Expect Failure` (Section 11).
+- **Core Level 1 (Contracts & Examples):** Sections 2, 3, 4.1 (`## Permissions`), 5.1 (Core types), 6 (`## Behavior` + BDD contracts + expression grammar + anti-cheat overlay + modular-call soundness), 7.1 (`## Limits` -> `Overflow`), 8.1 (inline GFM example tables), and 12 (verification pipeline & diagnostics).
+- **Core Level 2 (Full Core):** Everything in Level 1 plus `## Constants`, `## Invariants`, `#### Case` & `@file(...)` fixtures, `#### Scenario` stateful host fixtures, `#### Fuzz`, `#### Simulate`, Executable Mermaid diagrams (Section 9), `## Interface`, `## Implements`, `## Bindings`, & `## Imports` (Section 10), and `## Tests` + `## Expect Failure` (Section 11).
 
 ---
 
@@ -55,6 +55,8 @@ TopSection     = PermissionsSec
                | ConstantsSec
                | InvariantsSec
                | LimitsSec
+               | ImplementsSec        (* Many-to-many interface conformance *)
+               | ImportsSec           (* Cross-module / cross-profile imports *)
                | BindingsSec          (* Manifest / Composition Root *)
                | BehaviorSec
                | InterfaceSec
@@ -68,7 +70,7 @@ TopSection     = PermissionsSec
 
 A specification document **MUST** contain at most one of `## Behavior`, `## Interface`, or `## Tests`:
 - `## Behavior` — concrete module (implementation artifact **REQUIRED**).
-- `## Interface` — abstract contract-only interface (implementation artifact **MUST NOT** exist; bound via `## Bindings`).
+- `## Interface` — abstract contract-only interface (implementation artifact **MUST NOT** exist; satisfied via `## Implements` and bound via `## Bindings`).
 - `## Tests` — test suite (`is_test_spec = true`, excluded from production exports).
 
 ---
@@ -162,7 +164,8 @@ Declares structural invariants bound to named struct/record types:
 1. Unqualified field names inside an invariant expression resolve to fields of the named type.
 2. Every non-constant, non-enum-member identifier inside an invariant expression **MUST** resolve to a declared field of the named type; unknown or miscased field names and empty target types **MUST** fail verification (preventing vacuous proofs).
 3. For **every function** in the module—exported functions, non-exported internal helpers, and downstream consumers importing the type—every input parameter of type `T` automatically assumes `T`'s invariant(s) on entry, and every return value or mutated (`mut`) parameter of type `T` automatically requires `T`'s invariant(s) to be proved on exit.
-4. Referencing an unknown or ambiguous type name in `## Invariants` **MUST** fail verification.
+4. **Wrapped-Return Invariants:** When a function returns an optional or fallible wrapper containing `T` (`Option<T>` / `T?` or `Result<T, E>`), the verifier **MUST** require `T`'s invariant(s) on exit guarded by presence/success (`result is Some implies inv(unwrap(result))` / `result.HasValue implies inv(result.Value)` and `result is Ok implies inv(unwrap(result))`). Symmetrically, modular callers **MAY** assume `T`'s invariant(s) on the `Some` / non-null / `Ok` branch.
+5. Referencing an unknown or ambiguous type name in `## Invariants` **MUST** fail verification.
 
 ---
 
@@ -200,6 +203,8 @@ Clamps a requested timeout into `[minSeconds, maxSeconds]`.
 | `- Then \`<op> <rhs>\`` | Shorthand postcondition on `result` (e.g., ``- Then `>= 0` ``). | `ensures(result <op> <rhs>)` |
 | `- When \`<cond>\`, returns \`<post>\`` | Conditional postcondition (`then` accepted as alias for `returns`). | `ensures(<cond> implies <post>)` |
 
+**`result` Scope:** The reserved identifier `result` is strictly **out of scope** in `- Given` preconditions and in the `<cond>` guard of `- When \`<cond>\`, returns \`<post>\``; it is valid only in `- Returns`, `- Then`, and `<post>`. Guarded postconditions over wrapped returns use `implies` (e.g., ``- Returns `result is Ok implies unwrap(result) <= subtotal` ``). Referencing `result` in a `- Given` clause or `- When` condition **MUST** be rejected.
+
 ### 6.3 Contract Expression Grammar & Precedence
 
 From **highest** to **lowest** precedence:
@@ -226,11 +231,29 @@ From **highest** to **lowest** precedence:
 | Primitive | Semantics |
 | :--- | :--- |
 | `len(x)` | Non-negative length of a byte sequence, string, or indexed collection. |
+| `is_empty(s)` | `true` iff string or byte sequence `s` has zero length (`len(s) == 0`). |
+| `starts_with(s, p)` | `true` iff `s` begins with exact prefix `p` (ordinal, case-sensitive). |
+| `ends_with(s, p)` | `true` iff `s` ends with exact suffix `p` (ordinal, case-sensitive). |
+| `contains(s, p)` | `true` iff `s` contains exact substring `p` (ordinal, case-sensitive). |
+| `is_ascii(s)` | `true` iff every unit/scalar in `s` lies in `0x00..=0x7F`. |
+| `is_ascii_printable(s)` | `true` iff every unit/scalar in `s` lies in printable ASCII `0x20..=0x7E`. |
+| `is_ascii_alphanumeric(s)` | `true` iff every unit/scalar in `s` lies in `[A-Za-z0-9]`. |
+| `has_control_chars(s)` | `true` iff `s` contains at least one ASCII control character (`0x00..=0x1F` or `0x7F`). |
 | `tag(e)` | Zero-based discriminant index of an enum value. |
 | `old(e)` | Pre-state value of a mutated parameter or field (valid in postconditions only). |
 | `is(e, Variant)` | Functional form of `e is Variant`. |
 | `load(buf, i)` / `load_u8(bytes, i)` | Indexed element or unsigned byte (`0..=255`) access. |
 | `forall(i, lo, hi, body)` | Bounded universal quantifier: `body` holds for every integer `i` with `lo <= i < hi`. |
+
+**String Length & Alphabet Soundness:** When lowering strings to an SMT theory whose length primitive counts Unicode scalar values (such as SMT-LIB2 2.6 `(str.len s)`), a verifier **MUST NOT** conflate solver length with a host runtime's byte length or UTF-16 code-unit length without proving equivalence (for example, discharging `is_ascii(s)` or modeling raw code units directly), and **MUST** fail closed on string literals exceeding the solver's modeled alphabet (for example, `> U+2FFFF` in SMT-LIB2 2.6).
+
+### 6.4 Modular-Call Soundness & Anti-Circularity
+
+When a verifier performs assume-guarantee modular verification (or inlines a callee's specification/body across verified specs):
+
+1. **Anti-Circularity Watermark:** A callee's `Returns` / `When` postconditions **MUST NOT** be assumed while discharging earlier safety obligations (overflow, division-by-zero, bounds, panic-freedom) or the callee's own `- Given` preconditions at a call site. Otherwise a callee with an unsatisfiable `Given` and vacuously proved `Returns false` could discharge its own false precondition.
+2. **Fail-Closed Recursion & Cycles:** Direct recursion, intra-module mutual recursion, and cross-module call cycles without a verified termination measure **MUST** fail closed rather than assuming unproved postconditions.
+3. **Limits Monotonicity:** Cross-spec modular calls, `## Implements`, and `## Bindings` **MUST** enforce monotonic compatibility of `## Limits` (for example, `Overflow`, and profile-defined limits such as `Panic` or `Pointer width`) alongside `## Permissions`.
 
 ---
 
@@ -393,11 +416,11 @@ Uses `flowchart LR|RL|TB|TD|BT` with capability-labeled edges (`modA -->|alloc, 
 
 ---
 
-## 10. Spec-Only Interfaces & Compile-Time DI (`## Interface` & `## Bindings`) *(Level 2)*
+## 10. Spec-Only Interfaces, Conformance, DI & Federation *(Level 2)*
 
 VerifiedMark supports dependency inversion without runtime reflection or mock classes:
 
-### 10.1 Spec-Only Interfaces (`## Interface`)
+### 10.1 Spec-Only Interfaces & Refinement (`## Interface`)
 
 An interface specification uses `## Interface` in place of `## Behavior` to declare a pure contract boundary with **no** implementation artifact:
 
@@ -422,9 +445,31 @@ Attempts to charge `cents` for `order_id`.
 - An interface specification **MUST NOT** be paired with an implementation artifact (presence of an implementation file for a `## Interface` spec is a verification error).
 - Consumers depending on an interface MAY be verified modularly against its `## Permissions` and `## Interface` contracts alone.
 
-### 10.2 Compile-Time Bindings (`## Bindings`)
+**Behavioral Subtyping (Refinement) Relation:** A concrete implementation `A` **refines** an interface `I` (checked uniformly by `## Implements` and `## Bindings`) if and only if `A`:
+1. stays within `I`'s `## Permissions` ceiling,
+2. monotonically satisfies `I`'s `## Limits` bounds (`Overflow` and any profile-defined limits),
+3. exports every function declared in `I` with exact matching signature parity, and
+4. satisfies every `Given` / `When` / `Returns` contract and `## Invariants` of `I` via SMT contract overlay.
 
-A directory manifest (such as `_plate.trn.v.md`) or composition root binds abstract interfaces to concrete `## Behavior` implementations via `## Bindings`:
+### 10.2 Many-to-Many Conformance (`## Implements`)
+
+An implementing `## Behavior` specification **MAY** declare `## Implements` to assert that a concrete type (or the entire module) satisfies one or more `## Interface` specifications without implying compile-time single-winner DI wiring:
+
+```markdown
+## Implements
+- `CappedFlatDiscount` : `discount_policy`
+- `PercentDiscount` : `discount_policy`
+```
+
+For module-level specs without a named concrete type, omit the target prefix (``- `payments/gateway` ``).
+
+- Multiple concrete types or modules **MAY** implement the same `## Interface` simultaneously within a workspace.
+- `## Implements` **MUST NOT** appear on `## Interface` or `## Tests` documents.
+- Every declared entry **MUST** satisfy the behavioral subtyping (refinement) relation in Section 10.1.
+
+### 10.3 Compile-Time Bindings (`## Bindings`)
+
+A directory manifest (such as `_plate.trn.v.md`) or composition root designates the single-winner default concrete `## Behavior` implementation for an abstract interface via `## Bindings`:
 
 ```markdown
 ## Bindings
@@ -432,12 +477,26 @@ A directory manifest (such as `_plate.trn.v.md`) or composition root binds abstr
 ```
 
 **Normative Conformance Rules:**
-1. The left-hand target **MUST** resolve to a `## Interface` specification and the right-hand target **MUST** resolve to a concrete `## Behavior` module.
-2. **Behavioral Subtyping Proof:** Before linking, the verifier **MUST** prove that the bound implementation:
-   - stays within the interface's `## Permissions` ceiling,
-   - exports every function declared in the interface with exact matching signature, and
-   - satisfies every `Given` / `When` / `Returns` contract of the interface (via SMT proof overlay).
-3. **Fail-Closed Unbound Interfaces:** Linking or executing a concrete module that depends on an unbound `## Interface` **MUST** fail at the `dependencies` stage.
+1. The left-hand target **MUST** resolve to a `## Interface` specification and the right-hand target **MUST** resolve to a concrete `## Behavior` module (or profile-qualified type, such as `module::ConcreteType`).
+2. **Single-Winner Uniqueness:** Duplicate `## Bindings` entries with the same left-hand interface target in the same manifest/document **MUST** be rejected at parse time (use `## Implements` for many-to-many conformance).
+3. **Behavioral Subtyping Proof:** Before linking, the verifier **MUST** prove that the bound implementation refines the interface (Section 10.1).
+4. **Fail-Closed Unbound Interfaces:** Linking or executing a concrete module that depends on an unbound `## Interface` **MUST** fail at the `dependencies` stage.
+
+### 10.4 Multi-Language Workspace Federation (`## Imports`)
+
+A specification in a polyglot workspace **MAY** declare `## Imports` to reference sibling specifications belonging to another VerifiedMark profile (`*.cs.v.md`, `*.rs.v.md`, `*.wasm.v.md`):
+
+```markdown
+## Imports
+- `pricing` from `../rust-core/src/pricing.rs.v.md`
+- `../wasm-codec/codec.wasm.v.md` (allow: `alloc`)
+```
+
+**Normative Federation Rules:**
+1. **Path Safety & Workspace Confinement:** Import paths **MUST** be non-empty relative paths containing no leading/trailing whitespace, control characters, drive qualifiers (`:`), or leading `/` / `\`. Verifiers **MUST** reject import paths that resolve outside the enclosing workspace root.
+2. **Portable Boundary Types:** Functions imported across different profiles **MUST** use VerifiedMark Core portable types (Section 5.1) or profile-declared ABI mappings (such as WIT, JSON, or FFI).
+3. **Capability Attenuation:** Optional `(allow: <caps>)` further narrows the imported spec's effective capabilities at the import boundary; imported capabilities **MUST** remain within the consumer's effective `## Permissions`.
+4. **Trust Propagation & Fail-Closed Resolution:** A downstream verifier **MAY** assume an imported foreign spec's postconditions and `## Invariants` as axioms **ONLY** when the foreign spec has been verified without errors by a conforming verifier for its profile (matching its content hash). Missing, unverified, failing, or cyclic cross-profile imports **MUST** fail at the `dependencies` stage.
 
 ---
 
@@ -454,7 +513,7 @@ Test specifications live in dedicated test files separate from production specs:
 - Contains: `html_finish`
 ```
 
-Standard stage names: `parse`, `dependencies`, `check`, `capabilities`, `export`, `proof`, `budget`, `scenario`, `simulate`.
+Standard stage names: `parse`, `dependencies`, `check`, `capabilities`, `export`, `proof`, `budget`, `scenario`, `simulate`, `coverage`, `mutation`.
 
 ---
 
@@ -471,11 +530,13 @@ A conforming verifier **MUST** run gates in the following logical order, short-c
 7. `budget` — Enforce profile resource ceilings (if declared).
 8. `scenario` — Execute example tables, `#### Case`, `#### State Machine`, `## Sequence`, and `#### Fuzz`.
 9. `simulate` — Execute `#### Simulate` multi-seed sweeps and replay-determinism checks.
+10. `coverage` *(optional)* — Measure branch coverage of verified implementations against declared examples, fuzzing, scenarios, and simulations.
+11. `mutation` *(optional)* — Run deterministic mutation completeness testing (killing mutants via SMT proofs and concrete checks, filtering equivalent mutants).
 
-Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`schemas/verify-report.v0.1.schema.json`](./schemas/verify-report.v0.1.schema.json) (`schema_version`: `"verifiedmark-report/0.1"`), containing at minimum:
-- `schema_version` (`"verifiedmark-report/0.1"`)
+Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`schemas/verify-report.v0.2.schema.json`](./schemas/verify-report.v0.2.schema.json) (`schema_version`: `"verifiedmark-report/0.2"`), containing at minimum:
+- `schema_version` (`"verifiedmark-report/0.2"`)
 - `passed` (`boolean`)
-- `diagnostics` (`array` of `{ stage, message, severity?, spec?, target?, line?, witness? }`; non-empty whenever `passed` is `false`, and containing zero `error` items whenever `passed` is `true`)
-- optional top-level `stage` (`"ok"` on pass, or failing stage name), `message`, `witness`, `summary`, and `extensions`.
+- `diagnostics` (`array` of `{ stage, message, severity?, code?, spec?, file?, target?, line?, column?, end_line?, end_column?, witness? }`; non-empty whenever `passed` is `false`, and containing zero `error` items whenever `passed` is `true`)
+- optional top-level `stage` (`"ok"` on pass, or failing stage name), `message`, `witness`, `summary` (including optional `branch_coverage` and `mutation_completeness`), `reports` (for aggregated federated workspace reports), and `extensions`.
 
-Toolchains that also expose an MCP verification server **SHOULD** follow the optional companion oracle tool convention in [`ORACLE.md`](./ORACLE.md) ([`schemas/oracle-mcp.v0.1.schema.json`](./schemas/oracle-mcp.v0.1.schema.json)).
+Toolchains that also expose an MCP verification server **SHOULD** follow the optional companion oracle tool convention in [`ORACLE.md`](./ORACLE.md) ([`schemas/oracle-mcp.v0.2.schema.json`](./schemas/oracle-mcp.v0.2.schema.json)).

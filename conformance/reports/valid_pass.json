@@ -1,6 +1,6 @@
 {
-  "schema_version": "verifiedmark-report/0.1",
-  "profile": "verifiedmark-dotnet/0.1",
+  "schema_version": "verifiedmark-report/0.2",
+  "profile": "verifiedmark-dotnet/0.2",
   "tool": {
     "name": "floorplan",
     "version": "0.1.0"

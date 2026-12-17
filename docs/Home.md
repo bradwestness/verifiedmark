@@ -12,24 +12,24 @@ Welcome to the official documentation for **VerifiedMark** — an open, language
 
 VerifiedMark separates **what must hold** from **how a given runtime proves it**:
 
-1. **Core Specification ([[Core Specification (v0.1)|Core-Specification]]):** Portable GitHub Flavored Markdown syntax covering `## Permissions`, `## Limits` (`Overflow: checked | unbounded`), `## Constants`, `## Invariants`, `## Behavior` (`Given` / `When` / `Returns`), inline GFM tables, `#### Case` + `@file(...)`, `#### Fuzz`, `#### Simulate`, executable Mermaid diagrams (`stateDiagram-v2`, `sequenceDiagram`, `flowchart`), `## Tests` + `## Expect Failure`, and the anti-cheat verification oracle contract.
+1. **Core Specification ([[Core Specification (v0.2)|Core-Specification]]):** Portable GitHub Flavored Markdown syntax covering `## Permissions`, `## Limits` (`Overflow: checked | unbounded`), `## Constants`, `## Invariants`, `## Behavior` (`Given` / `When` / `Returns`), inline GFM tables, `#### Case` + `@file(...)`, `#### Fuzz`, `#### Simulate`, executable Mermaid diagrams (`stateDiagram-v2`, `sequenceDiagram`, `flowchart`), `## Tests` + `## Expect Failure`, and the anti-cheat verification oracle contract.
 2. **Canonical Ecosystem Profiles ([[Extension Guide|Extension-Guide]]):** Tool-agnostic language and runtime profiles hosted in `profiles/` so every verifier in an ecosystem shares one portable spec format:
-   - [[WebAssembly Profile (`verifiedmark-wasm/0.1`)|WebAssembly-Profile]]
-   - [[.NET / C# Profile (`verifiedmark-dotnet/0.1`)|DotNet-Profile]]
-   - [[Rust Profile (`verifiedmark-rust/0.1`)|Rust-Profile]]
+   - [[WebAssembly Profile (`verifiedmark-wasm/0.2`)|WebAssembly-Profile]]
+   - [[.NET / C# Profile (`verifiedmark-dotnet/0.2`)|DotNet-Profile]]
+   - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
 3. **Reference Parser & Implementing Toolchains:**
-   - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.1` (Level 1 & Level 2) parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.1` validator (`validate-report`)
-   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-core/0.1` (Level 2) + `verifiedmark-wasm/0.1`
-   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-dotnet/0.1`
-   - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-core/0.1` (Level 1 & Level 2) + `verifiedmark-rust/0.1`
+   - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.2` (Level 1 & Level 2) parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.2` validator (`validate-report`)
+   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-core/0.2` (Level 2) + `verifiedmark-wasm/0.2`
+   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-core/0.2` (Level 1 & Level 2) + `verifiedmark-dotnet/0.2`
+   - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-core/0.2` (Level 1 & Level 2) + `verifiedmark-rust/0.2`
 
 ## Reference Index
 
-- [[Core Specification (`v0.1`)|Core-Specification]]
+- [[Core Specification (`v0.2`)|Core-Specification]]
 - [[Profile & Extension Guide|Extension-Guide]]
 - [[Machine Output & MCP Oracle Schema|Oracle-Schema]]
 - [[Versioning & Compatibility Policy|Versioning]]
-- [[WebAssembly Profile (`verifiedmark-wasm/0.1`)|WebAssembly-Profile]]
-- [[.NET / C# Profile (`verifiedmark-dotnet/0.1`)|DotNet-Profile]]
-- [[Rust Profile (`verifiedmark-rust/0.1`)|Rust-Profile]]
+- [[WebAssembly Profile (`verifiedmark-wasm/0.2`)|WebAssembly-Profile]]
+- [[.NET / C# Profile (`verifiedmark-dotnet/0.2`)|DotNet-Profile]]
+- [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
 - [[Conformance Suite|Conformance]]
