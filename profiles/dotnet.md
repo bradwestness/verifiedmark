@@ -74,9 +74,32 @@ In addition to Core's closed-world `stateDiagram-v2` rules (determinism, reachab
 
 ---
 
-## 5. Capability Confinement Contract (Extension Point 2.2)
+## 5. Capability Confinement & Endpoint Security Contract (Extension Point 2.2)
 
 For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming `.NET` verifiers MUST statically forbid ambient side effects (filesystem, network, process, environment, wall-clock `DateTime.Now`, non-deterministic `Random.Shared`, static mutable state) across both hand-written and `*.g.cs` implementations of the verified core type, while permitting pure value transformations and calls to other verified pure cores.
+
+### 5.1 Per-Slice Shell Capability Confinement
+
+For imperative orchestration shells bound to a `*.cs.v.md` specification, conforming `.NET` analyzers MUST enforce the specification's `## Permissions` (`Only`, `Allow`/`Allows`, `Deny`/`Denies`/`Forbid`/`Forbids`) across:
+
+- Direct interface names (for example, `IAlbumCatalog`, `IOrderRepository`) and canonical VerifiedMark capability categories (`db`, `http`, `clock`, `fs`, `net`, `io`, `rng`, `console`, `tenant`, plus `System.TimeProvider` mapped to `clock`).
+- Constructor, method, property, indexer, field, generic-wrapper, array, tuple, type-parameter-constraint, and inherited-interface capability dependencies.
+- Transitive orchestration shell dependencies and ambient BCL side-effect APIs (including `TimeProvider.System`, `new Random()`, method-group delegates, `File`/`Directory`, `HttpClient`, `Process`, and `Environment`).
+
+### 5.2 Endpoint Authentication & Tenant Isolation Directives
+
+Under `## Permissions`, `verifiedmark-dotnet/0.1` defines two optional ASP.NET Core security directives for slices exposed over HTTP (Minimal APIs and MVC controllers):
+
+| Directive | Accepted Values | Normative Semantics |
+| :--- | :--- | :--- |
+| `- Auth:` | `none`, `anonymous` | No authentication required. |
+| | `authenticated` | Endpoint (or enclosing `MapGroup` / controller hierarchy) MUST declare `.RequireAuthorization()` or `[Authorize]` and MUST NOT opt out via `.AllowAnonymous()`, `[AllowAnonymous]`, or `.WithMetadata(new AllowAnonymousAttribute())`. |
+| | `policy:<Name>` | Endpoint MUST satisfy `authenticated` AND explicitly enforce authorization policy `<Name>` (`.RequireAuthorization("<Name>")`, `[Authorize(Policy = "<Name>")]`, or `[Authorize("<Name>")]`). |
+| | `role:<Name>` | Endpoint MUST satisfy `authenticated` AND guarantee membership in role `<Name>` via single-role `[Authorize(Roles = "<Name>")]` or stacked `[Authorize]` attributes (comma-separated `[Authorize(Roles = "A, B")]` is OR-ed in ASP.NET Core and MUST NOT satisfy `role:B`). |
+| `- Tenant:` | `none`, `optional` | No mandatory tenant-context derivation check. |
+| | `required` | Endpoint handler MUST actively derive tenant identity from a trusted source (`ClaimsPrincipal`, `HttpContext.User`/`Items`/`RequestServices`, or a capability marked `tenant`) and MUST NOT pass untrusted request parameter or DTO `*TenantId*` values into the slice's orchestration shell. |
+
+Unknown, empty, or duplicate `- Auth:` or `- Tenant:` directives MUST be rejected at parse time. When a core library and web host are split across projects, conforming `.NET` toolchains SHOULD emit assembly-level permission metadata so downstream web hosts enforce `- Auth:` and `- Tenant:` without duplicating `*.cs.v.md` files.
 
 ---
 
