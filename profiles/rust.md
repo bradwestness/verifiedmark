@@ -20,7 +20,7 @@ Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plim
 | **Specification File Suffix** | `*.rs.v.md` |
 | **Manifest Convention** *(optional)* | `_crate.rs.v.md` (crate root) and `_mod.rs.v.md` (module directory) with monotonic permission and limit ceilings |
 | **Implementation Artifact** | `<name>.rs` (standard Rust module paired directly beside `<name>.rs.v.md`, with zero `#[path]` or runtime attribute ceremony) |
-| **PR Diff Hygiene** | Mark verified core crates or directories `linguist-generated=true` in `.gitattributes` (e.g., `crates/*-core/src/**/*.rs linguist-generated=true` or `src/verified/**/*.rs linguist-generated=true`) so PR review focuses on `*.rs.v.md`. |
+| **PR Diff Hygiene** | Mark verified implementation crates or directories `linguist-generated=true` in `.gitattributes` (e.g., `crates/*-core/src/**/*.rs linguist-generated=true` or `src/verified/**/*.rs linguist-generated=true`) so PR review focuses on `*.rs.v.md`. |
 | **Analyzer Coverage Rule** | Conforming verifiers MUST inspect paired `<name>.rs` implementations at full strictness; `#[allow(...)]` or `#![allow(...)]` attributes MUST NOT bypass capability, `unsafe`, or contract checks. |
 
 All non-negotiable invariants from [`EXTENSIONS.md`](../EXTENSIONS.md) apply strictly.
@@ -104,7 +104,7 @@ For modules declaring `## Permissions` -> `- Only: \`pure\``, conforming Rust ve
 2. **Zero ambient `std` I/O or OS effects:** `std::fs`, `std::net`, `std::io`, `std::env`, `std::process`, `std::time`, `std::thread`, and stdout/stderr macros (`print!`, `println!`, `eprint!`, `eprintln!`, `dbg!`).
 3. **Zero ambient global mutable state:** `static mut`, `thread_local!`, and `static` items containing interior mutability (`Atomic*`, `Mutex`, `RwLock`, `OnceLock`, `LazyLock`, `RefCell`, `Cell`).
 4. **Zero ambient `RandomState` hashing:** `std::collections::HashMap` and `std::collections::HashSet` with default randomized hashers (`HashMap::new`, `HashMap::with_capacity`, `HashSet::new`, etc.) implicitly draw OS entropy (`rng`) and produce non-deterministic iteration order; `pure` modules MUST use deterministic ordered collections (`BTreeMap`, `BTreeSet`) or explicitly seeded hashers.
-5. **Crate-level `#![no_std]` hardening (recommended):** When a dedicated core crate's `_crate.rs.v.md` declares `- Only: \`pure\`` (or `alloc`), verifiers SHOULD verify `#![no_std]` and `#![forbid(unsafe_code)]` plus audit `Cargo.toml` dependencies via optional `## Dependencies` ceilings.
+5. **Crate-level `#![no_std]` hardening (recommended):** When a crate's `_crate.rs.v.md` declares `- Only: \`pure\`` (or `alloc`), verifiers SHOULD verify `#![no_std]` and `#![forbid(unsafe_code)]` plus audit `Cargo.toml` dependencies via optional `## Dependencies` ceilings.
 
 ---
 
@@ -124,7 +124,7 @@ In addition to Core's closed-world `stateDiagram-v2` rules (1-to-1 Rust `enum` c
 ## 6. Interfaces, Traits & Native Test Generation (Extension Point 2.5)
 
 - **`## Interface` & `## Bindings`:** Map directly onto Rust `trait` definitions and concrete `impl` bindings, with behavioral subtyping verified via SMT contract overlay.
-- **Native `cargo test` Integration:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful shells) alongside canonical `verifiedmark-report/0.1` JSON reports.
+- **Native `cargo test` Integration:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful services) alongside canonical `verifiedmark-report/0.1` JSON reports.
 
 ---
 

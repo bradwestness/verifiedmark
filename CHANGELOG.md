@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Editorial Terminology Alignment (`profiles/rust.md`):** Replaced lingering `"verified core"` / `"stateful shells"` wording with VerifiedMark's uniform spec / service / capability terminology (non-normative; no version bump on frozen `verifiedmark-rust/0.1`).
+
 ## [0.1.0] - 2026-12-17
 
 ### Changed
