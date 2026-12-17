@@ -18,6 +18,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 - **Manifest Document:** An optional directory-level VerifiedMark file (such as `_plate.trn.v.md`) declaring monotonic capability and limit ceilings inherited by descendant specifications.
 - **Implementation Artifact:** The target-language code checked against a Specification Document (for example, `.trn/*.trn` in Terrane or `*.g.cs` in Floorplan).
 - **Verifier (Oracle):** A conforming toolchain that parses a Specification Document, enforces its rules against an Implementation Artifact, and produces a deterministic pass/fail verdict with machine-readable diagnostics.
+- **Monotonic Narrowing:** Across ancestor manifests, `## Implements`, `## Bindings`, `## Imports`, and modular calls, a dependent or implementing specification **MAY** tighten `## Permissions` (fewer allowed capabilities, more denied capabilities) and `## Limits` (stricter proof or resource bounds), and **MUST NOT** widen them.
 
 ### 1.1 Conformance Levels
 
@@ -41,6 +42,8 @@ A conforming VerifiedMark verifier **MUST** declare which level of Core `v0.2` i
 5. **Identifiers & Paths:**
    - Identifier: `[A-Za-z_][A-Za-z0-9_]*`
    - Module path: slash-separated segments `[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*`
+   - **Safe Relative Path:** Non-empty relative path containing no leading/trailing whitespace, ASCII control characters (`< 0x20`), drive qualifiers (`:`), or leading `/` / `\`. *Spec-local* paths (used by `@file(...)`) **MUST** also reject `..` traversal. *Workspace-confined* paths (used by `## Imports`) **MAY** contain `..`, provided they resolve inside the enclosing workspace root.
+   - **String Literal Escapes:** String and byte literals accept `\n`, `\r`, `\t`, `\0`, `\"`, `\'`, `\\`, `\|`, `\xNN`, and `\uXXXX`.
 6. **Docstrings:** Free-form prose directly under `# <name>` (before the first `H2`) or directly under `### \`fn(...)\`` (before the first bullet, table, or `H4`), plus `- Param \`name\`: <text>` bullets, **SHOULD** be captured into the parsed AST for documentation and interface generation.
 7. **Strict Parse Errors:** Unclosed fenced code blocks, missing `# <name>` headings, malformed signatures, or unrecognized Core directives **MUST** fail parsing with 1-based line (and ideally column) diagnostics.
 
@@ -86,35 +89,34 @@ A specification document **MUST** contain at most one of `## Behavior`, `## Inte
 
 ### 4.1 Directives
 
-| Directive | Accepted Aliases | Semantics |
-| :--- | :--- | :--- |
-| `- Only: <list>` | — | Explicit allowlist **and** implicit denylist of all unlisted capabilities. |
-| `- Allow: <list>` | `Allows` | Adds capabilities to the allowlist. |
-| `- Deny: <list>` | `Denies`, `Forbid`, `Forbids` | Explicitly forbids capabilities (takes precedence over allow). |
+| Directive | Semantics |
+| :--- | :--- |
+| `- Only: <list>` | Explicit allowlist **and** implicit denylist of all unlisted capabilities. |
+| `- Allow: <list>` | Adds capabilities to the allowlist. |
+| `- Deny: <list>` | Explicitly forbids capabilities (takes precedence over allow). |
 
-A document **MUST NOT** declare duplicate `- Only:` directives, mix `- Only:` with `- Allow:`/`- Allows:`, or declare an empty capability list.
+A document **MUST NOT** declare duplicate `- Only:` directives, mix `- Only:` with `- Allow:`, declare an empty capability list, or use unrecognized permission directives.
 
 ### 4.2 Standard Capability Vocabulary
 
-| Canonical Capability | Accepted Aliases | Meaning |
-| :--- | :--- | :--- |
-| *(empty)* | `none`, `pure` | Strictly pure computation with zero host side effects. |
-| `alloc` | `memory` | Deterministic bounded memory allocation. |
-| `io` | `i/o` | Standard console input/output. |
-| `alloc` + `io` | `console` | Convenience shorthand for `alloc, io`. |
-| `clock` | `time` | Wall or monotonic clock access (virtualizable for deterministic testing). |
-| `rng` | `random` | Seeded randomness. |
-| `async` | — | Structured concurrency and task coordination. |
-| `fs` | `filesystem` | Path-confined filesystem access. |
-| `http` | — | Outbound HTTP client or HTTP server capability. |
-| `db` | `database` | Confined storage / database access. |
-| `net` | `network`, `sockets` | Address-confined network sockets. |
+| Capability | Meaning |
+| :--- | :--- |
+| `pure` | Strictly pure computation with zero host side effects (empty capability set). |
+| `alloc` | Deterministic bounded memory allocation. |
+| `io` | Standard console input/output. |
+| `clock` | Wall or monotonic clock access (virtualizable for deterministic testing). |
+| `rng` | Seeded randomness. |
+| `async` | Structured concurrency and task coordination. |
+| `fs` | Path-confined filesystem access. |
+| `http` | Outbound HTTP client or HTTP server capability. |
+| `db` | Confined storage / database access. |
+| `net` | Address-confined network sockets. |
 
 Profiles **MAY** register additional capability tokens (see `EXTENSIONS.md`).
 
 ### 4.3 Monotonic Inheritance
 
-When directory manifests are active, the verifier **MUST** compose ancestor manifests outermost-first before applying the leaf specification. A child manifest or leaf spec **MAY** narrow permissions (fewer allowed capabilities, more denied capabilities) and **MUST NOT** widen them. Omitting `## Permissions` on a leaf inherits the effective parent policy.
+When directory manifests are active, the verifier **MUST** compose ancestor manifests outermost-first before applying the leaf specification, enforcing **Monotonic Narrowing** (Section 1). Omitting `## Permissions` on a leaf inherits the effective parent policy.
 
 ---
 
@@ -122,16 +124,18 @@ When directory manifests are active, the verifier **MUST** compose ancestor mani
 
 ### 5.1 Core Portable Types
 
-Function signatures under `## Behavior` and `## Tests` **MUST** accept the following portable Core type names and aliases:
+Function signatures under `## Behavior`, `## Interface`, and `## Tests` **MUST** accept the following portable Core types:
 
 | Spec Type | Canonical Meaning |
 | :--- | :--- |
 | `bool` | Boolean (`true` / `false`). |
 | `i32` | Signed 32-bit integer. |
-| `int`, `i64` | Signed 64-bit integer (or host-default signed integer in a Profile). |
-| `float`, `f64` | IEEE 754 64-bit floating point. |
-| `bytes`, `text`, `string`, `str` | Byte sequence or UTF-8 string. |
-| `unit`, `()` | Empty / void return value. |
+| `i64` | Signed 64-bit integer. |
+| `int` | Host-default signed integer (`i64` in Core unless a Profile specifies otherwise, e.g., `i32` in `.NET`). |
+| `f64` | IEEE 754 64-bit floating point. |
+| `bytes` | Raw byte sequence. |
+| `string` | Text string (encoding/length unit defined by the active Profile; UTF-8 in Core). |
+| `unit` | Empty / void return value. |
 | `TypeName` | Named struct, record, or enum declared in the module. |
 
 Profiles **MAY** add host-specific types (such as `decimal`, `long`, `buf`, or qualified cross-module `ns::TypeName`).
@@ -200,10 +204,9 @@ Clamps a requested timeout into `[minSeconds, maxSeconds]`.
 | :--- | :--- | :--- |
 | `- Given \`<expr>\`` | Precondition assumed on entry. | `requires(<expr>)` |
 | `- Returns \`<expr>\`` | Unconditional postcondition proved on exit. | `ensures(<expr>)` |
-| `- Then \`<op> <rhs>\`` | Shorthand postcondition on `result` (e.g., ``- Then `>= 0` ``). | `ensures(result <op> <rhs>)` |
-| `- When \`<cond>\`, returns \`<post>\`` | Conditional postcondition (`then` accepted as alias for `returns`). | `ensures(<cond> implies <post>)` |
+| `- When \`<cond>\`, returns \`<post>\`` | Conditional postcondition. | `ensures(<cond> implies <post>)` |
 
-**`result` Scope:** The reserved identifier `result` is strictly **out of scope** in `- Given` preconditions and in the `<cond>` guard of `- When \`<cond>\`, returns \`<post>\``; it is valid only in `- Returns`, `- Then`, and `<post>`. Guarded postconditions over wrapped returns use `implies` (e.g., ``- Returns `result is Ok implies unwrap(result) <= subtotal` ``). Referencing `result` in a `- Given` clause or `- When` condition **MUST** be rejected.
+**`result` Scope:** The reserved identifier `result` is strictly **out of scope** in `- Given` preconditions and in the `<cond>` guard of `- When \`<cond>\`, returns \`<post>\``; it is valid only in `- Returns` and `<post>`. Guarded postconditions over wrapped returns use `implies` (e.g., ``- Returns `result is Ok implies unwrap(result) <= subtotal` ``). Referencing `result` in a `- Given` clause or `- When` condition **MUST** be rejected.
 
 ### 6.3 Contract Expression Grammar & Precedence
 
@@ -213,7 +216,7 @@ From **highest** to **lowest** precedence:
 | :---: | :--- | :--- | :--- |
 | 1 | Primary | `<int>`, `<decimal>`, `"<str>"`, `true`, `false`, `<ident>`, `(<expr>)`, `if <c> then <a> else <b>` | Plus built-in primitives below. |
 | 2 | Postfix | `<expr>.<field>` | Struct/record field or enum member access (left-associative). |
-| 3 | Unary | `!`, `not`, `-` | Logical negation and unary minus. |
+| 3 | Unary | `not`, `-` | Logical negation and unary minus. |
 | 4 | Multiplicative | `*`, `/`, `%` | Left-associative. |
 | 5 | Additive | `+`, `-` | Left-associative. |
 | 6 | Shift | `<<`, `>>` | Left-associative integer left shift and arithmetic right shift. |
@@ -222,9 +225,9 @@ From **highest** to **lowest** precedence:
 | 9 | Bitwise OR | `\|` | Left-associative integer bitwise OR. |
 | 10 | Ordering & Predicates | `<`, `<=`, `>`, `>=` (chainable); `<e> is [not] <Variant>`; `<e> between <lo> and <hi>` | Chained ordering comparisons (`0 <= x <= n`) desugar to `(0 <= x) and (x <= n)`. |
 | 11 | Equality | `==`, `!=` (non-chaining) | Lower precedence than ordering so boolean equivalences like `is_positive(x) == x > 0` parse cleanly. |
-| 12 | Conjunction | `and`, `&&` | Left-associative, short-circuiting. |
-| 13 | Disjunction | `or`, `\|\|` | Left-associative, short-circuiting. |
-| 14 | Implication | `implies`, `=>` | Right-associative, short-circuiting. |
+| 12 | Conjunction | `and` | Left-associative, short-circuiting. |
+| 13 | Disjunction | `or` | Left-associative, short-circuiting. |
+| 14 | Implication | `implies` | Right-associative, short-circuiting. |
 
 **Built-In Contract Primitives:**
 
@@ -241,7 +244,6 @@ From **highest** to **lowest** precedence:
 | `has_control_chars(s)` | `true` iff `s` contains at least one ASCII control character (`0x00..=0x1F` or `0x7F`). |
 | `tag(e)` | Zero-based discriminant index of an enum value. |
 | `old(e)` | Pre-state value of a mutated parameter or field (valid in postconditions only). |
-| `is(e, Variant)` | Functional form of `e is Variant`. |
 | `load(buf, i)` / `load_u8(bytes, i)` | Indexed element or unsigned byte (`0..=255`) access. |
 | `forall(i, lo, hi, body)` | Bounded universal quantifier: `body` holds for every integer `i` with `lo <= i < hi`. |
 
@@ -253,7 +255,7 @@ When a verifier performs assume-guarantee modular verification (or inlines a cal
 
 1. **Anti-Circularity Watermark:** A callee's `Returns` / `When` postconditions **MUST NOT** be assumed while discharging earlier safety obligations (overflow, division-by-zero, bounds, panic-freedom) or the callee's own `- Given` preconditions at a call site. Otherwise a callee with an unsatisfiable `Given` and vacuously proved `Returns false` could discharge its own false precondition.
 2. **Fail-Closed Recursion & Cycles:** Direct recursion, intra-module mutual recursion, and cross-module call cycles without a verified termination measure **MUST** fail closed rather than assuming unproved postconditions.
-3. **Limits Monotonicity:** Cross-spec modular calls, `## Implements`, and `## Bindings` **MUST** enforce monotonic compatibility of `## Limits` (for example, `Overflow`, and profile-defined limits such as `Panic` or `Pointer width`) alongside `## Permissions`.
+3. **Limits Monotonicity:** Cross-spec modular calls, `## Implements`, and `## Bindings` **MUST** enforce **Monotonic Narrowing** (Section 1) on `## Limits` alongside `## Permissions`.
 
 ---
 
@@ -268,12 +270,13 @@ When a verifier performs assume-guarantee modular verification (or inlines a cal
 
 ### 7.1 Core Arithmetic Proof Mode (`Overflow`)
 
-| Directive | Accepted Values | Semantics |
-| :--- | :--- | :--- |
-| `- Overflow:` *(aliases: `SMT mode`, `Arithmetic`)* | `checked` | Proves that signed integer arithmetic never overflows/underflows its bit width and that divisors are never zero. |
-| | `unbounded` *(alias: `int`)* | Verifies contracts over mathematical unbounded integers. |
+| Value | Semantics |
+| :--- | :--- |
+| `checked` | Proves that integer arithmetic never overflows or underflows its declared bit width and that divisors are never zero (including `MinValue / -1` and `MinValue % -1` for signed integers). |
+| `unbounded` | Verifies contracts over mathematical unbounded integers. |
+| `bv` | Models each integer operand as an exact two's-complement bit-vector matching its declared bit width (supporting bitwise/shift operators; division/remainder by zero remains forbidden). |
 
-Profiles **MAY** define additional overflow modes (such as `bv64` / `wrapping`) and numeric resource ceilings (such as binary size, memory, or fuel), which **MUST** compose monotonically with ancestor manifests.
+Profiles **MAY** define additional numeric or semantic directives (such as binary size, memory, fuel, or panic-freedom), which **MUST** obey **Monotonic Narrowing** (Section 1).
 
 Unknown, empty, or duplicate `- Overflow:` directives **MUST** be rejected at parse time so typos can never silently degrade overflow checking to `unbounded`.
 
@@ -297,7 +300,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
   - Integers: decimal or `0x`/`-0x` hex (optional `_` / `,` separators).
   - Decimals / floats: standard decimal notation (`19.99`, `-0.5`).
   - Booleans: `true`, `false`.
-  - Strings / bytes: `"..."` (UTF-8), `'...'` (single-quoted UTF-8 where `"` requires no escaping, ideal for inline JSON/HTML), or `b"..."` (raw bytes) with escapes `\n`, `\r`, `\t`, `\0`, `\"`, `\'`, `\\`, `\|`, `\xNN`.
+  - Strings / bytes: `"..."` (UTF-8), `'...'` (single-quoted UTF-8 where `"` requires no escaping, ideal for inline JSON/HTML), or `b"..."` (raw bytes) using Section 2 string literal escapes.
   - Lists / buffers: `[v1, v2, ...]`.
   - Enums: `Variant` or `Variant(arg1, ...)`.
   - Structs / records: `Type { field: val, ... }`, `{ field: val, ... }`, or positional `Type(arg1, ...)`.
@@ -314,7 +317,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 - `returns`: `@file("fixtures/escaped.html")`
 ````
 
-`@file("<rel-path>")` loads raw bytes relative to the specification directory. Path safety validation **MUST** apply everywhere `@file(...)` appears (including backtick-wrapped inline example table cells and lines with multiple `@file(...)` references): empty paths, leading/trailing spaces, control characters, drive qualifiers (`:`), absolute paths (`/` or `\`), and `..` parent-directory traversal **MUST** be rejected.
+`@file("<rel-path>")` loads raw bytes relative to the specification directory. Every `@file(...)` occurrence (including inside backtick-wrapped table cells and lines with multiple references) **MUST** satisfy the **spec-local Safe Relative Path** rule in Section 2.
 
 ### 8.3 Stateful Host Scenarios (`#### Scenario: <label>`) *(Level 2)*
 
@@ -357,7 +360,7 @@ Normative Core scenario clauses:
   - `http <METHOD> "<url>" was called with <bytes>` — asserts a matching outbound virtual HTTP request was dispatched with exact request body `<bytes>`.
   - `http <METHOD> "<url>" was not called` — asserts no matching outbound virtual HTTP request was dispatched.
 
-Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals are accepted inside `#### Scenario:` clauses, supporting standard escape sequences (`\n`, `\r`, `\t`, `\0`, `\'`, `\"`, `\\`, `\xNN`, `\uXXXX`). Profiles **MAY** add domain-specific `When`, `Then`, or fault-injection directives (such as `Then status == <int>` for HTTP response envelopes or simulator-specific crash/fault clauses). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
+Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals are accepted inside `#### Scenario:` clauses, using Section 2 string literal escapes. Profiles **MAY** add domain-specific `When`, `Then`, or fault-injection directives (such as `Then status == <int>` for HTTP response envelopes or simulator-specific crash/fault clauses). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
 
 ### 8.4 Deterministic Fuzz Properties (`#### Fuzz`) *(Level 2)*
 
@@ -396,7 +399,7 @@ All diagrams use standard ```` ```mermaid ```` fences so they render natively in
 State machines may be declared in two canonical placements:
 
 1. **Function-bound (`#### State Machine`):** Nested directly under a transition function `### \`step(state: S, event: E) -> R\`` in `## Behavior`, with optional directives `- Terminal check: \`<fn>\``, `- Accepted: \`<Variant>\``, and `- Rejected: \`<Variant>\``.
-2. **Module-level (`## State Machine`, alias `## States`):** At `H2` when a specification focuses on a single state machine, with an optional `- Verify: \`<fn>\`` directive binding the diagram to the transition function.
+2. **Module-level (`## State Machine`):** At `H2` when a specification focuses on a single state machine, with an optional `- Verify: \`<fn>\`` directive binding the diagram to the transition function.
 
 **Closed-World Verification Semantics:**
 - Every diagram state and event **MUST** correspond 1-to-1 with the implementation's state/event enum definitions (no undocumented enum states or backdoor transitions).
@@ -493,7 +496,7 @@ A specification in a polyglot workspace **MAY** declare `## Imports` to referenc
 ```
 
 **Normative Federation Rules:**
-1. **Path Safety & Workspace Confinement:** Import paths **MUST** be non-empty relative paths containing no leading/trailing whitespace, control characters, drive qualifiers (`:`), or leading `/` / `\`. Verifiers **MUST** reject import paths that resolve outside the enclosing workspace root.
+1. **Path Safety & Workspace Confinement:** Import paths **MUST** satisfy the **workspace-confined Safe Relative Path** rule in Section 2.
 2. **Portable Boundary Types:** Functions imported across different profiles **MUST** use VerifiedMark Core portable types (Section 5.1) or profile-declared ABI mappings (such as WIT, JSON, or FFI).
 3. **Capability Attenuation:** Optional `(allow: <caps>)` further narrows the imported spec's effective capabilities at the import boundary; imported capabilities **MUST** remain within the consumer's effective `## Permissions`.
 4. **Trust Propagation & Fail-Closed Resolution:** A downstream verifier **MAY** assume an imported foreign spec's postconditions and `## Invariants` as axioms **ONLY** when the foreign spec has been verified without errors by a conforming verifier for its profile (matching its content hash). Missing, unverified, failing, or cyclic cross-profile imports **MUST** fail at the `dependencies` stage.
@@ -513,7 +516,7 @@ Test specifications live in dedicated test files separate from production specs:
 - Contains: `html_finish`
 ```
 
-Standard stage names: `parse`, `dependencies`, `check`, `capabilities`, `export`, `proof`, `budget`, `scenario`, `simulate`, `coverage`, `mutation`.
+`Stage` **MUST** name one of the canonical pipeline stages defined in Section 12.
 
 ---
 
@@ -533,10 +536,6 @@ A conforming verifier **MUST** run gates in the following logical order, short-c
 10. `coverage` *(optional)* — Measure branch coverage of verified implementations against declared examples, fuzzing, scenarios, and simulations.
 11. `mutation` *(optional)* — Run deterministic mutation completeness testing (killing mutants via SMT proofs and concrete checks, filtering equivalent mutants).
 
-Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`schemas/verify-report.v0.2.schema.json`](./schemas/verify-report.v0.2.schema.json) (`schema_version`: `"verifiedmark-report/0.2"`), containing at minimum:
-- `schema_version` (`"verifiedmark-report/0.2"`)
-- `passed` (`boolean`)
-- `diagnostics` (`array` of `{ stage, message, severity?, code?, spec?, file?, target?, line?, column?, end_line?, end_column?, witness? }`; non-empty whenever `passed` is `false`, and containing zero `error` items whenever `passed` is `true`)
-- optional top-level `stage` (`"ok"` on pass, or failing stage name), `message`, `witness`, `summary` (including optional `branch_coverage` and `mutation_completeness`), `reports` (for aggregated federated workspace reports), and `extensions`.
+Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`ORACLE.md` Section 1](./ORACLE.md#1-verification-report-json-contract-verifiedmark-report02) and [`schemas/verify-report.v0.2.schema.json`](./schemas/verify-report.v0.2.schema.json) (`verifiedmark-report/0.2`).
 
-Toolchains that also expose an MCP verification server **SHOULD** follow the optional companion oracle tool convention in [`ORACLE.md`](./ORACLE.md) ([`schemas/oracle-mcp.v0.2.schema.json`](./schemas/oracle-mcp.v0.2.schema.json)).
+Toolchains exposing an MCP verification server **SHOULD** follow the optional oracle convention in [`ORACLE.md` Section 2](./ORACLE.md#2-optional-mcp-agent-oracle-interface-verifiedmark-oracle02) and [`schemas/oracle-mcp.v0.2.schema.json`](./schemas/oracle-mcp.v0.2.schema.json).

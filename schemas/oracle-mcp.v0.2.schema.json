@@ -6,8 +6,7 @@
   "type": "object",
   "$defs": {
     "overflowMode": {
-      "type": "string",
-      "enum": ["unbounded", "checked", "bv", "bv32", "bv64"],
+      "$ref": "https://verifiedmark.westness.cc/schemas/ast.v0.2.schema.json#/$defs/overflowMode",
       "description": "Arithmetic overflow verification mode override."
     },
     "verifiedmark_verify_input": {

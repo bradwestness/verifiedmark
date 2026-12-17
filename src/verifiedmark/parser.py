@@ -59,7 +59,6 @@ CORE_H2 = frozenset(
         "tests",
         "expect failure",
         "state machine",
-        "states",
         "topology",
     }
 )
@@ -69,6 +68,13 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "wasm": frozenset({"dependencies", "includes", "entrypoint", "routes"}),
     "dotnet": frozenset(),
     "rust": frozenset({"dependencies"}),
+}
+
+PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
+    "core": frozenset(),
+    "wasm": frozenset(),
+    "dotnet": frozenset({"auth", "tenant"}),
+    "rust": frozenset(),
 }
 
 PROFILE_IDS: dict[str, str] = {
@@ -129,7 +135,7 @@ def parse_document(
     profile: str = "core",
     extra_h2: Iterable[str] | None = None,
 ) -> ParseResult:
-    """Parse a VerifiedMark Core v0.1 specification, collecting all structural diagnostics."""
+    """Parse a VerifiedMark Core v0.2 specification, collecting all structural diagnostics."""
     allowed_h2 = set(CORE_H2) | set(profile_extra_h2(profile))
     if extra_h2 is not None:
         allowed_h2 |= {h.strip().lower() for h in extra_h2}
@@ -148,7 +154,7 @@ def parse_spec(
     profile: str = "core",
     extra_h2: Iterable[str] | None = None,
 ) -> SpecDocument:
-    """Parse a VerifiedMark Core v0.1 specification or raise ParseError."""
+    """Parse a VerifiedMark Core v0.2 specification or raise ParseError."""
     res = parse_document(text, spec_path=spec_path, profile=profile, extra_h2=extra_h2)
     if not res.passed or res.spec is None:
         raise ParseError(res.diagnostics)
@@ -295,7 +301,7 @@ class _SpecParser:
             return
         if lang != "mermaid":
             return
-        if self._cur_sub == "fsm" or self._section in ("state machine", "states"):
+        if self._cur_sub == "fsm" or self._section == "state machine":
             target = (
                 self._cur_fn.name
                 if self._cur_sub == "fsm" and self._cur_fn is not None
@@ -390,7 +396,7 @@ class _SpecParser:
                     self._bindings.append(binding)
         elif self._section == "expect failure":
             self._parse_expect_failure_line(stripped)
-        elif self._section in ("state machine", "states"):
+        elif self._section == "state machine":
             self._parse_fsm_directive(stripped)
         elif self._section == "sequence" or self._section.startswith("sequence:"):
             if stripped.startswith("- Seed:") and stripped[len("- Seed:") :].strip().isdigit():
@@ -415,7 +421,7 @@ class _SpecParser:
     def _handle_h2(self, heading: str, idx: int) -> None:
         self._reset_sub_context()
         low = heading.lower()
-        is_multi = low == "sequence" or low.startswith("sequence:") or low in ("state machine", "states")
+        is_multi = low == "sequence" or low.startswith("sequence:") or low == "state machine"
         if not is_multi:
             if low not in self._allowed_h2:
                 self._err(f"unknown H2 section '{heading}'", line=idx)
@@ -496,64 +502,65 @@ class _SpecParser:
         if not stripped.startswith("- "):
             return
         body = stripped[2:].strip()
-        prefixes = (
-            ("Only:", "only"),
-            ("Allow:", "allow"),
-            ("Allows:", "allow"),
-            ("Deny:", "deny"),
-            ("Denies:", "deny"),
-            ("Forbid:", "deny"),
-            ("Forbids:", "deny"),
-        )
-        for prefix, mode in prefixes:
-            if body.startswith(prefix):
-                raw_val = body[len(prefix) :].strip()
-                caps = [
-                    cleaned
-                    for part in raw_val.split(",")
-                    if (cleaned := part.strip().strip("`").strip())
-                ]
-                if not caps:
-                    self._err("permission directive must declare at least one capability", line=idx)
-                    return
-                if mode == "only":
-                    if self._perm_mode == "only":
-                        self._err("duplicate '- Only:' permission directive", line=idx)
-                        return
-                    if self._perm_mode == "allow":
-                        self._err("cannot mix '- Only:' and '- Allow:' permission directives", line=idx)
-                        return
-                    self._perm_mode = "only"
-                    self._perm_caps.extend(caps)
-                elif mode == "allow":
-                    if self._perm_mode == "only":
-                        self._err("cannot mix '- Only:' and '- Allow:' permission directives", line=idx)
-                        return
-                    self._perm_mode = "allow"
-                    self._perm_caps.extend(caps)
-                else:
-                    self._perm_denied.extend(caps)
-                    if self._perm_mode == "unspecified":
-                        self._perm_mode = "deny"
+        if ":" not in body:
+            return
+        key, raw_val = (p.strip() for p in body.split(":", 1))
+        key_low = key.lower()
+        if key_low in ("only", "allow", "deny"):
+            caps = [
+                cleaned
+                for part in raw_val.split(",")
+                if (cleaned := part.strip().strip("`").strip())
+            ]
+            if not caps:
+                self._err("permission directive must declare at least one capability", line=idx)
                 return
+            if key_low == "only":
+                if self._perm_mode == "only":
+                    self._err("duplicate '- Only:' permission directive", line=idx)
+                    return
+                if self._perm_mode == "allow":
+                    self._err("cannot mix '- Only:' and '- Allow:' permission directives", line=idx)
+                    return
+                self._perm_mode = "only"
+                self._perm_caps.extend(caps)
+            elif key_low == "allow":
+                if self._perm_mode == "only":
+                    self._err("cannot mix '- Only:' and '- Allow:' permission directives", line=idx)
+                    return
+                self._perm_mode = "allow"
+                self._perm_caps.extend(caps)
+            else:
+                self._perm_denied.extend(caps)
+                if self._perm_mode == "unspecified":
+                    self._perm_mode = "deny"
+            return
+        if key_low not in PROFILE_EXTRA_PERM_DIRECTIVES.get(self._profile, frozenset()):
+            self._err(
+                f"unrecognized permission directive '- {key}:'; use 'Only:', 'Allow:', or 'Deny:'",
+                line=idx,
+            )
 
     def _parse_limits_line(self, stripped: str, idx: int) -> None:
         if not stripped.startswith("- ") or ":" not in stripped:
             return
         key, val = (p.strip() for p in stripped[2:].split(":", 1))
         clean_val = val.strip().strip("`").strip()
-        if key.lower() in ("overflow", "smt mode", "arithmetic"):
+        key_low = key.lower()
+        if key_low in ("smt mode", "arithmetic"):
+            self._err(
+                f"removed limit directive alias '- {key}:'; use '- Overflow:'",
+                line=idx,
+            )
+            return
+        if key_low == "overflow":
             if self._has_explicit_overflow:
                 self._err("duplicate '- Overflow:' directive in '## Limits'", line=idx)
                 return
             low = clean_val.lower()
-            if low == "int":
-                low = "unbounded"
-            elif low == "wrapping":
-                low = "bv"
-            if low not in ("checked", "unbounded", "bv", "bv32", "bv64"):
+            if low not in ("checked", "unbounded", "bv"):
                 self._err(
-                    f"invalid overflow mode '{clean_val}'; expected one of: unbounded, int, checked, bv, wrapping, bv32, bv64",
+                    f"invalid overflow mode '{clean_val}'; expected one of: checked, unbounded, bv",
                     line=idx,
                 )
                 return
@@ -696,7 +703,22 @@ class _SpecParser:
         if stripped.startswith("|"):
             self._parse_table_line(stripped, idx)
         elif stripped.startswith("- "):
-            contract = parse_contract_bullet(stripped[2:].strip(), idx)
+            body = stripped[2:].strip()
+            if body.startswith("Then "):
+                self._err(
+                    "'- Then' shorthand is not valid in contract clauses; use '- Returns `result ...`'",
+                    line=idx,
+                    target=self._cur_fn.name,
+                )
+                return
+            contract = parse_contract_bullet(body, idx)
+            if contract is None and body.startswith("When "):
+                self._err(
+                    "malformed '- When' clause; expected '- When `<cond>`, returns `<post>`'",
+                    line=idx,
+                    target=self._cur_fn.name,
+                )
+                return
             if contract is not None:
                 if contract.kind == "given" and contains_result_ident(contract.expression):
                     self._err(

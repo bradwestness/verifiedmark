@@ -50,10 +50,6 @@
       "minLength": 1,
       "description": "Concise human- and agent-actionable summary of the verification outcome."
     },
-    "witness": {
-      "$ref": "#/$defs/witness",
-      "description": "Optional top-level witness shorthand mirroring the primary failing diagnostic's counterexample or seed."
-    },
     "summary": {
       "$ref": "#/$defs/summary"
     },
@@ -112,43 +108,19 @@
       "description": "Normative VerifiedMark Core v0.2 pipeline stage ('coverage' and 'mutation' report opt-in completeness checks; 'tool' is reserved for environment/solver setup errors such as a missing Z3 binary)."
     },
     "reportStage": {
-      "type": "string",
-      "enum": [
-        "ok",
-        "parse",
-        "dependencies",
-        "check",
-        "capabilities",
-        "export",
-        "proof",
-        "budget",
-        "scenario",
-        "simulate",
-        "coverage",
-        "mutation",
-        "tool"
+      "oneOf": [
+        { "const": "ok" },
+        { "$ref": "#/$defs/stage" }
       ]
     },
-    "branchCoverage": {
+    "completenessMetric": {
       "type": "object",
-      "description": "Aggregate deterministic branch-coverage completeness metric.",
-      "required": ["covered", "total", "percent"],
+      "description": "Aggregate deterministic completeness ratio (count <= total; e.g., covered branches or killed mutants).",
+      "required": ["count", "total"],
       "additionalProperties": false,
       "properties": {
-        "covered": { "type": "integer", "minimum": 0 },
-        "total": { "type": "integer", "minimum": 0 },
-        "percent": { "type": "integer", "minimum": 0, "maximum": 100 }
-      }
-    },
-    "mutationCompleteness": {
-      "type": "object",
-      "description": "Aggregate deterministic mutation-testing completeness metric.",
-      "required": ["killed", "total", "percent"],
-      "additionalProperties": false,
-      "properties": {
-        "killed": { "type": "integer", "minimum": 0 },
-        "total": { "type": "integer", "minimum": 0 },
-        "percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+        "count": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 }
       }
     },
     "summary": {
@@ -163,8 +135,8 @@
         "state_machines_verified": { "type": "integer", "minimum": 0 },
         "fuzz_runs": { "type": "integer", "minimum": 0 },
         "simulations_run": { "type": "integer", "minimum": 0 },
-        "branch_coverage": { "$ref": "#/$defs/branchCoverage" },
-        "mutation_completeness": { "$ref": "#/$defs/mutationCompleteness" }
+        "branch_coverage": { "$ref": "#/$defs/completenessMetric" },
+        "mutation_completeness": { "$ref": "#/$defs/completenessMetric" }
       }
     },
     "diagnostic": {

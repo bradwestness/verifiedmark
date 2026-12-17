@@ -20,7 +20,7 @@
     },
     "profile": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^verifiedmark-[a-z0-9-]+/[0-9]+\\.[0-9]+$"
     },
     "spec": {
       "$ref": "#/$defs/specDocument"
@@ -55,6 +55,11 @@
     }
   ],
   "$defs": {
+    "overflowMode": {
+      "type": "string",
+      "enum": ["unbounded", "checked", "bv"],
+      "description": "Arithmetic overflow verification mode ('bv' uses each operand's declared bit width)."
+    },
     "specDocument": {
       "type": "object",
       "required": [
@@ -94,7 +99,7 @@
           "required": ["overflow", "directives"],
           "additionalProperties": false,
           "properties": {
-            "overflow": { "type": "string", "enum": ["unbounded", "checked", "bv", "bv32", "bv64"] },
+            "overflow": { "$ref": "#/$defs/overflowMode" },
             "directives": {
               "type": "object",
               "additionalProperties": { "type": "string" }

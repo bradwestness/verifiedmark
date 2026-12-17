@@ -1,6 +1,6 @@
 # Inventory/CapRules
 
-Sample .NET Profile (`verifiedmark-dotnet/0.1`) specification exercising `Nullable<T>`, `null` contract equality, `## Constants`, and `Overflow: bv32`.
+Sample .NET Profile (`verifiedmark-dotnet/0.2`) specification exercising `Nullable<T>`, `null` contract equality, `## Constants`, and `Overflow: bv`.
 
 ## Permissions
 - Only: `pure`
@@ -10,7 +10,7 @@ Sample .NET Profile (`verifiedmark-dotnet/0.1`) specification exercising `Nullab
 - `LOW_BYTE_MASK = 0xFF`
 
 ## Limits
-- Overflow: bv32
+- Overflow: bv
 
 ## Behavior
 

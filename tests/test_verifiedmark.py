@@ -84,14 +84,14 @@ class VerifiedMarkParserTests(unittest.TestCase):
                     spec = parse_spec(path.read_text(encoding="utf-8"), profile=profile)
                     self.assertTrue(spec.name)
 
-    def test_bom_then_shorthand_case_fences_simulate_and_bindings(self) -> None:
+    def test_bom_case_fences_simulate_and_bindings(self) -> None:
         markdown = (
             "\ufeff# Demo/Full\n\n"
             "## Permissions\n- Allow: `alloc, io`\n- Deny: `net`\n\n"
             "## Bindings\n- `payments/gateway` = `payments/stub`\n\n"
             "## Behavior\n\n"
             "### `echo(s: string) -> int`\n"
-            "- Then `>= 0`\n\n"
+            "- Returns `result >= 0`\n\n"
             "#### Case: indented fence\n"
             "- `s`:\n"
             "```text\n  line1\n    line2\n```\n"
@@ -194,7 +194,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertTrue(payload["passed"])
         self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.2")
         self.assertEqual(payload["spec"]["name"], "Inventory/CapRules")
-        self.assertEqual(payload["spec"]["limits"]["overflow"], "bv32")
+        self.assertEqual(payload["spec"]["limits"]["overflow"], "bv")
 
         file_out = io.StringIO()
         file_code = run_parse(
@@ -218,14 +218,14 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             1,
         )
 
-    def test_permissions_aliases_and_strict_directive_validation(self) -> None:
+    def test_canonical_permissions_and_strict_directive_validation(self) -> None:
         doc = parse_spec(
             "# Demo/Perms\n\n"
             "## Permissions\n"
-            "- Allows: `clock`\n"
-            "- Forbid: `net`, `fs`\n\n"
+            "- Allow: `clock`\n"
+            "- Deny: `net`, `fs`\n\n"
             "## Limits\n"
-            "- Overflow: int\n\n"
+            "- Overflow: unbounded\n\n"
             "## Behavior\n\n"
             "### `ok() -> bool`\n"
             "- Returns `result == true`\n"
@@ -239,7 +239,17 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             "# Bad/EmptyPerm\n## Permissions\n- Only: ``\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
             "# Bad/DupOnly\n## Permissions\n- Only: `pure`\n- Only: `clock`\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
             "# Bad/MixAllowOnly\n## Permissions\n- Allow: `clock`\n- Only: `pure`\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
-            "# Bad/EmptyOverflow\n## Limits\n- Overflow: ``\n## Behavior\n### `ok() -> bool`\n- Returns `result == true`\n",
+            "# Bad/AllowsAlias\n## Permissions\n- Allows: `clock`\n",
+            "# Bad/ForbidAlias\n## Permissions\n- Forbid: `net`\n",
+            "# Bad/CoreAuth\n## Permissions\n- Auth: `authenticated`\n",
+            "# Bad/EmptyOverflow\n## Limits\n- Overflow: ``\n",
+            "# Bad/OverflowInt\n## Limits\n- Overflow: int\n",
+            "# Bad/OverflowWrapping\n## Limits\n- Overflow: wrapping\n",
+            "# Bad/OverflowBv64\n## Limits\n- Overflow: bv64\n",
+            "# Bad/SmtModeAlias\n## Limits\n- SMT mode: checked\n",
+            "# Bad/WhenThenAlias\n## Behavior\n### `f(x: int) -> int`\n- When `x > 0`, then `result == x`\n",
+            "# Bad/ThenInBehavior\n## Behavior\n### `f(x: int) -> int`\n- Then `>= 0`\n",
+            "# Bad/StatesHeading\n## States\n```mermaid\nstateDiagram-v2\n  [*] --> A\n```\n",
         ):
             res = parse_document(bad)
             self.assertFalse(res.passed, bad)

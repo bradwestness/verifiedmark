@@ -25,10 +25,9 @@ SIM_HEAD_RE = re.compile(r"^Simulate\s*\(\s*(\d+)\s+seeds?(?:\s*,\s*seed_start\s
 SIM_SEED_CLAUSE_RE = re.compile(r"^seed\s*=")
 INT64_MAX = (1 << 63) - 1
 TABLE_SEP_RE = re.compile(r"^\|(?:\s*:?-{3,}:?\s*\|)+$")
-WHEN_RE = re.compile(r"^When\s+`([^`]+)`\s*,\s*(?:returns|then)\s+`([^`]+)`$")
+WHEN_RE = re.compile(r"^When\s+`([^`]+)`\s*,\s*returns\s+`([^`]+)`$")
 IMPORT_ALLOW_RE = re.compile(r"\s*\(\s*allow\s*:\s*([^)]*)\)\s*$")
 IMPORT_FROM_RE = re.compile(r"^`([^`]+)`\s+from\s+`([^`]+)`$")
-THEN_OPS = ("==", "!=", "<=", ">=", "<", ">")
 
 
 def unwrap_backticks(value: str) -> str | None:
@@ -52,18 +51,19 @@ def detect_fence_open(stripped: str) -> tuple[str, int, str] | None:
     return None
 
 
-def is_safe_at_file_path(ref: str) -> bool:
+def is_safe_relative_path(ref: str, *, allow_parent: bool = False) -> bool:
+    """Validate a Safe Relative Path (SPEC.md §2): spec-local by default, workspace-confined when allow_parent=True."""
     if not ref or ref != ref.strip():
         return False
     if ref.startswith("/") or ref.startswith("\\") or ":" in ref:
         return False
-    if ".." in ref or ".." in pathlib.PurePosixPath(ref).parts:
+    if not allow_parent and (".." in ref or ".." in pathlib.PurePosixPath(ref).parts):
         return False
     return not any(ord(ch) < 32 for ch in ref)
 
 
 def find_unsafe_at_file_refs(stripped: str) -> list[str]:
-    return [ref for ref in FILE_REF_RE.findall(stripped) if not is_safe_at_file_path(ref)]
+    return [ref for ref in FILE_REF_RE.findall(stripped) if not is_safe_relative_path(ref)]
 
 
 def split_table_row(line: str) -> list[str]:
@@ -243,14 +243,6 @@ def parse_implements_bullet(stripped: str, line: int) -> tuple[SpecImplements | 
     return SpecImplements(interface=iface.strip(), line=line), None
 
 
-def is_safe_import_path(ref: str) -> bool:
-    if not ref or ref != ref.strip():
-        return False
-    if ref.startswith("/") or ref.startswith("\\") or ":" in ref:
-        return False
-    return not any(ord(ch) < 32 for ch in ref)
-
-
 def parse_import_bullet(stripped: str, line: int) -> tuple[SpecImport | None, str | None]:
     if not stripped.startswith("- "):
         return None, None
@@ -275,7 +267,7 @@ def parse_import_bullet(stripped: str, line: int) -> tuple[SpecImport | None, st
     else:
         path = unwrap_backticks(body)
 
-    if path is None or not is_safe_import_path(path):
+    if path is None or not is_safe_relative_path(path, allow_parent=True):
         return None, f"malformed or unsafe import path in '{stripped}'"
     return SpecImport(path=path, line=line, alias=alias, allow=allow), None
 
@@ -356,12 +348,6 @@ def parse_contract_bullet(body: str, line: int) -> SpecContract | None:
     if body.startswith("Returns "):
         expr = unwrap_backticks(body[len("Returns ") :])
         return SpecContract(kind="returns", expression=expr, line=line) if expr is not None else None
-    if body.startswith("Then "):
-        expr = unwrap_backticks(body[len("Then ") :])
-        if expr is None:
-            return None
-        normalized = f"result {expr}" if expr.startswith(THEN_OPS) else expr
-        return SpecContract(kind="returns", expression=normalized, line=line)
     m = WHEN_RE.match(body)
     if m:
         return SpecContract(kind="when_returns", condition=m.group(1), expression=m.group(2), line=line)

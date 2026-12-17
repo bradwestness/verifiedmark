@@ -4,7 +4,7 @@
   "stage": "ok",
   "summary": {
     "specs_checked": 1,
-    "branch_coverage": { "covered": 11, "total": 10, "percent": 100 }
+    "branch_coverage": { "count": 11, "total": 10 }
   },
   "diagnostics": []
 }

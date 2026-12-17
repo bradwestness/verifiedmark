@@ -34,8 +34,8 @@ Conforming machine-readable verification outputs **MUST** validate against [`sch
     "proofs_cached": 42,
     "examples_checked": 63,
     "state_machines_verified": 1,
-    "branch_coverage": { "covered": 42, "total": 45, "percent": 93 },
-    "mutation_completeness": { "killed": 38, "total": 40, "percent": 95 }
+    "branch_coverage": { "count": 42, "total": 45 },
+    "mutation_completeness": { "count": 38, "total": 40 }
   },
   "diagnostics": []
 }
@@ -51,15 +51,6 @@ Conforming machine-readable verification outputs **MUST** validate against [`sch
   "passed": false,
   "stage": "proof",
   "message": "Z3 found a counterexample violating postcondition on ClampWithCap.",
-  "witness": {
-    "kind": "smt",
-    "inputs": {
-      "qty": 50,
-      "cap.HasValue": true,
-      "cap.Value": 10
-    },
-    "actual": 50
-  },
   "diagnostics": [
     {
       "stage": "proof",
@@ -86,9 +77,9 @@ Conforming machine-readable verification outputs **MUST** validate against [`sch
 1. **Inconsistency Forbidden:** When `passed` is `false`, `diagnostics` **MUST** contain at least one item. When `passed` is `true`, `diagnostics` **MUST NOT** contain any `error`-severity items.
 2. **Canonical Pipeline Stages:** Diagnostic `stage` values **MUST** use the canonical Core stage names (`parse`, `dependencies`, `check`, `capabilities`, `export`, `proof`, `budget`, `scenario`, `simulate`, `coverage`, `mutation`), plus `tool` exclusively for environment/infrastructure failures (such as a missing Z3 solver binary or unreadable directory).
 3. **Diagnostic Spans & Source Files (LSP Compatibility):** When reporting diagnostics for IDE/LSP consumers, `file` **SHOULD** be supplied whenever the diagnostic originates in a file distinct from `spec` (such as an implementation or endpoint file). `line` and `end_line` are 1-based inclusive line numbers; `column` (1-based inclusive start) and `end_column` (1-based exclusive end) are measured in UTF-16 code units for direct LSP compatibility. Whenever `end_line` is present alongside `line`, `end_line >= line` **MUST** hold.
-4. **Optional Completeness Telemetry:** Tools supporting opt-in branch coverage or mutation testing **SHOULD** emit `summary.branch_coverage` (`{ covered, total, percent }`) and `summary.mutation_completeness` (`{ killed, total, percent }`) using exact integer percentages (`0..100`, no floating-point rounding drift), with `covered <= total` and `killed <= total`.
+4. **Optional Completeness Telemetry:** Tools supporting opt-in branch coverage or mutation testing **SHOULD** emit `summary.branch_coverage` and `summary.mutation_completeness` as `{ count, total }` non-negative integer pairs with `count <= total` (`count` = covered branches or killed mutants). Percentage is intentionally omitted to prevent drift; consumers deriving an integer percentage compute `100` when `total == 0` or `floor(count * 100 / total)`.
 5. **Federated Workspace Reports:** An orchestrator verifying a multi-language workspace **MAY** emit a single top-level `verifiedmark-report/0.2` object with `reports` containing the deterministic array of child per-profile `verifiedmark-report/0.2` reports (setting top-level `passed` to `true` iff every child report passed and zero error diagnostics exist).
-6. **Decoded Witnesses:** Counterexample `witness.inputs` **SHOULD** decode solver-internal representations back to host language values (signed integers from bit-vectors, enum member names from discriminants) and **MUST** include `witness.seed` whenever a `fuzz`, `scenario`, or `simulate` gate fails.
+6. **Decoded Witnesses:** Witnesses live strictly on `diagnostics[].witness`. Counterexample `witness.inputs` **SHOULD** decode solver-internal representations back to host language values (signed integers from bit-vectors, enum member names from discriminants) and **MUST** include `witness.seed` whenever a `fuzz`, `scenario`, or `simulate` gate fails.
 7. **Open Profile Telemetry:** Profile- or tool-specific metrics (such as WebAssembly byte sizes, fuel counts, arena usage, or cache locations) **MUST** live under `extensions` rather than adding undeclared top-level keys.
 
 ---

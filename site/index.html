@@ -194,7 +194,7 @@
       <section id="sec-core" class="wp-section">
         <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.2</code>)</span></h2>
         <p>
-          The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes the <code>*.v.md</code> file suffix (and profile-qualified <code>*.&lt;ext&gt;.v.md</code> such as <code>*.cs.v.md</code>, <code>*.rs.v.md</code>, or <code>*.trn.v.md</code> so universal <code>**/*.v.md</code> globs never collide with prose Markdown) and a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Behavior</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code> / <code>## States</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
+          The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes the <code>*.v.md</code> file suffix (and profile-qualified <code>*.&lt;ext&gt;.v.md</code> such as <code>*.cs.v.md</code>, <code>*.rs.v.md</code>, or <code>*.trn.v.md</code> so universal <code>**/*.v.md</code> globs never collide with prose Markdown) and a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Implements</code>, <code>## Imports</code>, <code>## Bindings</code>, <code>## Behavior</code>, <code>## Interface</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
         </p>
 
         <figure class="listing">
@@ -250,7 +250,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               </tr>
               <tr>
                 <td class="td-num">Level 2</td>
-                <td>Everything in Level 1 plus <code>## Constants</code>, <code>## Invariants</code>, <code>#### Case</code> &amp; <code>@file(...)</code>, <code>#### Scenario</code> stateful fixtures, <code>#### Fuzz</code>, <code>#### Simulate</code>, Mermaid diagrams, <code>## Interface</code> &amp; <code>## Bindings</code>, and <code>## Tests</code> / <code>## Expect Failure</code></td>
+                <td>Everything in Level 1 plus <code>## Constants</code>, <code>## Invariants</code>, <code>#### Case</code> &amp; <code>@file(...)</code>, <code>#### Scenario</code> stateful fixtures, <code>#### Fuzz</code>, <code>#### Simulate</code>, Mermaid diagrams, <code>## Interface</code>, <code>## Implements</code>, <code>## Bindings</code>, <code>## Imports</code>, and <code>## Tests</code> / <code>## Expect Failure</code></td>
                 <td>Cross-function invariant propagation, virtualized stateful scenarios, compile-time DI subtyping proofs, closed-world FSM &amp; topology checks, seeded fuzzing, replay-deterministic chaos sweeps, negative proof suites</td>
               </tr>
             </tbody>
@@ -350,7 +350,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
       <section id="sec-pipeline" class="wp-section">
         <h2><span class="wp-sec-num">§ 5</span> Verification Oracle &amp; Diagnostic Contract</h2>
         <p>
-          Conforming verifiers execute a deterministic nine-stage pipeline—<code>parse</code> &rarr; <code>dependencies</code> &rarr; <code>check</code> &rarr; <code>capabilities</code> &rarr; <code>export</code> &rarr; <code>proof</code> &rarr; <code>budget</code> &rarr; <code>scenario</code> &rarr; <code>simulate</code>—short-circuiting on the first violation unless a negative test suite declares a matching <code>## Expect Failure</code> stage. Whenever an SMT solver (such as Z3<sup class="cite"><a href="#ref-z3">[4]</a></sup> operating over SMT-LIB2<sup class="cite"><a href="#ref-smtlib">[5]</a></sup>), fuzzer, or chaos simulator refutes a specification, machine-readable JSON output MUST return a concrete witness so autonomous agents can repair defects without human triage:
+          Conforming verifiers execute a deterministic nine-stage pipeline—<code>parse</code> &rarr; <code>dependencies</code> &rarr; <code>check</code> &rarr; <code>capabilities</code> &rarr; <code>export</code> &rarr; <code>proof</code> &rarr; <code>budget</code> &rarr; <code>scenario</code> &rarr; <code>simulate</code>—plus optional <code>coverage</code> and <code>mutation</code> stages, short-circuiting on the first violation unless a negative test suite declares a matching <code>## Expect Failure</code> stage. Whenever an SMT solver (such as Z3<sup class="cite"><a href="#ref-z3">[4]</a></sup> operating over SMT-LIB2<sup class="cite"><a href="#ref-smtlib">[5]</a></sup>), fuzzer, or chaos simulator refutes a specification, machine-readable JSON output MUST return a concrete witness so autonomous agents can repair defects without human triage:
         </p>
 
         <figure class="listing">
@@ -359,15 +359,22 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
             Normative JSON diagnostic and counterexample witness emitted upon SMT proof refutation.
           </figcaption>
           <pre><code>{
+  "schema_version": "verifiedmark-report/0.2",
   "passed": false,
   "stage": "proof",
-  "message": "can_refund violated postcondition: amount_cents &lt;= 0 =&gt; result == false",
-  "witness": {
-    "amount_cents": "0",
-    "captured_cents": "100",
-    "refunded_cents": "0",
-    "result": "true"
-  }
+  "message": "can_refund violated postcondition.",
+  "diagnostics": [
+    {
+      "stage": "proof",
+      "target": "can_refund",
+      "message": "amount_cents &lt;= 0 implies result == false",
+      "witness": {
+        "kind": "smt",
+        "inputs": { "amount_cents": 0, "captured_cents": 100, "refunded_cents": 0 },
+        "actual": true
+      }
+    }
+  ]
 }</code></pre>
         </figure>
       </section>
@@ -386,7 +393,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <span class="profile-badge">verifiedmark-wasm/0.2</span>
             </div>
             <p>
-              Extends Core Level 2 with indexed <code>buf</code> &amp; cross-package <code>ns::Type</code> types, Wasm <code>## Limits</code> (<code>Profile</code>, <code>Wasm size</code>, <code>Memory</code>, <code>Fuel</code>, <code>Overflow: bv64</code>), BLAKE3-pinned &amp; capability-attenuated <code>## Dependencies</code>, <code>## Includes</code>, <code>## Entrypoint</code>, <code>## Routes</code>, and <code>.wit</code><sup class="cite"><a href="#ref-wit">[6]</a></sup> world export.
+              Extends Core Level 2 with indexed <code>buf</code> &amp; cross-package <code>ns::Type</code> types, Wasm <code>## Limits</code> (<code>Profile</code>, <code>Wasm size</code>, <code>Memory</code>, <code>Fuel</code>), BLAKE3-pinned &amp; capability-attenuated <code>## Dependencies</code>, <code>## Includes</code>, <code>## Entrypoint</code>, <code>## Routes</code>, and <code>.wit</code><sup class="cite"><a href="#ref-wit">[6]</a></sup> world export.
             </p>
             <div class="profile-meta">
               Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/wasm.md"><code>profiles/wasm.md</code></a> ·
@@ -400,7 +407,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <span class="profile-badge">verifiedmark-dotnet/0.2</span>
             </div>
             <p>
-              Extends Core Level 1 &amp; Level 2 with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> + <code>decimal.Round</code> via exact Z3 <code>Real</code>, ordinal <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>, and <code>Nullable&lt;T&gt;</code> with path-sensitive dereference safety), checked and <code>bv32</code>/<code>bv64</code> overflow rules, shell capability &amp; ASP.NET Core <code>Auth</code>/<code>Tenant</code> directives, Faultline chaos extensions, and <code>*.g.cs</code> analyzer coverage rules.
+              Extends Core Level 1 &amp; Level 2 with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> + <code>decimal.Round</code> via exact Z3 <code>Real</code>, ordinal <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>, and <code>Nullable&lt;T&gt;</code> with path-sensitive dereference safety), per-slice capability &amp; ASP.NET Core <code>Auth</code>/<code>Tenant</code> directives, Faultline chaos extensions, and <code>*.g.cs</code> analyzer coverage rules.
             </p>
             <div class="profile-meta">
               Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/dotnet.md"><code>profiles/dotnet.md</code></a> ·

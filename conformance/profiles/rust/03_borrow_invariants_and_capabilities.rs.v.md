@@ -1,6 +1,6 @@
 # ledger/ring_buffer
 
-Sample Rust Profile (`verifiedmark-rust/0.1`) specification exercising `&mut` receivers, `## Invariants`, `old(...)`, and `Result<T, E>` return types.
+Sample Rust Profile (`verifiedmark-rust/0.2`) specification exercising `&mut` receivers, `## Invariants`, `old(...)`, and `Result<T, E>` return types.
 
 ## Permissions
 - Only: `pure`
