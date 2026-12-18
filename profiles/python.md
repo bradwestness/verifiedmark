@@ -17,6 +17,32 @@ parameters, and literal defaults. Exact parity includes parameter names,
 kinds, defaults, and the return annotation. A blank example argument cell
 omits a parameter with a default. An explicit `None` supplies a value.
 
+### 1.1 Scalar module bindings
+
+A verified module can bind a scalar with a single assignment to a simple
+module-level name, such as `MAX_UNITS = 10`. The initializer MUST be a literal
+built-in `bool`, `int`, `float`, `str`, `bytes`, or `None`. A leading minus is
+allowed on integer and float literals. A verifier MUST reject computed
+initializers, duplicate definitions, and any mutation or rebinding of these
+module bindings in the checked program.
+
+Reads MUST resolve to the same binding Python selects, including local name
+shadowing. A verifier MUST establish that the binding is initialized before
+its first read. Declare constants used by contract expressions and example
+cells through Core's `## Constants` section.
+
+### 1.2 Postponed annotations
+
+A module MAY use the standalone directive `from __future__ import annotations`
+in Python's future-import position. The same supported source annotation
+grammar and signature parity apply when this directive is present. The
+verifier MUST resolve annotations from the checked source before execution,
+without evaluating annotation expressions or using runtime type-hint
+resolution. Any concrete execution MUST preserve the checked module's
+annotation mode.
+
+### 1.3 Private helpers
+
 A verifier MUST enforce the public interface declared by the specification.
 Functions omitted from the specification are private to the checked module and
 remain subject to the same permissions. A verifier that inlines private Python
@@ -50,6 +76,35 @@ Verifiers MUST prove that an optional value is present on any path that uses
 its payload. They MUST preserve Python's native evaluation semantics for the
 operations they support. Unsupported host constructs remain subject to Core's
 fail-closed rules.
+
+### 2.1 Integer decoding from bytes
+
+The built-in `int.from_bytes(payload, byteorder, *, signed=False)` accepts
+an exact `bytes` payload in the portable profile. Pass the payload using the
+positional argument or the Python keyword `bytes`, and supply `byteorder`
+explicitly as the literal `"big"` or `"little"`. The optional keyword-only
+`signed` argument MUST be a literal `True` or `False` when supplied.
+Argument unpacking and computed byte order or signedness fall outside this
+form. Verification MUST establish that `int` resolves to the built-in.
+
+At each reachable call the verifier MUST prove that the payload has at most
+eight bytes. Decode the first byte as most significant for `"big"` and the
+last byte as most significant for `"little"`. Unsigned decoding interprets
+each byte as an octet. Signed decoding uses two's complement across the
+actual payload width. Either mode returns zero for an empty payload. The
+decoded value MUST satisfy the applicable Core integer limits. See the
+[Python definition of `int.from_bytes`](https://docs.python.org/3/library/stdtypes.html#int.from_bytes).
+
+### 2.2 Record method name resolution
+
+The portable subset excludes private-name mangling and implicit class cells
+inside checked record methods. A verifier MUST reject names, attributes, and
+parameter names starting with two underscores and ending with fewer than
+two underscores in those methods. It MUST also reject `__class__` references
+and any operation that depends on the implicit class cell, such as zero-argument
+`super()`. These restrictions preserve the native binding of every accepted
+reference. See the [Python rules for private names](https://docs.python.org/3/reference/expressions.html#private-name-mangling)
+and [class creation](https://docs.python.org/3/reference/datamodel.html#creating-the-class-object).
 
 ## 3. Capability boundaries
 
