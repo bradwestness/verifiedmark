@@ -30,9 +30,21 @@ PROFILES = {
     "typescript": ("ts", "withinLimit", "i64"),
     "wasm": ("trn", "within_limit", "i64"),
 }
+EXTRA_EXPORTS = {
+    "dotnet": "    public static bool Extra() => false;",
+    "go": "func Extra() bool { return false }",
+    "javascript": "/** @returns {boolean} */\nexport function extra() { return false; }",
+    "python": "def extra() -> bool:\n    return False",
+    "rust": "pub fn extra() -> bool { false }",
+    "typescript": "export function extra(): boolean { return false; }",
+    "wasm": "  (fn extra (params) (eff) (ret bool) (body (ret false)))",
+}
 
 
-def materialize(workspace: Path, profile: str, negative: bool, boundary: int = 7) -> Path:
+def materialize(
+    workspace: Path, profile: str, negative: bool, boundary: int = 7,
+    *, extra_export: bool = False,
+) -> Path:
     suffix, name, argument_type = PROFILES[profile]
     spec = workspace / f"limit.{suffix}.v.md"
     text = (FIXTURE / "limit.v.md").read_text(encoding="utf-8")
@@ -55,6 +67,13 @@ def materialize(workspace: Path, profile: str, negative: bool, boundary: int = 7
         if source.count(inclusive) != 1:
             raise ValueError(f"expected a single boundary comparison in {source_name}")
         source = source.replace(inclusive, exclusive)
+    if extra_export:
+        extra = EXTRA_EXPORTS[profile]
+        if profile in {"dotnet", "wasm"}:
+            closing = "}" if profile == "dotnet" else ")"
+            source = source.rstrip().removesuffix(closing).rstrip() + f"\n{extra}\n{closing}\n"
+        else:
+            source += f"\n{extra}\n"
     (source_dir / source_name).write_text(substitute_boundary(source, boundary), encoding="utf-8")
     if profile == "go":
         (workspace / "go.mod").write_text("module example.com/limit\n\ngo 1.26.0\n", encoding="utf-8")
@@ -89,11 +108,12 @@ def verify(
     append: str = "",
     wrong_example: bool = False,
     missing_import: bool = False,
+    extra_export: bool = False,
     boundary: int = 7,
 ) -> tuple[int, dict]:
     with TemporaryDirectory(prefix=f"verifiedmark-{profile}-") as directory:
         workspace = Path(directory)
-        spec = materialize(workspace, profile, negative, boundary)
+        spec = materialize(workspace, profile, negative, boundary, extra_export=extra_export)
         if wrong_example or missing_import:
             markdown = spec.read_text(encoding="utf-8")
             if wrong_example:
@@ -237,6 +257,7 @@ def probe_fuzz(profile: str, command: list[str], profile_id: str) -> None:
 def probe_gates(profile: str, command: list[str], profile_id: str) -> None:
     _, name, _ = PROFILES[profile]
     cases = (
+        ("unlisted implementation function", {"extra_export": True}),
         ("wrong example row", {"wrong_example": True}),
         ("false simulation property", {
             "append": f"\n#### Simulate (2 seeds, seed_start: 10)\n- `{name}(7) == false`\n",

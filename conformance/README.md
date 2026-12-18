@@ -34,9 +34,10 @@ Other modes are `wasm`, `dotnet`, `python`, `typescript`, and `javascript`.
 The `--wide` check moves the boundary to `9007199254740993` and requires
 that exact signed integer in the counterexample. The fuzz probe prints each verdict and witness for comparison under Core 0.2
 [issue #43](https://github.com/bradwestness/verifiedmark/issues/43). The gate
-probe keeps the implementation and proof unchanged for wrong-example and
-false-simulation cases. It also pairs a failed import with a proof defect to
-observe which gate runs first. The
+probe adds an unlisted function to check spec-driven visibility. It keeps the
+implementation and proof unchanged for wrong-example and false-simulation
+cases and pairs a failed import with a proof defect to observe which gate
+runs first. The
 [release-readiness matrix](https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations)
 records the installed versions and observed results.
 

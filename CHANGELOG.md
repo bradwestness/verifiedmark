@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add an executable Terrane-to-Portafilter fixture that checks proof and
   execution and rejects absent, stale, or mismatched artifact receipts.
 - Add a Go profile vector for a typed nil pointer stored in an error interface.
+- Probe visibility of unlisted native functions and record the installed
+  reference-verifier releases and remaining conformance cases.
 
 ## [0.2.2] - 2026-12-18
 
