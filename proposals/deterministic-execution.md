@@ -72,13 +72,13 @@ binding unless they receive a verified invocation.
 
 Count endpoint samples within the declared run total. The focused Core 0.3
 draft implements the agreed parse rule and fixtures. A single run is valid
-only when it can cover all required endpoints.
-[Core 0.3 fuzz draft](https://github.com/bradwestness/verifiedmark/pull/77) When a generator has two
+only when it can cover all required endpoints. When a generator has two
 distinct endpoints, require at least two runs. Cover each generator dimension
 without taking the Cartesian product of all arguments. Use a deterministic
 schedule that keeps sample identity and replay unambiguous. Existing generator
 domains and contract preconditions still apply. If the declared domain and
 preconditions make required coverage impossible, report that explicitly.
+[Core 0.3 fuzz draft](https://github.com/bradwestness/verifiedmark/pull/77)
 
 Published verifiers currently split three ways. For `int(6..=8)`, a
 property false only at `6` and a property false only at `8` give the
