@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   profile. Add shared executable vectors for these rules.
 - Document [Storeypole](https://storeypole.westness.cc/) for Go and [Portafilter](https://portafilter.westness.cc/) for JavaScript and TypeScript across the site and docs, including their draft profiles and partial Core 0.2 conformance.
 
+### Changed
+- Explain how inconclusive solver outcomes affect negative tests, how concrete
+  examples outside `Given` affect mutation equivalence, and how Oracle clients
+  discover supported optional arguments.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
