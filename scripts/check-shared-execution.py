@@ -221,12 +221,15 @@ def probe_fuzz(profile: str, command: list[str], profile_id: str) -> None:
     """Observe each endpoint separately without resolving Core 0.2's ambiguous case."""
     _, name, _ = PROFILES[profile]
     cases = (
-        ("singleton", "7..=7", "value <= 7"),
-        ("false at lower endpoint", "6..=8", "value == 7"),
-        ("false at upper endpoint", "6..=8", "value <= 8"),
+        ("singleton", 1, "7..=7", "value <= 7"),
+        ("false at lower endpoint", 1, "6..=8", "value == 7"),
+        ("false at upper endpoint", 1, "6..=8", "value <= 8"),
+        ("two passing runs", 2, "6..=8", "value <= 7"),
+        ("two runs, false at lower endpoint", 2, "6..=8", "value == 7"),
+        ("two runs, false at upper endpoint", 2, "6..=8", "value <= 8"),
     )
-    for label, bounds, expected in cases:
-        append = f"\n#### Fuzz (1 runs, `value`: int({bounds}))\n- `{name}(value) == ({expected})`\n"
+    for label, runs, bounds, expected in cases:
+        append = f"\n#### Fuzz ({runs} runs, `value`: int({bounds}))\n- `{name}(value) == ({expected})`\n"
         exit_code, report = verify(profile, command, profile_id, append=append)
         print_probe(label, exit_code, report)
 
