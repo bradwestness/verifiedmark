@@ -1,0 +1,10 @@
+{
+  "profile": "verifiedmark-ts/0.1",
+  "core": "verifiedmark-core/0.2",
+  "fixtures": {
+    "profiles/typescript/optional-counter.ts.v.md": {"stage": "ok", "passed": true},
+    "profiles/typescript/refund.ts.v.md": {"stage": "ok", "passed": true},
+    "profiles/typescript/retry.js.v.md": {"stage": "ok", "passed": true},
+    "profile-invalid/typescript/unguarded.ts.v.md": {"stage": "proof", "passed": false}
+  }
+}

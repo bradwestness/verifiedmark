@@ -13,12 +13,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import verifiedmark  # noqa: E402
-from verifiedmark.parser import PROFILE_IDS, parse_document  # noqa: E402
+from verifiedmark.parser import PROFILE_IDS, infer_profile_from_path, parse_document  # noqa: E402
 from verifiedmark.report import AST_SCHEMA_VERSION, REPORT_SCHEMA_VERSION, VALID_STAGES, validate_report  # noqa: E402
 
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MINOR_VER_RE = re.compile(r"^\d+\.\d+$")
 VALID_STATUSES = {"draft", "frozen"}
+EXECUTABLE_PROFILES = {"go", "python", "typescript"}
 
 
 def check_svg(path: pathlib.Path) -> list[str]:
@@ -214,7 +215,7 @@ def check_profile_verdicts(root: pathlib.Path, profile: str, info: dict) -> list
     fixtures = {
         str(fixture.relative_to(root)): category == "profiles"
         for category in ("profiles", "profile-invalid")
-        for fixture in (root / category / profile).glob(info["suffix"])
+        for fixture in (root / category / profile).glob("*.v.md")
     }
     if fixtures.keys() != verdicts["fixtures"].keys():
         failures.append(f"{path.name}: must name every {profile} profile fixture")
@@ -222,6 +223,9 @@ def check_profile_verdicts(root: pathlib.Path, profile: str, info: dict) -> list
         fixture = (root / name).resolve()
         if name not in fixtures or not fixture.is_relative_to(root) or not fixture.is_file():
             failures.append(f"{path.name}: missing or unsafe conformance vector {name!r}")
+            continue
+        if infer_profile_from_path(name) != profile:
+            failures.append(f"{path.name}: {name!r} does not identify the {profile} profile")
             continue
         stage = expected["stage"]
         passed = fixtures[name]
@@ -296,10 +300,13 @@ def main() -> int:
 
     profile_count = 0
     for profile_name, info in manifest.get("profiles", {}).items():
-        pattern = info.get("suffix", "*.v.md")
-        pfiles = sorted((ROOT / "conformance/profiles" / profile_name).glob(pattern))
+        pfiles = sorted((ROOT / "conformance/profiles" / profile_name).glob("*.v.md"))
         if not pfiles:
-            failures.append(f"missing conformance fixtures for profile '{profile_name}' ({pattern})")
+            failures.append(f"missing conformance fixtures for profile '{profile_name}'")
+        profile_count += len(pfiles)
+        if profile_name in EXECUTABLE_PROFILES:
+            failures.extend(check_profile_verdicts(ROOT / "conformance", profile_name, info))
+            continue
         for path in pfiles:
             res = parse_document(
                 path.read_text(encoding="utf-8"),
@@ -309,11 +316,6 @@ def main() -> int:
             if not res.passed:
                 msgs = "; ".join(d.message for d in res.diagnostics)
                 failures.append(f"profile fixture failed ({path.relative_to(ROOT)}): {msgs}")
-            profile_count += 1
-
-    for profile_name in ("python", "go"):
-        if info := manifest.get("profiles", {}).get(profile_name):
-            failures.extend(check_profile_verdicts(ROOT / "conformance", profile_name, info))
 
     if failures:
         for msg in failures:

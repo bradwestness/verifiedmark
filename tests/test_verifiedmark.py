@@ -165,7 +165,13 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 29)
+        expected = sum(
+            1
+            for directory in ("valid", "profiles")
+            for path in (ROOT / "conformance" / directory).rglob("*.v.md")
+            if path.is_file()
+        )
+        self.assertEqual(report["summary"]["specs_checked"], expected)
         self.assertEqual(report["tool"]["version"], __version__)
 
         wasm_out = io.StringIO()

@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Add a Python short-circuit optional guard and a checked JavaScript pair to
+  the profile conformance corpus. Record TypeScript and JavaScript execution
+  verdicts in the same format as the Go and Python vectors.
 - Propose the draft TypeScript profile and add paired execution fixtures for Portafilter.
 - Draft `verifiedmark-go/0.1` for Core `verifiedmark-core/0.2`. Define Go source binding, fixed-width values, error returns, and mutable receivers. Add executable Go vectors and reference CLI detection for `*.go.v.md`.
 

@@ -78,16 +78,16 @@ The spec may assert the observed method and text body. Seeded cases must
 isolate the port state per run and support deterministic replay.
 
 Record and byte cases use the Core table syntax. For a present optional
-record, use `Some(Name { field: value })`. For a byte file fixture, `@file(...)`
-uses the exact bytes of a workspace-confined regular file. An interaction
+record, use `Some(Name { field: value })`. Byte file fixtures use Core §8.2's
+spec-local `@file(...)` rule and read the exact bytes of the referenced regular
+file. An interaction
 sequence can use explicit `participant Alias as workspace/module` bindings
 for checked modules. An otherwise unbound single receiver addresses the
 local module, subject to Core sequence participant binding review.
 
 ## 4. Conformance vectors
 
-The draft [profile vectors](../conformance/README.md) cover portable BigInt
-arithmetic, immutable optional returns, and guarded payload access. Both
-structural and execution verdicts are recorded because implementations need
-real TypeScript source and a proof engine to check the execution vectors.
-Unknown and unsupported rules fail explicitly under Core.
+The draft [profile vectors](../conformance/README.md#typescript-profile) cover
+portable BigInt arithmetic, immutable optional returns, guarded payload access,
+and signatures in checked JavaScript. The reference checker validates structure.
+The execution verdicts also require the paired source and a proof engine.
