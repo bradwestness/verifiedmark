@@ -10,12 +10,52 @@
       "stage": "ok",
       "passed": true
     },
+    "profiles/python/03_source_literals.py.v.md": {
+      "stage": "ok",
+      "passed": true
+    },
+    "profiles/python/04_decode_bytes.py.v.md": {
+      "stage": "ok",
+      "passed": true
+    },
+    "profiles/python/05_eight_byte_word.py.v.md": {
+      "stage": "ok",
+      "passed": true
+    },
     "profile-invalid/python/01_missing_annotation.py.v.md": {
       "stage": "parse",
       "passed": false
     },
     "profile-invalid/python/02_wrong_return.py.v.md": {
       "stage": "proof",
+      "passed": false
+    },
+    "profile-invalid/python/03_computed_literal.py.v.md": {
+      "stage": "capabilities",
+      "passed": false
+    },
+    "profile-invalid/python/04_rebound_literal.py.v.md": {
+      "stage": "check",
+      "passed": false
+    },
+    "profile-invalid/python/05_postponed_expression.py.v.md": {
+      "stage": "check",
+      "passed": false
+    },
+    "profile-invalid/python/06_unbounded_decode.py.v.md": {
+      "stage": "proof",
+      "passed": false
+    },
+    "profile-invalid/python/07_dynamic_byte_order.py.v.md": {
+      "stage": "check",
+      "passed": false
+    },
+    "profile-invalid/python/08_mangled_name.py.v.md": {
+      "stage": "capabilities",
+      "passed": false
+    },
+    "profile-invalid/python/09_class_cell.py.v.md": {
+      "stage": "capabilities",
       "passed": false
     }
   }
