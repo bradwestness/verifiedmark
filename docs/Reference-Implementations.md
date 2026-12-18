@@ -20,29 +20,33 @@ includes the frozen Python profile. `v0.2.2` adds shared execution fixtures
 for Core `verifiedmark-core/0.2` and report `verifiedmark-report/0.2`. It also
 includes snapshots of the Go and TypeScript drafts with their executable
 vectors. Those profiles remain drafts. Pin the fixture tag or exact commit
-separately from each tool release. [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
+separately from each tool release. VerifiedMark `v0.2.3` tags the expanded
+fixture corpus with the two Go typed-nil cases, wide integers, stage and
+visibility probes, and the executable Wasm-to-TypeScript pair.
+[Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
 
 The tags and distribution links below are a snapshot as of 2026-12-18. The
-evidence column describes the verifier's checks and documented coverage. Each
-full-conformance claim needs evidence for the installed tool version against
-the relevant Core and profile revisions.
+coverage is partial for every verifier. The native tool releases have
+independent SemVer versions. The profile IDs, schema IDs, and fixture
+revisions below describe what those releases were checked against.
 
 | Profile / verifier | Tool tag and distribution | Available evidence | Work toward a fully conformant reference release |
 | --- | --- | --- | --- |
 | Wasm / Terrane | [`v0.2.0` GitHub release](https://github.com/bradwestness/terrane/releases/tag/v0.2.0) | The test suite exercises Core and Wasm parser fixtures, JSON reports, selected Z3 and execution cases, and both native and self-hosted paths. [Conformance tests](https://github.com/bradwestness/terrane/blob/main/crates/terrane/tests/verifiedmark_conformance.rs) | Account for each mandatory gate on the designated reference CLI. Verify invocation fuel across host page sizes for the next Wasm draft and smoke-test solver discovery for the native CLI in supported installations. |
-| .NET / Floorplan | [`v0.5.0`](https://github.com/bradwestness/Floorplan/tree/v0.5.0) · [NuGet](https://www.nuget.org/packages/Floorplan.Tool/0.5.0) | The vendored Core and .NET Markdown fixtures match `v0.2.0`. The frozen reference validates the report emitted when Floorplan verifies its samples. Floorplan documents Core and .NET conformance. [Fixtures](https://github.com/bradwestness/Floorplan/tree/main/tests/Floorplan.Tests/Conformance) · [Coverage claim](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md#verifiedmark-conformance-status) | Identify runnable evidence for each mandatory gate, including the native bindings and fault behavior promised by the .NET profile. |
-| Rust / Plimsoll | [`v0.2.0`](https://github.com/bradwestness/plimsoll/tree/v0.2.0) · [crates.io](https://crates.io/crates/cargo-plimsoll/0.2.0) | CI checks the pinned Core and Rust parser fixtures and report classifications. Plimsoll has analyzer and proof tests, native tests, and executable examples. [Conformance tests](https://github.com/bradwestness/plimsoll/blob/main/crates/plimsoll-core/tests/verifiedmark_conformance.rs) | Verify cross-profile receipt consumption end to end. Exercise the Rust-specific guarantees through the Cargo entry point, including portable pointer widths, mutable borrows, and panic-freedom. [Plimsoll roadmap](https://github.com/bradwestness/plimsoll/blob/main/ROADMAP.md) |
-| Python / Antivenin | [`v0.1.2` GitHub release](https://github.com/bradwestness/antivenin/releases/tag/v0.1.2) · [PyPI](https://pypi.org/project/antivenin/0.1.2/) | The release audit passed 44 Core/report checks, 15 Python runtime vectors, and 24 Antivenin conformance specs. The public wheel passed the shared proof and examples. [Audit](https://github.com/bradwestness/antivenin/blob/v0.1.2/CONFORMANCE.md) | Reproduce the old Z3 timeout independently of current releases and extend the common execution evidence. [Antivenin #25](https://github.com/bradwestness/antivenin/issues/25) |
-| Go / Storeypole | [`v0.1.1` GitHub release](https://github.com/bradwestness/storeypole/releases/tag/v0.1.1) · [Go module](https://pkg.go.dev/github.com/bradwestness/storeypole@v0.1.1/cmd/storeypole) | Partial Core execution coverage. CI checks six shared Go draft verdicts and the common proof and example boundary. [Coverage and gaps](https://github.com/bradwestness/storeypole/blob/v0.1.1/CONFORMANCE.md) | Close the declared type and capability gaps, exercise the supported interop boundary, and agree on the profile's native Go subset before freezing it. Preserve normal Go packages and generated native tests. |
-| TypeScript and JavaScript / Portafilter | [`v0.1.1` GitHub release](https://github.com/bradwestness/portafilter/releases/tag/v0.1.1) · [JSR](https://jsr.io/@bradwestness/portafilter@0.1.1) | Partial Core execution coverage. CI checks four JS/TS draft verdicts and the common signed 64-bit proof and example boundary in both languages. [Coverage by Core section](https://github.com/bradwestness/portafilter/blob/v0.1.1/docs/core-conformance.md) | Complete required gate ordering, mutable state and collection proofs, portable integer simulations, and effectful sequences and native suites. Freeze the draft after both languages cover the specified behavior. Keep React, Vue, and bundler adapters independent of mandatory Core gates. |
+| .NET / Floorplan | [`v0.5.2` GitHub release](https://github.com/bradwestness/Floorplan/releases/tag/v0.5.2) · [NuGet](https://www.nuget.org/packages/Floorplan.Tool/0.5.2) | The installed tool passes the shared proof and examples and stops at a failed import before proof or execution. CI matches vendored Core and .NET fixtures and validates emitted reports. [Coverage](https://github.com/bradwestness/Floorplan/blob/v0.5.2/docs/Spec-Format.md#verifiedmark-conformance-status) | Check visibility for public methods on a spec-bound type. Exercise the .NET native bindings, modeled faults, and `Expect Failure` through the verifier. |
+| Rust / Plimsoll | [`v0.3.0` GitHub release](https://github.com/bradwestness/plimsoll/releases/tag/v0.3.0) · [crates.io](https://crates.io/crates/cargo-plimsoll/0.3.0) | The installed Cargo subcommand passed the shared boundary proofs and examples and rejected a wrong table row. CI covers the pinned structural corpus, reports, and Rust native tests. [Conformance tests](https://github.com/bradwestness/plimsoll/blob/v0.3.0/crates/plimsoll-core/tests/verifiedmark_conformance.rs) | Exercise file-backed cases, foreign receipts, portable pointer widths, mutable borrows, and panic-freedom through the Cargo entry point. [Plimsoll roadmap](https://github.com/bradwestness/plimsoll/blob/v0.3.0/ROADMAP.md) |
+| Python / Antivenin | [`v0.1.2` GitHub release](https://github.com/bradwestness/antivenin/releases/tag/v0.1.2) · [PyPI](https://pypi.org/project/antivenin/0.1.2/) | The release audit passed 44 Core/report checks, 15 Python runtime vectors, and 24 Antivenin conformance specs. The public wheel passed the shared proof and examples. [Audit](https://github.com/bradwestness/antivenin/blob/v0.1.2/CONFORMANCE.md) | The filesystem key fixture in Antivenin #25 still times out on Z3 4.13.3. It passes on Z3 5.5.0. Extend the shared runtime evidence. [Antivenin #25](https://github.com/bradwestness/antivenin/issues/25) |
+| Go / Storeypole | [`v0.1.2` GitHub release](https://github.com/bradwestness/storeypole/releases/tag/v0.1.2) · [Go module](https://pkg.go.dev/github.com/bradwestness/storeypole@v0.1.2/cmd/storeypole) | CI and the public Go module pass eight Go draft verdicts. The new pair checks that boxing a typed nil pointer preserves its dynamic type and refutes a collapsed error with input `0`. [Coverage and gaps](https://github.com/bradwestness/storeypole/blob/v0.1.2/CONFORMANCE.md) | Close the declared type and capability gaps, exercise the supported interop boundary, and agree on the profile's native Go subset before freezing it. Preserve normal Go packages and generated native tests. |
+| TypeScript and JavaScript / Portafilter | [`v0.1.2` GitHub release](https://github.com/bradwestness/portafilter/releases/tag/v0.1.2) · [JSR](https://jsr.io/@bradwestness/portafilter@0.1.2) | CI checks four JS/TS draft verdicts. The installed package proves and executes the common signed 64-bit boundary in both languages. Checked JavaScript accepts shebangs and reports type errors on the original source lines. [Coverage by Core section](https://github.com/bradwestness/portafilter/blob/v0.1.2/docs/core-conformance.md) | Complete required gate ordering, mutable state and collection proofs, portable integer simulations, and effectful sequences and native suites. Freeze the draft after both languages cover the specified behavior. Keep React, Vue, and bundler adapters independent of mandatory Core gates. |
 
 ## Shared execution evidence
 
 The shared `inclusive-limit` pair proves a signed 64-bit predicate and runs
 three examples bracketing the boundary. The runner then changes `<=` to `<`
 in the native implementation. It requires a `proof` failure with the exact
-counterexample `value = 7` and validates both reports. The runner calls each
-tool's normal CLI. See the [corpus instructions](https://github.com/bradwestness/verifiedmark/blob/main/conformance/README.md#shared-execution).
+counterexample `value = 7` and validates both reports. The `--wide` variant checks the same
+guarantees at `9007199254740993`, including exact report serialization. The
+runner calls each tool's normal CLI. See the [corpus instructions](https://github.com/bradwestness/verifiedmark/blob/main/conformance/README.md#shared-execution).
 
 All rows below use Core `verifiedmark-core/0.2` and report
 `verifiedmark-report/0.2`. The CI links identify the source runs checked in the
@@ -54,22 +58,26 @@ Core and report schema 0.2 were frozen at VerifiedMark
 was frozen at `v0.2.1` (`ef0fb66ac2f5dcb33b581234308dc67863c8e2b4`).
 The coordinated CI checks use the shared fixture revision
 `v0.2.2` (`440f4bcf4ec22079a4be5d0c66dba755922cddc6`), including the
-Python, Go, and JS/TS verdict vectors.
+Python, Go, and JS/TS verdict vectors. Storeypole 0.1.2 additionally uses
+`d0d0dbad4383f195e6b1af2a528d5d14f0034af2`, which adds two typed-nil verdicts
+to the Go draft corpus. The installed release audit uses that same commit's
+runner for the wide boundary and Wasm-to-TypeScript case. The gate probes in
+this checkout also check spec-driven visibility.
 
-| Profile ID | Structural checks on source | Report checks | Shared case on the installed CLI | CI evidence |
+| Profile ID | Structural checks on source | Report checks | Boundary and wide cases on the installed CLI | CI evidence |
 | --- | --- | --- | --- | --- |
 | `verifiedmark-wasm/0.2` | Frozen Core and Wasm fixtures | Frozen report corpus and the emitted reports | Pass | [Terrane](https://github.com/bradwestness/terrane/actions/runs/50383653686) |
-| `verifiedmark-dotnet/0.2` | Frozen Core and .NET fixtures | Frozen reference and the emitted reports | Pass | [Floorplan](https://github.com/bradwestness/Floorplan/actions/runs/50382716234) |
-| `verifiedmark-rust/0.2` | Frozen Core and Rust fixtures | Frozen report fixtures and the emitted reports | Pass | [Plimsoll](https://github.com/bradwestness/plimsoll/actions/runs/50381266761) |
+| `verifiedmark-dotnet/0.2` | Frozen Core and .NET fixtures | Frozen reference and the emitted reports | Pass | [Floorplan](https://github.com/bradwestness/Floorplan/actions/runs/50392019843) |
+| `verifiedmark-rust/0.2` | Frozen Core and Rust fixtures | Frozen report fixtures and the emitted reports | Pass | [Plimsoll](https://github.com/bradwestness/plimsoll/actions/runs/50388802284) |
 | `verifiedmark-python/0.1` | Frozen Core and Python profile vectors | Frozen report fixtures and the emitted reports | Pass | [Antivenin](https://github.com/bradwestness/antivenin/actions/runs/50386889976) |
-| `verifiedmark-go/0.1` draft | Frozen Core and pinned Go draft vectors | Frozen reference and the emitted reports | Pass | [Storeypole](https://github.com/bradwestness/storeypole/actions/runs/50386907850) |
-| `verifiedmark-ts/0.1` draft | Frozen Core and pinned JS/TS draft vectors | Frozen reference and the emitted reports | TypeScript and checked JavaScript pass. | [Portafilter](https://github.com/bradwestness/portafilter/actions/runs/50387441803) |
+| `verifiedmark-go/0.1` draft | Frozen Core and pinned Go draft vectors | Frozen reference and the emitted reports | Pass | [Storeypole](https://github.com/bradwestness/storeypole/actions/runs/50392100585) |
+| `verifiedmark-ts/0.1` draft | Frozen Core and pinned JS/TS draft vectors | Frozen reference and the emitted reports | TypeScript and checked JavaScript pass. | [Portafilter](https://github.com/bradwestness/portafilter/actions/runs/50393535493) |
 
 ### Mandatory coverage still to establish across all six verifiers
 
 | Core area | Shared evidence or reproducible case to establish |
 | --- | --- |
-| §§2–3, 12 | Run the frozen structural corpus, then present one valid paired module with an undeclared export and a separate module with both a missing dependency and a false contract. Check that the export is rejected and dependency resolution stops the latter at `dependencies`. |
+| §§2–3, 12 | Run the frozen structural corpus, then add an unlisted function and check that a verified caller cannot use it. Add a separate module with both a missing dependency and a false contract. Dependency resolution must stop that module at `dependencies`. |
 | §4 | Pair a pure spec with an implementation that calls a filesystem port. Separately give a child manifest a capability that its parent removes. Require rejection at the prescribed gate in each independent case. |
 | §§5–7 | Use `inclusive-limit` for signed comparisons and counterexamples. Add checked overflow at the signed boundary, a mutable record whose invariant breaks after a call, and an execution that exceeds a declared profile ceiling. |
 | §8 | Use the three `inclusive-limit` examples and `--probe-fuzz`. Exercise a replay divergence, an unexpected virtual HTTP method or body, and a mismatch on a concrete file-backed example. Check stage and replay inputs. |
@@ -82,20 +90,47 @@ Budget checks require an applicable profile ceiling. Native bindings, type
 mappings, and host ports need profile-specific pairs as well. The verifier
 notes in the release table track these separately.
 
+### Profile-specific cases still to establish
+
+Run these pairs through the installed verifier as part of any full claim.
+For a failing case, assert the gate and the required witness as well as the
+exit code.
+
+| Profile | Reproducible case or fixture to add |
+| --- | --- |
+| Wasm | Use a verified foreign producer as a Terrane dependency. Replace its artifact with another Wasm module with the same ABI. The current consumer rejects at `dependencies` even when the producer is valid. Exercise a `.wit` aggregate binding and a declared invocation budget. |
+| .NET | Add `public static bool Extra() => false;` to the class bound to the shared limit spec. The installed CLI accepts the class even though the method is absent from `## Behavior`. Supply the same declared fault through the Roslyn-hosted runner in two fresh processes and compare replay. Run a matching and a mismatched `Expect Failure` through `dotnet fp verify`. |
+| Rust | Adapt the existing example to use a relative file-backed cell and wrong expected bytes. Run under Cargo. Exercise one mutable borrow with a deliberately broken frame condition and repeat the native integer boundary with 32-bit and 64-bit targets. |
+| Python | Run the `available.py.v.md` filesystem-key fixture from Antivenin #25 against Z3 4.13.3 and 5.5.0. Record the exact solver and proof outcome. [Reproduction](https://github.com/bradwestness/antivenin/issues/25) |
+| Go | Exercise the three return pairs `(n, nil)`, `(n, (*E)(nil))`, and `(n, &E{})` across a separately verified package boundary. Check that the caller can rely only on the imported verification contract. Exercise remaining host bindings using the profile's capability policy. |
+| TypeScript and JavaScript | Run the same signed 64-bit `Simulate` block through both suffixes. A false property at input `7` must report `simulate` with replay seed `10`. Run an effectful sequence with the same binding policy and assertions as its native suite. |
+
 ### Concrete gate probes
 
 Run `scripts/check-shared-execution.py --probe-gates PROFILE COMMAND verify --json`
-to compare execution failures while keeping the underlying implementation
-fixed. A wrong table row expects `false` for input `7`. The simulation
-checks the same false assertion with replay seed `10`. A third case supplies
-a missing foreign import and the off-by-one source together to check that the
-dependency gate runs before proof.
+to compare visibility, execution failures, and gate ordering. One case adds
+a function absent from `## Behavior`. A wrong table row expects `false`
+for input `7`. The simulation checks the same false assertion with replay
+seed `10`. The dependency case combines a missing foreign import with the
+off-by-one source.
 
 | Case | Observed release behavior | Gap to close |
 | --- | --- | --- |
-| Wrong example | Terrane, Floorplan, Antivenin, Storeypole, and Portafilter reported `scenario`. Plimsoll 0.2.0 reported `ok` and counted three parsed rows. | The replay witness and concrete inputs must come from actual execution. Terrane 0.2.0 omitted the wrong row's witness. |
+| Unlisted implementation function | Storeypole, Plimsoll, and Portafilter reject an additional native export at `export`. Antivenin accepts the private helper and rejects a verified caller at `dependencies`. Terrane accepts the helper and excludes it from a spec-bound Wasm build. Floorplan accepts an extra `public` method on the spec-bound class. | Enforce Floorplan's verified public API boundary. Keep the native helper behavior in the other profiles. |
+| Wrong example | Terrane, Floorplan, Antivenin, Storeypole, and Portafilter reported `scenario`. Plimsoll 0.2.0 reported `ok` and counted three parsed rows. Plimsoll 0.3.0 now fails at `scenario` with the input and seed. | The replay witness and concrete inputs must come from actual execution. Terrane 0.2.0 omitted the wrong row's witness. |
 | False integer simulation | Terrane, Floorplan, Plimsoll, Antivenin, and Storeypole reported `simulate` with seed `10`. Portafilter rejected the portable BigInt contract's simulation block at `parse`. | Run checked JavaScript and TypeScript simulations with portable integers. The pure Number/boolean path already implements simulation. |
-| Failed import before proof | All six reported `dependencies` on the missing import. | The failing import only checks gate ordering. Terrane reports that `## Imports` verification is unsupported. A positive verified import and separate stale-evidence cases are still needed. |
+| Failed import before proof | All six reported `dependencies`. Floorplan 0.5.1 also reported proof and scenario failures. Floorplan 0.5.2 reports only the dependency failure and runs zero proofs and examples for that spec. | Terrane reports that `## Imports` verification is unsupported when it is the consumer. The Wasm-to-TypeScript probe exercises a positive executable import and separates receipt and artifact failures. |
+
+### Executable Wasm to TypeScript import
+
+The shared federation case uses Terrane's CLI to prove the Wasm producer
+and compile its source. A test orchestrator supplies digests for the checked
+spec and emitted artifact. Portafilter proves the TypeScript consumer and
+executes its call with a signed integer above `2^53`. It rejects a missing
+receipt, changed spec bytes, and an artifact substitute at `dependencies`.
+This exercises one import-free ABI and the current Portafilter report
+extension. Effective-policy evidence and native mappings for the remaining
+profile pairs are still open. [Federation fixture](https://github.com/bradwestness/verifiedmark/tree/main/conformance/execution/wasm-to-typescript)
 
 ### One-run fuzz endpoint behavior
 
@@ -108,8 +143,14 @@ endpoint and miss the upper one. Terrane reports the detected failure at
 `tool` with an SMT witness. Floorplan and Plimsoll use `scenario` with a fuzz
 seed and input. Antivenin and Storeypole detect both endpoints and report
 each failure at `scenario`. Portafilter rejects the varying range at `parse`.
-The next-Core proposal counts required endpoint calls within the declared
-total and would reject this varying one-run range. [VerifiedMark #43](https://github.com/bradwestness/verifiedmark/issues/43) · [Draft PR #72](https://github.com/bradwestness/verifiedmark/pull/72)
+The Core 0.3 draft counts required endpoint calls within the declared total
+and rejects this varying one-run range. [Core 0.3 fuzz draft](https://github.com/bradwestness/verifiedmark/pull/77) · [VerifiedMark #43](https://github.com/bradwestness/verifiedmark/issues/43) · [Draft PR #72](https://github.com/bradwestness/verifiedmark/pull/72)
+
+With two declared runs, all six release candidates detect each endpoint
+failure at `scenario` and include a replay seed and the concrete input (`6`
+or `8`). Five tools report two runs for the passing case. Terrane includes
+these invocations in its example count. The separate Core 0.3 draft fixtures
+check the new parse rule.
 
 ## Coordinating tags
 

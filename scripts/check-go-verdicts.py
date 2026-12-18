@@ -8,9 +8,14 @@ import json
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
-CORPUS = pathlib.Path(__file__).resolve().parents[1] / "conformance"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CORPUS = ROOT / "conformance"
+sys.path.insert(0, str(ROOT / "src"))
+
+from verifiedmark import validate_report  # noqa: E402
 
 
 def main() -> int:
@@ -43,13 +48,28 @@ def main() -> int:
             failures += 1
             continue
         actual = {key: report.get(key) for key in ("passed", "stage")}
+        wanted = {key: expected[key] for key in actual}
         expected_exit = 0 if expected["passed"] else 1
-        if actual != expected or result.returncode != expected_exit:
-            print(f"FAIL {name}: expected {expected}, got {actual} (exit {result.returncode})")
+        if actual != wanted or result.returncode != expected_exit:
+            print(f"FAIL {name}: expected {wanted}, got {actual} (exit {result.returncode})")
             print(report.get("message", ""))
             failures += 1
-        else:
-            print(f"ok {name}: {actual['stage']}")
+            continue
+        errors = validate_report(report)
+        if errors:
+            print(f"FAIL {name}: {'; '.join(errors)}")
+            failures += 1
+            continue
+        witness = expected.get("witness")
+        if witness and not any(
+            diagnostic["stage"] == expected["stage"]
+            and all(diagnostic.get("witness", {}).get(key) == value for key, value in witness.items())
+            for diagnostic in report["diagnostics"]
+        ):
+            print(f"FAIL {name}: expected witness {witness}")
+            failures += 1
+            continue
+        print(f"ok {name}: {actual['stage']}")
     return int(failures > 0)
 
 

@@ -84,7 +84,7 @@ def build_report(
     specs_checked: int,
     profile: str = "verifiedmark-core/0.2",
     tool_name: str = "verifiedmark",
-    tool_version: str = "0.2.2",
+    tool_version: str = "0.2.3",
     examples_checked: int = 0,
     state_machines_verified: int = 0,
 ) -> dict[str, Any]:
