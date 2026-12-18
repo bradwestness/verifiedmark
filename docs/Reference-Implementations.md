@@ -30,9 +30,9 @@ the relevant Core and profile revisions.
 | Profile / verifier | Tool tag and distribution | Available evidence | Work toward a fully conformant reference release |
 | --- | --- | --- | --- |
 | Wasm / Terrane | [`v0.2.0` GitHub release](https://github.com/bradwestness/terrane/releases/tag/v0.2.0) | The test suite exercises Core and Wasm parser fixtures, JSON reports, selected Z3 and execution cases, and both native and self-hosted paths. [Conformance tests](https://github.com/bradwestness/terrane/blob/main/crates/terrane/tests/verifiedmark_conformance.rs) | Account for each mandatory gate on the designated reference CLI. Verify invocation fuel across host page sizes for the next Wasm draft and smoke-test solver discovery for the native CLI in supported installations. |
-| .NET / Floorplan | [`v0.5.0`](https://github.com/bradwestness/Floorplan/tree/v0.5.0) · [NuGet](https://www.nuget.org/packages/Floorplan.Tool/0.5.0) | The vendored Core and .NET Markdown fixtures match `v0.2.0`. The frozen reference validates the report emitted when Floorplan verifies its samples. Floorplan documents Core and .NET conformance. [Fixtures](https://github.com/bradwestness/Floorplan/tree/main/tests/Floorplan.Tests/Conformance) · [Coverage claim](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md#verifiedmark-conformance-status) | Identify runnable evidence for each mandatory gate, including the native bindings and fault behavior promised by the .NET profile. |
-| Rust / Plimsoll | [`v0.2.0`](https://github.com/bradwestness/plimsoll/tree/v0.2.0) · [crates.io](https://crates.io/crates/cargo-plimsoll/0.2.0) | CI checks the pinned Core and Rust parser fixtures and report classifications. Plimsoll has analyzer and proof tests, native tests, and executable examples. [Conformance tests](https://github.com/bradwestness/plimsoll/blob/main/crates/plimsoll-core/tests/verifiedmark_conformance.rs) | Verify cross-profile receipt consumption end to end. Exercise the Rust-specific guarantees through the Cargo entry point, including portable pointer widths, mutable borrows, and panic-freedom. [Plimsoll roadmap](https://github.com/bradwestness/plimsoll/blob/main/ROADMAP.md) |
-| Python / Antivenin | [`v0.1.2` GitHub release](https://github.com/bradwestness/antivenin/releases/tag/v0.1.2) · [PyPI](https://pypi.org/project/antivenin/0.1.2/) | The release audit passed 44 Core/report checks, 15 Python runtime vectors, and 24 Antivenin conformance specs. The public wheel passed the shared proof and examples. [Audit](https://github.com/bradwestness/antivenin/blob/v0.1.2/CONFORMANCE.md) | Reproduce the old Z3 timeout independently of current releases and extend the common execution evidence. [Antivenin #25](https://github.com/bradwestness/antivenin/issues/25) |
+| .NET / Floorplan | [`v0.5.1` GitHub release](https://github.com/bradwestness/Floorplan/releases/tag/v0.5.1) · [NuGet](https://www.nuget.org/packages/Floorplan.Tool/0.5.1) | The installed tool passed the shared boundary proofs and examples. CI matches vendored Core and .NET fixtures and validates emitted reports. [Coverage](https://github.com/bradwestness/Floorplan/blob/v0.5.1/docs/Spec-Format.md#verifiedmark-conformance-status) | Verify the .NET native bindings and fault behavior end to end. The missing-import probe found that this release proceeds to proof and concrete examples after the failed dependency. |
+| Rust / Plimsoll | [`v0.3.0` GitHub release](https://github.com/bradwestness/plimsoll/releases/tag/v0.3.0) · [crates.io](https://crates.io/crates/cargo-plimsoll/0.3.0) | The installed Cargo subcommand passed the shared boundary proofs and examples and rejected a wrong table row. CI covers the pinned structural corpus, reports, and Rust native tests. [Conformance tests](https://github.com/bradwestness/plimsoll/blob/v0.3.0/crates/plimsoll-core/tests/verifiedmark_conformance.rs) | Exercise file-backed cases, foreign receipts, portable pointer widths, mutable borrows, and panic-freedom through the Cargo entry point. [Plimsoll roadmap](https://github.com/bradwestness/plimsoll/blob/v0.3.0/ROADMAP.md) |
+| Python / Antivenin | [`v0.1.2` GitHub release](https://github.com/bradwestness/antivenin/releases/tag/v0.1.2) · [PyPI](https://pypi.org/project/antivenin/0.1.2/) | The release audit passed 44 Core/report checks, 15 Python runtime vectors, and 24 Antivenin conformance specs. The public wheel passed the shared proof and examples. [Audit](https://github.com/bradwestness/antivenin/blob/v0.1.2/CONFORMANCE.md) | The filesystem key fixture in Antivenin #25 still times out on Z3 4.13.3. It passes on Z3 5.5.0. Extend the shared runtime evidence. [Antivenin #25](https://github.com/bradwestness/antivenin/issues/25) |
 | Go / Storeypole | [`v0.1.1` GitHub release](https://github.com/bradwestness/storeypole/releases/tag/v0.1.1) · [Go module](https://pkg.go.dev/github.com/bradwestness/storeypole@v0.1.1/cmd/storeypole) | Partial Core execution coverage. CI checks six shared Go draft verdicts and the common proof and example boundary. [Coverage and gaps](https://github.com/bradwestness/storeypole/blob/v0.1.1/CONFORMANCE.md) | Close the declared type and capability gaps, exercise the supported interop boundary, and agree on the profile's native Go subset before freezing it. Preserve normal Go packages and generated native tests. |
 | TypeScript and JavaScript / Portafilter | [`v0.1.1` GitHub release](https://github.com/bradwestness/portafilter/releases/tag/v0.1.1) · [JSR](https://jsr.io/@bradwestness/portafilter@0.1.1) | Partial Core execution coverage. CI checks four JS/TS draft verdicts and the common signed 64-bit proof and example boundary in both languages. [Coverage by Core section](https://github.com/bradwestness/portafilter/blob/v0.1.1/docs/core-conformance.md) | Complete required gate ordering, mutable state and collection proofs, portable integer simulations, and effectful sequences and native suites. Freeze the draft after both languages cover the specified behavior. Keep React, Vue, and bundler adapters independent of mandatory Core gates. |
 
@@ -41,8 +41,9 @@ the relevant Core and profile revisions.
 The shared `inclusive-limit` pair proves a signed 64-bit predicate and runs
 three examples bracketing the boundary. The runner then changes `<=` to `<`
 in the native implementation. It requires a `proof` failure with the exact
-counterexample `value = 7` and validates both reports. The runner calls each
-tool's normal CLI. See the [corpus instructions](https://github.com/bradwestness/verifiedmark/blob/main/conformance/README.md#shared-execution).
+counterexample `value = 7` and validates both reports. The `--wide` variant checks the same
+guarantees at `9007199254740993`, including exact report serialization. The
+runner calls each tool's normal CLI. See the [corpus instructions](https://github.com/bradwestness/verifiedmark/blob/main/conformance/README.md#shared-execution).
 
 All rows below use Core `verifiedmark-core/0.2` and report
 `verifiedmark-report/0.2`. The CI links identify the source runs checked in the
@@ -59,8 +60,8 @@ Python, Go, and JS/TS verdict vectors.
 | Profile ID | Structural checks on source | Report checks | Shared case on the installed CLI | CI evidence |
 | --- | --- | --- | --- | --- |
 | `verifiedmark-wasm/0.2` | Frozen Core and Wasm fixtures | Frozen report corpus and the emitted reports | Pass | [Terrane](https://github.com/bradwestness/terrane/actions/runs/50383653686) |
-| `verifiedmark-dotnet/0.2` | Frozen Core and .NET fixtures | Frozen reference and the emitted reports | Pass | [Floorplan](https://github.com/bradwestness/Floorplan/actions/runs/50382716234) |
-| `verifiedmark-rust/0.2` | Frozen Core and Rust fixtures | Frozen report fixtures and the emitted reports | Pass | [Plimsoll](https://github.com/bradwestness/plimsoll/actions/runs/50381266761) |
+| `verifiedmark-dotnet/0.2` | Frozen Core and .NET fixtures | Frozen reference and the emitted reports | Pass | [Floorplan](https://github.com/bradwestness/Floorplan/actions/runs/50388063116) |
+| `verifiedmark-rust/0.2` | Frozen Core and Rust fixtures | Frozen report fixtures and the emitted reports | Pass | [Plimsoll](https://github.com/bradwestness/plimsoll/actions/runs/50388802284) |
 | `verifiedmark-python/0.1` | Frozen Core and Python profile vectors | Frozen report fixtures and the emitted reports | Pass | [Antivenin](https://github.com/bradwestness/antivenin/actions/runs/50386889976) |
 | `verifiedmark-go/0.1` draft | Frozen Core and pinned Go draft vectors | Frozen reference and the emitted reports | Pass | [Storeypole](https://github.com/bradwestness/storeypole/actions/runs/50386907850) |
 | `verifiedmark-ts/0.1` draft | Frozen Core and pinned JS/TS draft vectors | Frozen reference and the emitted reports | TypeScript and checked JavaScript pass. | [Portafilter](https://github.com/bradwestness/portafilter/actions/runs/50387441803) |
@@ -93,9 +94,20 @@ dependency gate runs before proof.
 
 | Case | Observed release behavior | Gap to close |
 | --- | --- | --- |
-| Wrong example | Terrane, Floorplan, Antivenin, Storeypole, and Portafilter reported `scenario`. Plimsoll 0.2.0 reported `ok` and counted three parsed rows. | The replay witness and concrete inputs must come from actual execution. Terrane 0.2.0 omitted the wrong row's witness. |
+| Wrong example | Terrane, Floorplan, Antivenin, Storeypole, and Portafilter reported `scenario`. Plimsoll 0.2.0 reported `ok` and counted three parsed rows. Plimsoll 0.3.0 now fails at `scenario` with the input and seed. | The replay witness and concrete inputs must come from actual execution. Terrane 0.2.0 omitted the wrong row's witness. |
 | False integer simulation | Terrane, Floorplan, Plimsoll, Antivenin, and Storeypole reported `simulate` with seed `10`. Portafilter rejected the portable BigInt contract's simulation block at `parse`. | Run checked JavaScript and TypeScript simulations with portable integers. The pure Number/boolean path already implements simulation. |
-| Failed import before proof | All six reported `dependencies` on the missing import. | The failing import only checks gate ordering. Terrane reports that `## Imports` verification is unsupported. A positive verified import and separate stale-evidence cases are still needed. |
+| Failed import before proof | All six reported `dependencies` on the missing import. Floorplan 0.5.1 also reported the later proof and scenario failures. | Terrane reports that `## Imports` verification is unsupported when it is the consumer. The Wasm-to-TypeScript probe exercises a positive executable import and separates receipt and artifact failures. |
+
+### Executable Wasm to TypeScript import
+
+The shared federation case uses Terrane's CLI to prove the Wasm producer
+and compile its source. A test orchestrator supplies digests for the checked
+spec and emitted artifact. Portafilter proves the TypeScript consumer and
+executes its call with a signed integer above `2^53`. It rejects a missing
+receipt, changed spec bytes, and an artifact substitute at `dependencies`.
+This exercises one import-free ABI and the current Portafilter report
+extension. Effective-policy evidence and native mappings for the remaining
+profile pairs are still open. [Federation fixture](https://github.com/bradwestness/verifiedmark/tree/main/conformance/execution/wasm-to-typescript)
 
 ### One-run fuzz endpoint behavior
 
@@ -108,8 +120,8 @@ endpoint and miss the upper one. Terrane reports the detected failure at
 `tool` with an SMT witness. Floorplan and Plimsoll use `scenario` with a fuzz
 seed and input. Antivenin and Storeypole detect both endpoints and report
 each failure at `scenario`. Portafilter rejects the varying range at `parse`.
-The next-Core proposal counts required endpoint calls within the declared
-total and would reject this varying one-run range. [VerifiedMark #43](https://github.com/bradwestness/verifiedmark/issues/43) · [Draft PR #72](https://github.com/bradwestness/verifiedmark/pull/72)
+The Core 0.3 draft counts required endpoint calls within the declared total
+and rejects this varying one-run range. [Core 0.3 fuzz draft](https://github.com/bradwestness/verifiedmark/pull/77) [VerifiedMark #43](https://github.com/bradwestness/verifiedmark/issues/43) · [Draft PR #72](https://github.com/bradwestness/verifiedmark/pull/72)
 
 ## Coordinating tags
 

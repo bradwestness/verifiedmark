@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import re
+from shutil import copyfile
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -16,6 +19,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from verifiedmark import validate_report  # noqa: E402
 
 FIXTURE = ROOT / "conformance/execution/inclusive-limit"
+FEDERATION = ROOT / "conformance/execution/wasm-to-typescript"
+WIDE_BOUNDARY = 9_007_199_254_740_993
 PROFILES = {
     "dotnet": ("cs", "WithinLimit", "long"),
     "go": ("go", "WithinLimit", "i64"),
@@ -27,12 +32,14 @@ PROFILES = {
 }
 
 
-def materialize(workspace: Path, profile: str, negative: bool) -> Path:
+def materialize(workspace: Path, profile: str, negative: bool, boundary: int = 7) -> Path:
     suffix, name, argument_type = PROFILES[profile]
     spec = workspace / f"limit.{suffix}.v.md"
     text = (FIXTURE / "limit.v.md").read_text(encoding="utf-8")
     spec.write_text(
-        text.replace("within_limit(value: i64)", f"{name}(value: {argument_type})"),
+        substitute_boundary(text, boundary).replace(
+            "within_limit(value: i64)", f"{name}(value: {argument_type})",
+        ),
         encoding="utf-8",
     )
     source_name = f"limit.{suffix}"
@@ -48,7 +55,7 @@ def materialize(workspace: Path, profile: str, negative: bool) -> Path:
         if source.count(inclusive) != 1:
             raise ValueError(f"expected a single boundary comparison in {source_name}")
         source = source.replace(inclusive, exclusive)
-    (source_dir / source_name).write_text(source, encoding="utf-8")
+    (source_dir / source_name).write_text(substitute_boundary(source, boundary), encoding="utf-8")
     if profile == "go":
         (workspace / "go.mod").write_text("module example.com/limit\n\ngo 1.26.0\n", encoding="utf-8")
     if profile == "rust":
@@ -60,13 +67,17 @@ def materialize(workspace: Path, profile: str, negative: bool) -> Path:
     return spec
 
 
-def require_boundary_witness(report: dict) -> None:
+def substitute_boundary(source: str, boundary: int) -> str:
+    return re.sub(r"(?<![\w.])[678](?![\d.])", lambda match: str(boundary + int(match[0]) - 7), source)
+
+
+def require_boundary_witness(report: dict, boundary: int) -> None:
     for diagnostic in report["diagnostics"]:
         witness = diagnostic.get("witness", {})
         value = witness.get("inputs", {}).get("value")
-        if type(value) in (int, str) and value in (7, "7"):
+        if type(value) in (int, str) and value in (boundary, str(boundary)):
             return
-    raise ValueError("the proof refutation did not report value = 7")
+    raise ValueError(f"the proof refutation did not report value = {boundary}")
 
 
 def verify(
@@ -78,10 +89,11 @@ def verify(
     append: str = "",
     wrong_example: bool = False,
     missing_import: bool = False,
+    boundary: int = 7,
 ) -> tuple[int, dict]:
     with TemporaryDirectory(prefix=f"verifiedmark-{profile}-") as directory:
         workspace = Path(directory)
-        spec = materialize(workspace, profile, negative)
+        spec = materialize(workspace, profile, negative, boundary)
         if wrong_example or missing_import:
             markdown = spec.read_text(encoding="utf-8")
             if wrong_example:
@@ -96,13 +108,17 @@ def verify(
         if append:
             with spec.open("a", encoding="utf-8") as fixture:
                 fixture.write(append)
-        result = subprocess.run(
-            [*command, str(spec)],
-            cwd=workspace,
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
+        return run_report([*command, str(spec)], workspace, profile_id)
+
+
+def run_report(command: list[str], workspace: Path, profile_id: str) -> tuple[int, dict]:
+    result = subprocess.run(
+        command,
+        cwd=workspace,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
     try:
         report = json.loads(result.stdout)
     except json.JSONDecodeError as error:
@@ -114,14 +130,87 @@ def verify(
     return result.returncode, report
 
 
-def run_case(profile: str, command: list[str], profile_id: str, negative: bool) -> None:
-    exit_code, report = verify(profile, command, profile_id, negative=negative)
-    expected = (1, False, "proof") if negative else (0, True, "ok")
+def require_verdict(exit_code: int, report: dict, expected: tuple[int, bool, str]) -> None:
     actual = (exit_code, report.get("passed"), report.get("stage"))
     if actual != expected:
         raise ValueError(f"expected {expected}, got {actual}: {report['diagnostics']}")
+
+
+def digest(file: Path) -> str:
+    return "sha256:" + hashlib.sha256(file.read_bytes()).hexdigest()
+
+
+def run_federation(terrane: str, portafilter: str, profiles: dict) -> None:
+    with TemporaryDirectory(prefix="verifiedmark-federation-") as directory:
+        root = Path(directory)
+        source = root / ".trn/native.trn"
+        source.parent.mkdir()
+        copyfile(FEDERATION / "native.trn", source)
+        for fixture in ("native.trn.v.md", "receiver.ts.v.md", "receiver.ts"):
+            copyfile(FEDERATION / fixture, root / fixture)
+        (root / "deno.json").write_text("{}\n", encoding="utf-8")
+        source_digest = digest(source)
+        producer = [terrane, "verify", "--json", "native.trn.v.md"]
+        status, report = run_report(producer, root, profiles["wasm"]["id"])
+        require_verdict(status, report, (0, True, "ok"))
+        if not report.get("summary", {}).get("proofs_proved"):
+            raise ValueError("the Wasm producer did not prove its contract")
+
+        foreign_spec = root / "native.wasm.v.md"
+        copyfile(root / "native.trn.v.md", foreign_spec)
+        artifact = root / "native.wasm"
+        compile_artifact = [terrane, "emit", str(source), "-o", str(artifact)]
+        subprocess.run(compile_artifact, cwd=root, check=True, capture_output=True, timeout=120)
+        if digest(source) != source_digest:
+            raise ValueError("the emitted source differs from the verified source")
+
+        # The test orchestrator supplies digests for the exact verified inputs and emitted bytes.
+        report["digests"] = {foreign_spec.name: digest(foreign_spec)}
+        report.setdefault("extensions", {})["artifact_digests"] = {artifact.name: digest(artifact)}
+        errors = validate_report(report)
+        if errors:
+            raise ValueError(f"invalid orchestrator receipt: {errors}")
+        (root / "receipts.json").write_text(
+            json.dumps([{"spec": foreign_spec.name, "report": report}]), encoding="utf-8",
+        )
+        consumer = [portafilter, "verify", "--json", "receiver.ts.v.md"]
+        profile = profiles["typescript"]["id"]
+        options = [*consumer, "--attestations=receipts.json"]
+        status, trusted = run_report(options, root, profile)
+        require_verdict(status, trusted, (0, True, "ok"))
+        if trusted["summary"].get("proofs_proved") != 1 or trusted["summary"].get("examples_checked") != 1:
+            raise ValueError(f"expected a consumer proof and an executed call: {trusted['summary']}")
+        status, missing = run_report(consumer, root, profile)
+        require_verdict(status, missing, (1, False, "dependencies"))
+
+        markdown = foreign_spec.read_text(encoding="utf-8")
+        foreign_spec.write_text(markdown + "\n", encoding="utf-8")
+        status, stale = run_report(options, root, profile)
+        require_verdict(status, stale, (1, False, "dependencies"))
+        foreign_spec.write_text(markdown, encoding="utf-8")
+
+        # Emit another valid function with the same ABI, without replacing the trusted receipt.
+        source.write_text(
+            "(module native (fn inc (params (val value i64)) (eff) (ret i64) (body (ret value))))\n",
+            encoding="utf-8",
+        )
+        subprocess.run(compile_artifact, cwd=root, check=True, capture_output=True, timeout=120)
+        status, swapped = run_report(options, root, profile)
+        require_verdict(status, swapped, (1, False, "dependencies"))
+        if "artifact digest" not in swapped["diagnostics"][0]["message"]:
+            raise ValueError(f"expected a digest mismatch: {swapped['diagnostics']}")
+
+    print("PASS Wasm to TypeScript proof and execution, missing and stale receipt checks, and artifact substitution")
+
+
+def run_case(
+    profile: str, command: list[str], profile_id: str, negative: bool, boundary: int,
+) -> None:
+    exit_code, report = verify(profile, command, profile_id, negative=negative, boundary=boundary)
+    expected = (1, False, "proof") if negative else (0, True, "ok")
+    require_verdict(exit_code, report, expected)
     if negative:
-        require_boundary_witness(report)
+        require_boundary_witness(report, boundary)
     else:
         summary = report.get("summary", {})
         if summary.get("proofs_proved", 0) < 1 or summary.get("examples_checked") != 3:
@@ -173,12 +262,22 @@ def main() -> int:
     probe = parser.add_mutually_exclusive_group()
     probe.add_argument("--probe-fuzz", action="store_true", help="observe the one-run fuzz edge case")
     probe.add_argument("--probe-gates", action="store_true", help="observe execution and gate ordering")
-    parser.add_argument("profile", choices=PROFILES)
+    probe.add_argument("--wide", action="store_true", help="check exact i64 values above 2**53")
+    parser.add_argument("profile", choices=(*PROFILES, "wasm-to-typescript"))
     parser.add_argument("command", nargs=argparse.REMAINDER, help="verifier command through its JSON flag")
     args = parser.parse_args()
     if not args.command:
         parser.error("supply a verifier command, such as storeypole verify --json")
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
+    if args.profile == "wasm-to-typescript":
+        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates:
+            parser.error("supply two installed executables, terrane and portafilter")
+        try:
+            run_federation(*args.command, versions["profiles"])
+        except (OSError, ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            print(f"FAIL wasm-to-typescript: {error}", file=sys.stderr)
+            return 1
+        return 0
     key = "typescript" if args.profile == "javascript" else args.profile
     profile_id = versions["profiles"][key]["id"]
     if args.probe_fuzz or args.probe_gates:
@@ -189,9 +288,10 @@ def main() -> int:
             print(f"FAIL {args.profile}: {error}", file=sys.stderr)
             return 1
         return 0
+    boundary = WIDE_BOUNDARY if args.wide else 7
     for negative, label in ((False, "inclusive boundary"), (True, "off-by-one proof refutation")):
         try:
-            run_case(args.profile, args.command, profile_id, negative)
+            run_case(args.profile, args.command, profile_id, negative, boundary)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             print(f"FAIL {args.profile} {label}: {error}", file=sys.stderr)
             return 1
