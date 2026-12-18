@@ -20,7 +20,10 @@ includes the frozen Python profile. `v0.2.2` adds shared execution fixtures
 for Core `verifiedmark-core/0.2` and report `verifiedmark-report/0.2`. It also
 includes snapshots of the Go and TypeScript drafts with their executable
 vectors. Those profiles remain drafts. Pin the fixture tag or exact commit
-separately from each tool release. [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
+separately from each tool release. VerifiedMark `v0.2.3` tags the expanded
+fixture corpus with the two Go typed-nil cases, wide integers, stage and
+visibility probes, and the executable Wasm-to-TypeScript pair.
+[Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
 
 The tags and distribution links below are a snapshot as of 2026-12-18. The
 coverage is partial for every verifier. The native tool releases have
