@@ -65,6 +65,15 @@ how missing or partial coverage is handled.
 
 ## Evidence before adoption
 
+The release audit now has a real producer and consumer for the current
+extension format. Terrane separately verifies the native spec and emits the
+import-free Wasm artifact. The trusted test orchestrator records the exact
+Markdown and artifact digests. Portafilter proves the consumer contract
+and executes the call with a full-width integer. It rejects an absent
+receipt, changed spec bytes, and a replacement artifact of the same ABI.
+[Shared federation fixture](https://github.com/bradwestness/verifiedmark/tree/main/conformance/execution/wasm-to-typescript)
+
+
 Use paired producer and consumer fixtures across two independent verifiers.
 Keep the spec bytes fixed in the negative cases so the fixtures distinguish
 the proposed rule from the existing spec-digest check.
