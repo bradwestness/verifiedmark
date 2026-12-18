@@ -80,6 +80,21 @@ Budget checks require an applicable profile ceiling. Native bindings, type
 mappings, and host ports need profile-specific pairs as well. The verifier
 notes in the release table track these separately.
 
+### Concrete gate probes
+
+Run `scripts/check-shared-execution.py --probe-gates PROFILE COMMAND verify --json`
+to compare execution failures while keeping the underlying implementation
+fixed. A wrong table row expects `false` for input `7`. The simulation
+checks the same false assertion with replay seed `10`. A third case supplies
+a missing foreign import and the off-by-one source together to check that the
+dependency gate runs before proof.
+
+| Case | Observed release behavior | Gap to close |
+| --- | --- | --- |
+| Wrong example | Terrane, Floorplan, Antivenin, Storeypole, and Portafilter reported `scenario`. Plimsoll 0.2.0 reported `ok` and counted three parsed rows. | The replay witness and concrete inputs must come from actual execution. Terrane 0.2.0 omitted the wrong row's witness. |
+| False integer simulation | Terrane, Floorplan, Plimsoll, Antivenin, and Storeypole reported `simulate` with seed `10`. Portafilter rejected the portable BigInt contract's simulation block at `parse`. | Run checked JavaScript and TypeScript simulations with portable integers. The pure Number/boolean path already implements simulation. |
+| Failed import before proof | All six reported `dependencies` on the missing import. | The failing import only checks gate ordering. Terrane reports that `## Imports` verification is unsupported. A positive verified import and separate stale-evidence cases are still needed. |
+
 ### One-run fuzz endpoint behavior
 
 On the listed releases, all six tools accept a singleton generator. The
