@@ -9,8 +9,9 @@
 - [[.NET / C# Profile|DotNet-Profile]]
 - [[Rust Profile|Rust-Profile]]
 - [[Python Profile|Python-Profile]]
-- [[Go Profile|Go-Profile]]
   - [Antivenin](https://antivenin.westness.cc/)
+- [[Go Profile|Go-Profile]]
+- [[TypeScript Profile (draft)|TypeScript-Profile]]
 - [[Conformance Suite|Conformance]]
 
 ### Go, JavaScript, and TypeScript Tools

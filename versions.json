@@ -76,6 +76,16 @@
       "suffix": "*.go.v.md",
       "wiki_page": "Go-Profile",
       "tools": ["Storeypole"]
+    },
+    "typescript": {
+      "id": "verifiedmark-ts/0.1",
+      "version": "0.1",
+      "core_baseline": "verifiedmark-core/0.2",
+      "status": "draft",
+      "spec": "profiles/typescript.md",
+      "suffix": "*.ts.v.md",
+      "wiki_page": "TypeScript-Profile",
+      "tools": ["Portafilter"]
     }
   }
 }

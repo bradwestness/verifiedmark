@@ -79,12 +79,13 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 | **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.2` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
 | **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.1` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
 | **[Go Profile](./profiles/go.md)** (draft) | `verifiedmark-go/0.1` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
+| **[TypeScript Profile](./profiles/typescript.md)** (draft) | `verifiedmark-ts/0.1` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2.0 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 
 Storeypole pairs ordinary Go code with Markdown specifications and generates native Go tests. Its verification coverage is [partial for Core 0.2](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md).
 
-[Portafilter](https://portafilter.westness.cc/) checks `*.js.v.md` and `*.ts.v.md` files. See its [draft TypeScript profile](https://github.com/bradwestness/portafilter/blob/main/docs/typescript-profile.md) and [Core conformance status](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md).
+[Portafilter](https://portafilter.westness.cc/) checks `*.js.v.md` and `*.ts.v.md` files. See its [draft TypeScript profile](./profiles/typescript.md) and [Core conformance status](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md).
 
 See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem profile or register a conforming tool, and [`VERSIONING.md`](./VERSIONING.md) for spec, profile, and schema versioning rules.
 

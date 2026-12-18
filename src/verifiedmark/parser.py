@@ -71,6 +71,7 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "rust": frozenset({"dependencies"}),
     "python": frozenset(),
     "go": frozenset(),
+    "typescript": frozenset(),
 }
 
 CORE_CAPABILITIES = frozenset(
@@ -99,6 +100,7 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
     "rust": frozenset(),
     "python": frozenset(),
     "go": frozenset(),
+    "typescript": frozenset(),
 }
 
 PROFILE_IDS: dict[str, str] = {
@@ -108,6 +110,7 @@ PROFILE_IDS: dict[str, str] = {
     "rust": "verifiedmark-rust/0.2",
     "python": "verifiedmark-python/0.1",
     "go": "verifiedmark-go/0.1",
+    "typescript": "verifiedmark-ts/0.1",
 }
 
 
@@ -124,6 +127,8 @@ def infer_profile_from_path(path: str | None) -> str:
         return "python"
     if lower.endswith(".go.v.md"):
         return "go"
+    if lower.endswith((".ts.v.md", ".js.v.md")):
+        return "typescript"
     if lower.endswith((".wasm.v.md", ".trn.v.md")):
         return "wasm"
     return "core"

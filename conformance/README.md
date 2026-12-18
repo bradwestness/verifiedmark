@@ -1,10 +1,10 @@
 # VerifiedMark Core v0.2 Conformance Corpus
 
-This directory contains portable, profile-independent VerifiedMark fixtures (`*.v.md`) and profile specimens (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`) exercising [`SPEC.md`](../SPEC.md):
+This directory contains portable, profile-independent VerifiedMark fixtures (`*.v.md`) and profile specimens (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`, `*.ts.v.md`, `*.js.v.md`) exercising [`SPEC.md`](../SPEC.md):
 
 - `valid/` (`*.v.md`) — Conforming VerifiedMark Core documents that every Core parser MUST accept.
 - `invalid/` (`*.v.md`) — Malformed or unsound documents that every conforming parser MUST reject explicitly.
-- `profiles/` (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`) — Canonical ecosystem profile fixtures.
+- `profiles/` (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`, `*.ts.v.md`, `*.js.v.md`) — Canonical ecosystem profile fixtures.
 - `reports/` (`*.json`) — Valid and invalid `verifiedmark-report/0.2` JSON fixtures.
 
 Run the structural conformance validator locally:
@@ -28,3 +28,12 @@ python3 scripts/check-go-verdicts.py /path/to/storeypole
 ```
 
 The runner copies each source and specification into a fresh Go module so each verdict comes from one fixture.
+
+## TypeScript profile
+
+The draft [TypeScript profile](../profiles/typescript.md) uses
+`profiles/typescript/*.ts.v.md` with adjacent TypeScript implementations.
+The reference checker accepts the two positive fixtures and the syntax of
+`profile-invalid/typescript/unguarded.ts.v.md`. An execution verifier must
+prove the positive fixtures and reject the unguarded optional payload at the
+proof stage. Portafilter executes these vectors through its public CLI.
