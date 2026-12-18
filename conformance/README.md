@@ -31,9 +31,8 @@ The runner copies each source and specification into a fresh Go module so each v
 
 ## TypeScript profile
 
-The draft [TypeScript profile](../profiles/typescript.md) uses
-`profiles/typescript/*.ts.v.md` with adjacent TypeScript implementations.
-The reference checker accepts the two positive fixtures and the syntax of
-`profile-invalid/typescript/unguarded.ts.v.md`. An execution verifier must
-prove the positive fixtures and reject the unguarded optional payload at the
-proof stage. Portafilter executes these vectors through its public CLI.
+The draft [TypeScript profile](../profiles/typescript.md) has paired TypeScript
+and checked JavaScript sources. `typescript-verdicts.json` records the expected
+execution results, including the unguarded optional payload that must fail at
+the proof stage. The reference checker validates Markdown structure. Run the
+pairs through Portafilter to check their execution verdicts.

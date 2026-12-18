@@ -22,6 +22,10 @@
       "stage": "ok",
       "passed": true
     },
+    "profiles/python/06_short_circuit_optional.py.v.md": {
+      "stage": "ok",
+      "passed": true
+    },
     "profile-invalid/python/01_missing_annotation.py.v.md": {
       "stage": "parse",
       "passed": false
