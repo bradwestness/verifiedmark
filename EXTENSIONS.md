@@ -7,7 +7,7 @@
 VerifiedMark uses a clean two-layer extension architecture:
 
 1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, `verifiedmark-rust/0.2` for Rust, and the draft `verifiedmark-python/0.1` for Python). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
-2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane**, **Floorplan**, **Plimsoll**, and **Antivenin**) that implement `verifiedmark-core/0.2` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.2`. Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
 
 ---
 
@@ -74,5 +74,7 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.2` on `main` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 | **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.2` on `main` | [Plimsoll](https://plimsoll.westness.cc) |
 | **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.1` (draft), passes the Core 0.2.0 audit | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
+| **[Storeypole](https://github.com/bradwestness/storeypole)** | Go (`*.go.v.md`), partial Core 0.2 execution | [Go draft](https://github.com/bradwestness/storeypole/blob/main/profiles/go.md) · [Conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
+| **[Portafilter](https://github.com/bradwestness/portafilter)** | JavaScript / TypeScript (`*.js.v.md` / `*.ts.v.md`), partial Core 0.2 execution | [TypeScript draft](https://github.com/bradwestness/portafilter/blob/main/docs/typescript-profile.md) · [Conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md` or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).
