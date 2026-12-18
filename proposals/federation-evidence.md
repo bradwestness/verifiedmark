@@ -42,6 +42,21 @@ knows whether it is verifying an abstract call boundary or resolving code for
 execution. A profile supplies the artifact and ABI mapping. It inherits the
 same evidence checks.
 
+## Arithmetic compatibility case
+
+A signed 64-bit function that returns `value + 1` has three different
+outcomes at `9223372036854775807`. Bit-vector arithmetic wraps to the signed
+minimum. Checked arithmetic must prove the call cannot overflow. Unbounded
+arithmetic can produce a value outside the portable boundary. A matching spec
+digest and an identical Wasm function signature do not establish that the
+consumer can reuse the producer's postcondition.
+
+Require the same arithmetic semantics by default. Allow a different mode only
+when verified evidence demonstrates the imported contract under the consumer's
+semantics over its admitted inputs, including intermediates and the return
+value. A stricter capability ceiling may still use the existing subset check.
+Keep ABI conversion rules in the profiles.
+
 ## Proposed report contract
 
 Add one structured evidence record per verified subject in a new version of
@@ -73,7 +88,6 @@ and executes the call with a full-width integer. It rejects an absent
 receipt, changed spec bytes, and a replacement artifact of the same ABI.
 [Shared federation fixture](https://github.com/bradwestness/verifiedmark/tree/main/conformance/execution/wasm-to-typescript)
 
-
 Use paired producer and consumer fixtures across two independent verifiers.
 Keep the spec bytes fixed in the negative cases so the fixtures distinguish
 the proposed rule from the existing spec-digest check.
@@ -90,7 +104,7 @@ the proposed rule from the existing spec-digest check.
   mismatched, or ambiguous child record.
 
 Open questions for implementation review include the exact inventory needed
-for generated or multi-artifact builds and the compatibility relation for
-arithmetic modes. Core should define the guarantees. The report schema should
+for generated or multi-artifact builds and how a consumer would verify
+mode-refinement evidence. Core should define the guarantees. The report schema should
 define their encoding. Signing, artifact generation, and cache policy can stay
 with tools and orchestrators.
