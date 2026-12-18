@@ -89,6 +89,8 @@ Storeypole pairs ordinary Go code with Markdown specifications and generates nat
 
 See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem profile or register a conforming tool, and [`VERSIONING.md`](./VERSIONING.md) for spec, profile, and schema versioning rules.
 
+[Reference implementation readiness](./docs/Reference-Implementations.md) tracks the tool tags, conformance evidence, and remaining verification work for each profile.
+
 ---
 
 ## Reference Core Parser, CLI & Conformance Corpus

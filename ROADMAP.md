@@ -5,7 +5,7 @@ Forward-looking priorities for **VerifiedMark** in **Now / Next / Later** order.
 > **Guiding principle — Dogfood every Profile:** New canonical language Profiles (`profiles/*.md`) are co-designed and validated alongside a real implementing verifier rather than authored purely on paper, ensuring Core and Profile ergonomics hold up against real compilers, type checkers, and test runners.
 
 ## Now
-- **Cross-implementation conformance & oracle alignment:** Wire `conformance/` fixtures directly into Terrane CI (Floorplan and Plimsoll already test Core fixtures in CI) and align Terrane, Floorplan, and Plimsoll `--json` / MCP outputs to `schemas/verify-report.v0.2.schema.json` and `ORACLE.md`.
+- **Reference implementation releases:** Use the [release readiness baseline](docs/Reference-Implementations.md) to track a full reference verifier for each profile. Pin the shared structural and report corpus in CI, and add paired executable fixtures for the mandatory Core gates and each profile's native rules.
 
 ## Next
 - **Foreign verification evidence:** Review [one Core and report proposal](proposals/federation-evidence.md) for binding artifact identity and effective policy to a foreign import.
