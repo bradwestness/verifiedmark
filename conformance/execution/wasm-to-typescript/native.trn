@@ -1,0 +1,8 @@
+(module native
+  (fn inc
+    (params (val value i64))
+    (eff)
+    (req (lt value 9223372036854775807))
+    (ens (eq result (add value 1)))
+    (ret i64)
+    (body (ret (add value 1)))))
