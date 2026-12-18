@@ -35,9 +35,7 @@
       "spec": "profiles/wasm.md",
       "suffix": "*.wasm.v.md",
       "wiki_page": "WebAssembly-Profile",
-      "tools": [
-        "Terrane"
-      ]
+      "tools": ["Terrane"]
     },
     "dotnet": {
       "id": "verifiedmark-dotnet/0.2",
@@ -47,9 +45,7 @@
       "spec": "profiles/dotnet.md",
       "suffix": "*.cs.v.md",
       "wiki_page": "DotNet-Profile",
-      "tools": [
-        "Floorplan"
-      ]
+      "tools": ["Floorplan"]
     },
     "rust": {
       "id": "verifiedmark-rust/0.2",
@@ -59,9 +55,7 @@
       "spec": "profiles/rust.md",
       "suffix": "*.rs.v.md",
       "wiki_page": "Rust-Profile",
-      "tools": [
-        "Plimsoll"
-      ]
+      "tools": ["Plimsoll"]
     },
     "python": {
       "id": "verifiedmark-python/0.1",
@@ -71,9 +65,7 @@
       "spec": "profiles/python.md",
       "suffix": "*.py.v.md",
       "wiki_page": "Python-Profile",
-      "tools": [
-        "Antivenin"
-      ]
+      "tools": ["Antivenin"]
     },
     "typescript": {
       "id": "verifiedmark-ts/0.1",
@@ -83,9 +75,7 @@
       "spec": "profiles/typescript.md",
       "suffix": "*.ts.v.md",
       "wiki_page": "TypeScript-Profile",
-      "tools": [
-        "Portafilter"
-      ]
+      "tools": ["Portafilter"]
     }
   }
 }
