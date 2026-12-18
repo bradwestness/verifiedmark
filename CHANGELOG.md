@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add shared probes for concrete example failure, seeded simulation failure,
+  and dependency gate ordering.
+
 ## [0.2.2] - 2026-12-18
 
 ### Added
