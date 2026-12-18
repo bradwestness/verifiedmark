@@ -78,10 +78,27 @@ schedule that keeps sample identity and replay unambiguous. Existing generator
 domains and contract preconditions still apply. If the declared domain and
 preconditions make required coverage impossible, report that explicitly.
 
-The one-run rule needs agreement because Portafilter already rejects a varying
-range with one run, while Antivenin currently adds another endpoint sample.
-Review the empty-collection case separately when a generator also requires
-coverage of element values.
+Published verifiers currently split three ways. For `int(6..=8)`, a
+property false only at `6` and a property false only at `8` give the
+following results when declared with one run. All six accept a one-run
+`int(7..=7)` block.
+
+| Verifier | False only at 6 | False only at 8 |
+| --- | --- | --- |
+| Terrane 0.2.0 | Fails at `tool` with an SMT witness | Passes |
+| Floorplan 0.5.0 | Fails at `scenario` with a seeded witness | Passes |
+| Plimsoll 0.2.0 | Fails at `scenario` with a seeded witness | Passes |
+| Antivenin 0.1.1 | Fails at `scenario` with a seeded witness | Fails at `scenario` with a seeded witness |
+| Storeypole 0.1.0 | Fails at `scenario` with a seeded witness | Fails at `scenario` with a seeded witness |
+| Portafilter 0.1.0 | Rejects at `parse` | Rejects at `parse` |
+
+Use `scripts/check-shared-execution.py --probe-fuzz` from VerifiedMark
+`v0.2.2` to reproduce the cases with paired native sources. Under the
+proposed rule, each varying one-run case fails at `parse`, both endpoint
+failures are observable at `scenario` with two runs, and the singleton
+remains valid. This makes the declared run count a bound on invocations.
+Review the empty-collection case separately when an element-value endpoint
+can only be observed at a nonempty length.
 
 ## Evidence before adoption
 
