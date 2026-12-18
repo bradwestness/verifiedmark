@@ -96,7 +96,14 @@ See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem profile or regi
 
 ## Reference Core Parser, CLI & Conformance Corpus
 
-This repository ships a zero-dependency, pure-stdlib Python reference parser, conformance linter, and report validator (`src/verifiedmark/`, `pyproject.toml`):
+The zero-dependency reference parser, conformance linter, and report validator
+are available on [PyPI](https://pypi.org/project/verifiedmark/).
+
+```bash
+uvx verifiedmark check path/to/specs
+```
+
+To run the reference implementation against the fixtures in this checkout:
 
 ```bash
 # Lint specifications (auto-detects profile from *.ext.v.md, ignores README.md)
