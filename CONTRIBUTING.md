@@ -21,3 +21,10 @@ Thank you for helping shape **VerifiedMark**, an open standard for mechanically 
    PYTHONPATH=src python3 -m unittest discover -s tests -v
    ```
 4. Open a Pull Request against `main` and wait for CI checks to pass before squash-merging.
+
+## PyPI releases
+
+After tagging a release as described in [VERSIONING.md](VERSIONING.md), run
+the **Publish to PyPI** workflow from `main` with the existing release tag.
+It builds and smoke-tests the distributions from that tag. Set `publish` to
+`true` to upload them with the `pypi` environment's Trusted Publisher.
