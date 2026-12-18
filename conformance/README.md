@@ -12,3 +12,9 @@ Run the structural conformance validator locally:
 ```bash
 python3 scripts/validate-conformance.py
 ```
+
+The draft Python profile uses `profiles/python/*.py.v.md` with adjacent
+Python implementations. `python-verdicts.json` records expected
+verdicts for these vectors and their negative cases. The reference parser
+checks structural validity. A Python verifier also checks the implementation,
+proof, and scenario verdicts for each vector.

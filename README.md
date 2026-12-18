@@ -77,6 +77,7 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 | **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.2` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
 | **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
 | **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.2` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
+| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.1` (draft) | `*.py.v.md` | **Antivenin** (partial) |
 
 See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem Profile (e.g., `typescript`, `python`, `go`) or register a conforming tool, and [`VERSIONING.md`](./VERSIONING.md) for spec, profile, and schema versioning rules.
 

@@ -164,7 +164,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 19)
+        self.assertEqual(report["summary"]["specs_checked"], 21)
 
         wasm_out = io.StringIO()
         wasm_code = run_check(
@@ -176,6 +176,19 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         )
         self.assertEqual(wasm_code, 0)
         self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.2")
+
+        python_out = io.StringIO()
+        self.assertEqual(
+            run_check(
+                [str(ROOT / "conformance/profiles/python")],
+                profile="auto",
+                as_json=True,
+                out=python_out,
+                err=io.StringIO(),
+            ),
+            0,
+        )
+        self.assertEqual(json.loads(python_out.getvalue())["profile"], "verifiedmark-python/0.1")
 
         # Scanning docs/ ignores plain *.md documentation files.
         docs_out = io.StringIO()

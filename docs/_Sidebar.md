@@ -8,6 +8,7 @@
 - [[WebAssembly Profile|WebAssembly-Profile]]
 - [[.NET / C# Profile|DotNet-Profile]]
 - [[Rust Profile|Rust-Profile]]
+- [[Python Profile|Python-Profile]]
 - [[Conformance Suite|Conformance]]
 
 ---
