@@ -1,0 +1,99 @@
+# Deterministic invocation and observation
+
+Discussion draft for the next Core version.
+[HTTP counts (#67)](https://github.com/bradwestness/verifiedmark/issues/67) ·
+[Invocation failures (#68)](https://github.com/bradwestness/verifiedmark/issues/68) ·
+[Simulation results (#70)](https://github.com/bradwestness/verifiedmark/issues/70) ·
+[Sequence participants (#45)](https://github.com/bradwestness/verifiedmark/issues/45) ·
+[Fuzz endpoints (#43)](https://github.com/bradwestness/verifiedmark/issues/43)
+
+## Shared execution rules
+
+Scenarios, simulations, and Mermaid sequences use the same rules for executing
+and observing one invocation. They keep their existing Markdown forms. Each
+explicit invocation resolves a verified function, checks its preconditions,
+and runs once. The runner can associate the outcome, stdout, and dispatched
+virtual requests with that invocation. Each block keeps its existing isolation
+and seed rules. Clock advancement and `.NET` crash steps stay distinct from
+function invocations.
+
+### Scenarios
+
+- Add one exact HTTP request-count assertion with an explicit scope for the
+  latest function invocation or the scenario so far. Reuse the current HTTP
+  method and URL match rules. Count an attempt when the virtual HTTP port
+  records its dispatch, including attempts that receive a fixture timeout.
+  Advancing the clock leaves the latest invocation unchanged. An assertion
+  requiring a latest invocation fails if none has run.
+- A scenario can expect a named, modeled failure from the last invocation and
+  inspect the same virtual host afterward. Settle the outcome before advancing
+  to the next invocation. A mismatched failure or unexpected success fails the
+  scenario. Post-failure assertions read the resulting host state. If the
+  application requires rollback, assert that the state was restored.
+- Profiles map supported exceptions or traps to stable fault names and define
+  which modeled failures permit continuation. An ordinary returned error or
+  rejected result remains a typed return value if the profile represents it
+  that way. Infrastructure errors, unresolved effects, exhausted budgets,
+  violated preconditions, and inconclusive proofs cannot satisfy a fault
+  assertion.
+
+### Simulation
+
+Use an immutable local binding to capture one verified invocation result in a
+seed. The name is fresh within the block and later properties can reference
+its value. Clear all bindings and virtual host state before starting another
+seed or replaying a seed. Replaying the first seed repeats each invocation
+and checks the same outcomes, stdout, and resource observations.
+
+For example, the two conditions can inspect the same dispatch attempt.
+
+```markdown
+#### Simulate (50 seeds)
+- `let outcome = Dispatch("sim1")`
+- `outcome == "delivered" or outcome == "retry"`
+```
+
+The binding needs no reassignment, branching statements, or extra declaration
+section. Existing call expressions stay unchanged. Two explicit calls remain
+two invocations even when the arguments are identical.
+
+### Mermaid sequences
+
+Keep the implicit local-module binding for a single unbound receiver. When
+there are multiple implementation receivers, bind each one explicitly to one
+module in the already-resolved verified graph. Portafilter's
+`participant Alias as workspace/module` form is an implementation to compare
+against. Resolve the receiver before selecting the function. Reject missing or
+ambiguous bindings and keep a reply and stdout assertion tied to the specific
+call being checked. External callers shown for readability need no module
+binding unless they receive a verified invocation.
+
+### Fuzz run counts
+
+Count endpoint samples within the declared run total. A single run is valid
+only when it can cover all required endpoints. When a generator has two
+distinct endpoints, require at least two runs. Cover each generator dimension
+without taking the Cartesian product of all arguments. Use a deterministic
+schedule that keeps sample identity and replay unambiguous. Existing generator
+domains and contract preconditions still apply. If the declared domain and
+preconditions make required coverage impossible, report that explicitly.
+
+The one-run rule needs agreement because Portafilter already rejects a varying
+range with one run, while Antivenin currently adds another endpoint sample.
+Review the empty-collection case separately when a generator also requires
+coverage of element values.
+
+## Evidence before adoption
+
+Use one pair of implementations from two independent profiles with the same
+portable expectations. The key cases are a duplicate request, a modeled
+failure followed by a host-state assertion, and a stateful dispatch evaluated
+once per seed. Include a failure after mutation to show that continued execution
+uses observed state, and an infrastructure failure that a scenario cannot
+mistake for an expected outcome. Add a sequence with two modules exporting the
+same function name, and a one-run singleton versus a one-run varying range.
+
+Keep `SPEC.md` as the source for shared sequencing, replay, and observations.
+Profiles should document only their native virtual ports, fault mappings, and
+runtime-specific steps. Exact assertion spellings and any AST changes can be
+settled after the fixtures prove that the semantics work across profiles.
