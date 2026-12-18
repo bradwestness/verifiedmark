@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Add shared probes for concrete example failure, seeded simulation failure,
   and dependency gate ordering.
+- Check exact signed integers above the JavaScript Number safe range.
+- Add an executable Terrane-to-Portafilter fixture that checks proof and
+  execution and rejects absent, stale, or mismatched artifact receipts.
+- Add a Go profile vector for a typed nil pointer stored in an error interface.
 
 ## [0.2.2] - 2026-12-18
 

@@ -25,18 +25,34 @@ the native comparison and requires a proof failure with input `7`.
 ```sh
 python3 scripts/check-shared-execution.py go storeypole verify --json
 python3 scripts/check-shared-execution.py rust cargo plimsoll verify --json
+python3 scripts/check-shared-execution.py --wide go storeypole verify --json
 python3 scripts/check-shared-execution.py --probe-fuzz go storeypole verify --json
 python3 scripts/check-shared-execution.py --probe-gates go storeypole verify --json
 ```
 
 Other modes are `wasm`, `dotnet`, `python`, `typescript`, and `javascript`.
-The fuzz probe prints each verdict and witness for comparison under Core 0.2
+The `--wide` check moves the boundary to `9007199254740993` and requires
+that exact signed integer in the counterexample. The fuzz probe prints each verdict and witness for comparison under Core 0.2
 [issue #43](https://github.com/bradwestness/verifiedmark/issues/43). The gate
 probe keeps the implementation and proof unchanged for wrong-example and
 false-simulation cases. It also pairs a failed import with a proof defect to
 observe which gate runs first. The
 [release-readiness matrix](https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations)
 records the installed versions and observed results.
+
+### Wasm to TypeScript federation
+
+```sh
+python3 scripts/check-shared-execution.py wasm-to-typescript /path/to/terrane /path/to/portafilter
+```
+
+Terrane proves the producer contract and emits the Wasm module. The runner
+acts as a trusted local orchestrator and records the verified spec's digest
+and the emitted artifact digest using Portafilter's report extension.
+Portafilter must prove and execute the imported function. It must also reject
+a missing receipt, changed spec bytes, and a replacement artifact of the
+same ABI. The next report draft tracks shared artifact and policy evidence.
+[Federation proposal](https://github.com/bradwestness/verifiedmark/pull/72)
 
 ## Python profile
 

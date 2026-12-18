@@ -5,8 +5,12 @@
     "profiles/go/01_value.go.v.md": {"passed": true, "stage": "ok"},
     "profiles/go/02_advance.go.v.md": {"passed": true, "stage": "ok"},
     "profiles/go/03_byte_length.go.v.md": {"passed": true, "stage": "ok"},
+    "profiles/go/04_typed_nil.go.v.md": {"passed": true, "stage": "ok"},
     "profile-invalid/go/01_native_int.go.v.md": {"passed": false, "stage": "export"},
     "profile-invalid/go/02_dropped_error.go.v.md": {"passed": false, "stage": "proof"},
-    "profile-invalid/go/03_record_invariant.go.v.md": {"passed": false, "stage": "proof"}
+    "profile-invalid/go/03_record_invariant.go.v.md": {"passed": false, "stage": "proof"},
+    "profile-invalid/go/04_collapsed_typed_nil.go.v.md": {
+      "passed": false, "stage": "proof", "witness": {"kind": "smt", "inputs": {"value": 0}}
+    }
   }
 }
