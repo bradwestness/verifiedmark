@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Draft `verifiedmark-go/0.1` for Core `verifiedmark-core/0.2`. Define Go source binding, fixed-width values, error returns, and mutable receivers. Add executable Go vectors and reference CLI detection for `*.go.v.md`.
+
 ## [0.2.1] - 2026-12-18
 
 ### Added

@@ -70,6 +70,7 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "dotnet": frozenset(),
     "rust": frozenset({"dependencies"}),
     "python": frozenset(),
+    "go": frozenset(),
 }
 
 CORE_CAPABILITIES = frozenset(
@@ -97,6 +98,7 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
     "dotnet": frozenset({"auth", "tenant"}),
     "rust": frozenset(),
     "python": frozenset(),
+    "go": frozenset(),
 }
 
 PROFILE_IDS: dict[str, str] = {
@@ -105,6 +107,7 @@ PROFILE_IDS: dict[str, str] = {
     "dotnet": "verifiedmark-dotnet/0.2",
     "rust": "verifiedmark-rust/0.2",
     "python": "verifiedmark-python/0.1",
+    "go": "verifiedmark-go/0.1",
 }
 
 
@@ -119,6 +122,8 @@ def infer_profile_from_path(path: str | None) -> str:
         return "rust"
     if lower.endswith(".py.v.md"):
         return "python"
+    if lower.endswith(".go.v.md"):
+        return "go"
     if lower.endswith((".wasm.v.md", ".trn.v.md")):
         return "wasm"
     return "core"
@@ -209,7 +214,7 @@ class _SpecParser:
         self._perm_mode = "unspecified"
         self._perm_caps: list[str] = []
         self._perm_denied: list[str] = []
-        self._overflow = "unbounded"
+        self._overflow = "checked" if profile == "go" else "unbounded"
         self._has_explicit_overflow = False
         self._limit_directives: dict[str, str] = {}
         self._constants: list[SpecConstant] = []

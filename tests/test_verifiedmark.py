@@ -165,7 +165,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue())
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
-        self.assertEqual(report["summary"]["specs_checked"], 24)
+        self.assertEqual(report["summary"]["specs_checked"], 27)
         self.assertEqual(report["tool"]["version"], __version__)
 
         wasm_out = io.StringIO()
@@ -197,6 +197,16 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         docs_code = run_check([str(ROOT / "docs")], profile="auto", as_json=True, out=docs_out, err=io.StringIO())
         self.assertEqual(docs_code, 0)
         self.assertEqual(json.loads(docs_out.getvalue())["summary"]["specs_checked"], 0)
+
+    def test_cli_parse_detects_go_profile_and_defaults_to_checked_overflow(self) -> None:
+        out = io.StringIO()
+        err = io.StringIO()
+        fixture = ROOT / "conformance/profiles/go/01_value.go.v.md"
+        code = run_parse(str(fixture), profile="auto", out=out, err=err)
+        self.assertEqual(code, 0, err.getvalue())
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["profile"], "verifiedmark-go/0.1")
+        self.assertEqual(payload["spec"]["limits"]["overflow"], "checked")
 
     def test_cli_parse_emits_ast_json_and_handles_stdin(self) -> None:
         out = io.StringIO()
