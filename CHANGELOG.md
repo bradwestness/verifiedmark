@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-18
+
 ### Added
+- Add a shared proof, example, and counterexample fixture for all six profiles,
+  plus a diagnostic probe for the Core 0.2 one-run fuzz boundary.
+- Record the exact specification, fixture, CI, and installed-tool evidence for
+  reference implementation coverage.
 - Add a Python short-circuit optional guard and a checked JavaScript pair to
   the profile conformance corpus. Record TypeScript and JavaScript execution
   verdicts in the same format as the Go and Python vectors.

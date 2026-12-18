@@ -102,6 +102,9 @@ are available on [PyPI](https://pypi.org/project/verifiedmark/).
 uvx verifiedmark check path/to/specs
 ```
 
+The [shared execution corpus](./conformance/README.md#shared-execution) runs
+paired implementations and validates reports from the six verifier CLIs.
+
 To run the reference implementation against the fixtures in this checkout:
 
 ```bash

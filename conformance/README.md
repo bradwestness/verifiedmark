@@ -6,12 +6,35 @@ This directory contains portable, profile-independent VerifiedMark fixtures (`*.
 - `invalid/` (`*.v.md`) — Malformed or unsound documents that every conforming parser MUST reject explicitly.
 - `profiles/` (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`, `*.ts.v.md`, `*.js.v.md`) — Canonical ecosystem profile fixtures.
 - `reports/` (`*.json`) — Valid and invalid `verifiedmark-report/0.2` JSON fixtures.
+- `execution/` — Shared Core contracts with native sources for verification through the public CLIs.
 
 Run the structural conformance validator locally:
 
 ```bash
 python3 scripts/validate-conformance.py
 ```
+
+## Shared execution
+
+From the repository root, supply a profile and the verifier command up to its
+JSON flag. Resolve local binaries to absolute paths. The runner creates a
+fresh workspace for each case, validates the emitted `verifiedmark-report/0.2`
+report, checks a proved contract and three executed examples, then changes
+the native comparison and requires a proof failure with input `7`.
+
+```sh
+python3 scripts/check-shared-execution.py go storeypole verify --json
+python3 scripts/check-shared-execution.py rust cargo plimsoll verify --json
+python3 scripts/check-shared-execution.py --probe-fuzz go storeypole verify --json
+```
+
+Other modes are `wasm`, `dotnet`, `python`, `typescript`, and `javascript`.
+The fuzz probe prints each verdict and witness for comparison under Core 0.2
+[issue #43](https://github.com/bradwestness/verifiedmark/issues/43). The
+[release-readiness matrix](https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations)
+records the installed versions and observed results.
+
+## Python profile
 
 The [Python profile](../profiles/python.md) uses `profiles/python/*.py.v.md`
 with adjacent Python implementations. `python-verdicts.json` records expected
