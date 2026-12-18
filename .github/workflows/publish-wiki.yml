@@ -42,6 +42,7 @@ jobs:
           cp profiles/dotnet.md wiki-stage/DotNet-Profile.md
           cp profiles/rust.md wiki-stage/Rust-Profile.md
           cp profiles/python.md wiki-stage/Python-Profile.md
+          cp profiles/go.md wiki-stage/Go-Profile.md
           cp conformance/README.md wiki-stage/Conformance.md
           python3 - <<'PY'
           import pathlib, re
@@ -59,6 +60,9 @@ jobs:
               ("](./profiles/rust.md)", "](Rust-Profile)"),
               ("](./profiles/python.md)", "](Python-Profile)"),
               ("](../profiles/python.md)", "](Python-Profile)"),
+              ("](./profiles/go.md)", "](Go-Profile)"),
+              ("](../profiles/go.md)", "](Go-Profile)"),
+              ("](../conformance/README.md#go-profile)", "](Conformance#go-profile)"),
               ("](./schemas/verify-report.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/verify-report.v0.1.schema.json)"),
               ("](./schemas/ast.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/ast.v0.1.schema.json)"),
               ("](./schemas/oracle-mcp.v0.1.schema.json)", "](https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.1.schema.json)"),

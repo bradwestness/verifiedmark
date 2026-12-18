@@ -18,13 +18,14 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
    - [[.NET / C# Profile (`verifiedmark-dotnet/0.2`)|DotNet-Profile]]
    - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
    - [[Python Profile (`verifiedmark-python/0.1`)|Python-Profile]]
+   - [[Go Profile (`verifiedmark-go/0.1`, draft)|Go-Profile]]
 3. **Reference Parser & Implementing Toolchains:**
    - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.2` parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.2` validator (`validate-report`)
    - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed)
    - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-dotnet/0.2` on `main`
    - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-rust/0.2` on `main`
    - **[Antivenin](https://github.com/bradwestness/antivenin)** proves contracts and runs examples for ordinary Python modules paired with `*.py.v.md` specs under `verifiedmark-python/0.1`. [Core 0.2.0 conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md)
-   - **[Storeypole](https://storeypole.westness.cc/)** pairs `*.go.v.md` specs with Go source, proves supported contracts with Z3, and generates native Go tests. [Go draft](https://github.com/bradwestness/storeypole/blob/main/profiles/go.md) · [Partial Core 0.2 conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md)
+   - **[Storeypole](https://storeypole.westness.cc/)** pairs `*.go.v.md` specs with Go source, proves supported contracts with Z3, and generates native Go tests. [[Go profile draft|Go-Profile]] · [Partial Core 0.2 conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md)
    - **[Portafilter](https://portafilter.westness.cc/)** pairs `*.js.v.md` and `*.ts.v.md` specs with checked JavaScript and TypeScript modules, proves supported contracts with Z3, and runs examples in Deno. [TypeScript draft](https://github.com/bradwestness/portafilter/blob/main/docs/typescript-profile.md) · [Partial Core 0.2 conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md)
 
 ## Reference Index
@@ -37,4 +38,5 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 - [[.NET / C# Profile (`verifiedmark-dotnet/0.2`)|DotNet-Profile]]
 - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
 - [[Python Profile|Python-Profile]]
+- [[Go Profile|Go-Profile]]
 - [[Conformance Suite|Conformance]]

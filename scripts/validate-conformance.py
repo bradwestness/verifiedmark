@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import verifiedmark  # noqa: E402
 from verifiedmark.parser import PROFILE_IDS, parse_document  # noqa: E402
-from verifiedmark.report import AST_SCHEMA_VERSION, REPORT_SCHEMA_VERSION, validate_report  # noqa: E402
+from verifiedmark.report import AST_SCHEMA_VERSION, REPORT_SCHEMA_VERSION, VALID_STAGES, validate_report  # noqa: E402
 
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MINOR_VER_RE = re.compile(r"^\d+\.\d+$")
@@ -205,6 +205,36 @@ def check_versions_and_parity(root: pathlib.Path) -> tuple[dict, list[str]]:
     return manifest, errors
 
 
+def check_profile_verdicts(root: pathlib.Path, profile: str, info: dict) -> list[str]:
+    path = root / f"{profile}-verdicts.json"
+    verdicts = json.loads(path.read_text(encoding="utf-8"))
+    failures: list[str] = []
+    if (verdicts["profile"], verdicts["core"]) != (info["id"], info["core_baseline"]):
+        failures.append(f"{path.name}: must target the declared profile and Core baseline")
+    fixtures = {
+        str(fixture.relative_to(root)): category == "profiles"
+        for category in ("profiles", "profile-invalid")
+        for fixture in (root / category / profile).glob(info["suffix"])
+    }
+    if fixtures.keys() != verdicts["fixtures"].keys():
+        failures.append(f"{path.name}: must name every {profile} profile fixture")
+    for name, expected in verdicts["fixtures"].items():
+        fixture = (root / name).resolve()
+        if name not in fixtures or not fixture.is_relative_to(root) or not fixture.is_file():
+            failures.append(f"{path.name}: missing or unsafe conformance vector {name!r}")
+            continue
+        stage = expected["stage"]
+        passed = fixtures[name]
+        if expected["passed"] is not passed or (stage == "ok") != passed or stage not in VALID_STAGES | {"ok"}:
+            failures.append(f"{path.name}: verdict disagrees with fixture category: {name}")
+        if stage != "parse" and not fixture.with_suffix("").with_suffix("").is_file():
+            failures.append(f"missing {profile} implementation for {name!r}")
+        result = parse_document(fixture.read_text(encoding="utf-8"), spec_path=name, profile=profile)
+        if result.passed != (stage != "parse"):
+            failures.append(f"{profile} structural verdict differed from the fixture: {name}")
+    return failures
+
+
 def main() -> int:
     failures: list[str] = []
 
@@ -281,32 +311,9 @@ def main() -> int:
                 failures.append(f"profile fixture failed ({path.relative_to(ROOT)}): {msgs}")
             profile_count += 1
 
-    if python_profile := manifest.get("profiles", {}).get("python"):
-        python_verdicts = json.loads(
-            (ROOT / "conformance/python-verdicts.json").read_text(encoding="utf-8")
-        )
-        if (python_verdicts["profile"], python_verdicts["core"]) != (
-            python_profile["id"], python_profile["core_baseline"]
-        ):
-            failures.append("Python conformance vectors must target the declared profile and Core baseline")
-        root = (ROOT / "conformance").resolve()
-        fixture_names = {
-            str(path.relative_to(root))
-            for category in ("profiles", "profile-invalid")
-            for path in (root / category / "python").glob("*.py.v.md")
-        }
-        if fixture_names != python_verdicts["fixtures"].keys():
-            failures.append("Python conformance verdicts must name every Python profile fixture")
-        for name, expected in python_verdicts["fixtures"].items():
-            path = (root / name).resolve()
-            if not path.is_relative_to(root) or not path.is_file():
-                failures.append(f"missing or unsafe Python conformance vector {name!r}")
-                continue
-            if expected["stage"] != "parse" and not path.with_suffix("").with_suffix("").is_file():
-                failures.append(f"missing Python implementation for {name!r}")
-            result = parse_document(path.read_text(encoding="utf-8"), spec_path=name, profile="python")
-            if result.passed != (expected["stage"] != "parse"):
-                failures.append(f"Python structural verdict differed from the fixture: {name}")
+    for profile_name in ("python", "go"):
+        if info := manifest.get("profiles", {}).get(profile_name):
+            failures.extend(check_profile_verdicts(ROOT / "conformance", profile_name, info))
 
     if failures:
         for msg in failures:
