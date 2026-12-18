@@ -281,16 +281,29 @@ def main() -> int:
                 failures.append(f"profile fixture failed ({path.relative_to(ROOT)}): {msgs}")
             profile_count += 1
 
-    if "python" in manifest.get("profiles", {}):
+    if python_profile := manifest.get("profiles", {}).get("python"):
         python_verdicts = json.loads(
             (ROOT / "conformance/python-verdicts.json").read_text(encoding="utf-8")
         )
+        if (python_verdicts["profile"], python_verdicts["core"]) != (
+            python_profile["id"], python_profile["core_baseline"]
+        ):
+            failures.append("Python conformance vectors must target the declared profile and Core baseline")
+        root = (ROOT / "conformance").resolve()
+        fixture_names = {
+            str(path.relative_to(root))
+            for category in ("profiles", "profile-invalid")
+            for path in (root / category / "python").glob("*.py.v.md")
+        }
+        if fixture_names != python_verdicts["fixtures"].keys():
+            failures.append("Python conformance verdicts must name every Python profile fixture")
         for name, expected in python_verdicts["fixtures"].items():
-            root = (ROOT / "conformance").resolve()
             path = (root / name).resolve()
             if not path.is_relative_to(root) or not path.is_file():
                 failures.append(f"missing or unsafe Python conformance vector {name!r}")
                 continue
+            if expected["stage"] != "parse" and not path.with_suffix("").with_suffix("").is_file():
+                failures.append(f"missing Python implementation for {name!r}")
             result = parse_document(path.read_text(encoding="utf-8"), spec_path=name, profile="python")
             if result.passed != (expected["stage"] != "parse"):
                 failures.append(f"Python structural verdict differed from the fixture: {name}")

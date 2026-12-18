@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-18
+
 ### Added
-- Draft Python profile with native signatures, optional values, explicit ports, and shared conformance vectors. [Antivenin](https://github.com/bradwestness/antivenin) implements the Python profile and runs the Core 0.2.0 conformance audit.
+- Release `verifiedmark-python/0.1` for Core `verifiedmark-core/0.2`, with native signatures, optional values, explicit ports, and shared conformance vectors. [Antivenin](https://github.com/bradwestness/antivenin) implements the Python profile and runs the Core 0.2.0 conformance audit.
 - Specify literal module bindings, postponed annotations, bounded integer
   decoding from bytes, and record method name resolution in the Python
   profile. Add shared executable vectors for these rules.
@@ -18,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Explain how inconclusive solver outcomes affect negative tests, how concrete
   examples outside `Given` affect mutation equivalence, and how Oracle clients
   discover supported optional arguments.
+- Include negative profile fixtures and verdict manifests in the frozen profile
+  version checks.
 
 ## [0.2.0] - 2026-12-17
 

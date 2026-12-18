@@ -9,6 +9,7 @@ on:
       - 'EXTENSIONS.md'
       - 'ORACLE.md'
       - 'VERSIONING.md'
+      - 'versions.json'
       - 'profiles/**'
       - 'conformance/README.md'
       - '.github/workflows/publish-wiki.yml'

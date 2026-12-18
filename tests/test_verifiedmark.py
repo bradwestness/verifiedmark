@@ -10,6 +10,7 @@ import unittest
 from verifiedmark import (
     AST_SCHEMA_VERSION,
     REPORT_SCHEMA_VERSION,
+    __version__,
     ParseError,
     infer_profile_from_path,
     parse_document,
@@ -165,6 +166,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         report = json.loads(out.getvalue())
         self.assertTrue(report["passed"])
         self.assertEqual(report["summary"]["specs_checked"], 24)
+        self.assertEqual(report["tool"]["version"], __version__)
 
         wasm_out = io.StringIO()
         wasm_code = run_check(
