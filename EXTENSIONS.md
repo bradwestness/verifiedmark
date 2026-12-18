@@ -6,8 +6,8 @@
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, and `verifiedmark-rust/0.2` for Rust, with future profiles for TypeScript, Python, and Go). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
-2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane**, **Floorplan**, and **Plimsoll**) that implement `verifiedmark-core/0.2` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, `verifiedmark-rust/0.2` for Rust, and the draft `verifiedmark-python/0.1` for Python). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs (such as **Terrane**, **Floorplan**, **Plimsoll**, and **Antivenin**) that implement `verifiedmark-core/0.2` plus a canonical profile and document only their own tool-specific internals (CLI flags, diagnostic IDs, proof caches, AOT backends, MCP servers).
 
 ---
 
@@ -73,6 +73,6 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 | **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.2` on `main` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 | **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.2` on `main` | [Plimsoll](https://plimsoll.westness.cc) |
-| **Antivenin** | Partial `verifiedmark-python/0.1` draft implementation | [Python Profile](./profiles/python.md) |
+| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.1` (draft), passes the Core 0.2.0 audit | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md` or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

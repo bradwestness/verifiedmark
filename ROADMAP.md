@@ -6,7 +6,7 @@ Forward-looking priorities for **VerifiedMark** in **Now / Next / Later** order.
 
 ## Now
 - **Cross-implementation conformance & oracle alignment:** Wire `conformance/` fixtures directly into Terrane CI (Floorplan and Plimsoll already test Core fixtures in CI) and align Terrane, Floorplan, and Plimsoll `--json` / MCP outputs to `schemas/verify-report.v0.2.schema.json` and `ORACLE.md`.
-- **Python draft conformance:** Validate the shared Python fixture verdicts across verifiers and finish implementing the mandatory Core gates in Antivenin.
+- **Python profile stabilization:** Refine `verifiedmark-python/0.1` through [Antivenin’s Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md) and the shared Python verdict fixtures.
 - **Publish `verifiedmark` to PyPI:** Ship automated OIDC PyPI releases for the pure-stdlib Python reference parser & CLI (`uvx verifiedmark check` / `pipx install verifiedmark`) so CI workflows can lint VerifiedMark specs in one line.
 
 ## Next

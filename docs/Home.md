@@ -23,7 +23,7 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
    - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed)
    - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-dotnet/0.2` on `main`
    - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-rust/0.2` on `main`
-   - **Antivenin** (`*.py.v.md`) implements a subset of the draft Python profile
+   - **[Antivenin](https://github.com/bradwestness/antivenin)** proves contracts and runs examples for ordinary Python modules paired with `*.py.v.md` specs under the draft `verifiedmark-python/0.1` profile. [Core 0.2.0 conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md)
 
 ## Reference Index
 
