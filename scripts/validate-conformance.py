@@ -281,6 +281,20 @@ def main() -> int:
                 failures.append(f"profile fixture failed ({path.relative_to(ROOT)}): {msgs}")
             profile_count += 1
 
+    if "python" in manifest.get("profiles", {}):
+        python_verdicts = json.loads(
+            (ROOT / "conformance/python-verdicts.json").read_text(encoding="utf-8")
+        )
+        for name, expected in python_verdicts["fixtures"].items():
+            root = (ROOT / "conformance").resolve()
+            path = (root / name).resolve()
+            if not path.is_relative_to(root) or not path.is_file():
+                failures.append(f"missing or unsafe Python conformance vector {name!r}")
+                continue
+            result = parse_document(path.read_text(encoding="utf-8"), spec_path=name, profile="python")
+            if result.passed != (expected["stage"] != "parse"):
+                failures.append(f"Python structural verdict differed from the fixture: {name}")
+
     if failures:
         for msg in failures:
             print(f"ERROR: {msg}", file=sys.stderr)

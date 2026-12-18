@@ -26,6 +26,7 @@ from verifiedmark.model import (
     SpecSimulate,
     SpecStateMachine,
 )
+from verifiedmark.python_profile import parse_python_signature
 from verifiedmark.syntax import (
     SIM_SEED_CLAUSE_RE,
     TABLE_SEP_RE,
@@ -68,6 +69,7 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "wasm": frozenset({"dependencies", "includes", "entrypoint", "routes"}),
     "dotnet": frozenset(),
     "rust": frozenset({"dependencies"}),
+    "python": frozenset(),
 }
 
 CORE_CAPABILITIES = frozenset(
@@ -94,6 +96,7 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
     "wasm": frozenset(),
     "dotnet": frozenset({"auth", "tenant"}),
     "rust": frozenset(),
+    "python": frozenset(),
 }
 
 PROFILE_IDS: dict[str, str] = {
@@ -101,6 +104,7 @@ PROFILE_IDS: dict[str, str] = {
     "wasm": "verifiedmark-wasm/0.2",
     "dotnet": "verifiedmark-dotnet/0.2",
     "rust": "verifiedmark-rust/0.2",
+    "python": "verifiedmark-python/0.1",
 }
 
 
@@ -113,6 +117,8 @@ def infer_profile_from_path(path: str | None) -> str:
         return "dotnet"
     if lower.endswith(".rs.v.md"):
         return "rust"
+    if lower.endswith(".py.v.md"):
+        return "python"
     if lower.endswith((".wasm.v.md", ".trn.v.md")):
         return "wasm"
     return "core"
@@ -467,7 +473,8 @@ class _SpecParser:
 
     def _handle_h3(self, sig: str, idx: int) -> None:
         self._reset_sub_context()
-        parsed = parse_function_signature(sig)
+        parse_signature = parse_python_signature if self._profile == "python" else parse_function_signature
+        parsed = parse_signature(sig)
         if parsed is None:
             self._err(f"malformed function signature {sig!r}", line=idx)
             return

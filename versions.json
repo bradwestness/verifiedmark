@@ -56,6 +56,16 @@
       "suffix": "*.rs.v.md",
       "wiki_page": "Rust-Profile",
       "tools": ["Plimsoll"]
+    },
+    "python": {
+      "id": "verifiedmark-python/0.1",
+      "version": "0.1",
+      "core_baseline": "verifiedmark-core/0.2",
+      "status": "draft",
+      "spec": "profiles/python.md",
+      "suffix": "*.py.v.md",
+      "wiki_page": "Python-Profile",
+      "tools": ["Antivenin"]
     }
   }
 }

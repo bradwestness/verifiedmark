@@ -9,10 +9,10 @@ Guidance for AI agents and contributors working in this repository.
 ## Repository Layout
 
 - `SPEC.md` — Normative **VerifiedMark Core** specification (language- and runtime-agnostic).
-- `EXTENSIONS.md` — Normative **Profile & Extension Framework** defining how language/runtime profiles (such as WebAssembly `*.trn.v.md`, .NET `*.cs.v.md`, and Rust `*.rs.v.md`) extend Core without breaking soundness invariants.
+- `EXTENSIONS.md` — Normative **Profile & Extension Framework** defining how language/runtime profiles (such as WebAssembly `*.trn.v.md`, .NET `*.cs.v.md`, Rust `*.rs.v.md`, and Python `*.py.v.md`) extend Core without breaking soundness invariants.
 - `ORACLE.md` — Normative machine verification report contract (`verify-report`) and optional MCP agent oracle conventions.
 - `VERSIONING.md` & `versions.json` — Normative versioning & compatibility policy and single-source-of-truth version manifest for Core, Profiles, JSON Schemas, and releases.
-- `profiles/` — Canonical, tool-agnostic ecosystem profiles (`wasm.md`, `dotnet.md`, `rust.md`).
+- `profiles/` — Canonical, tool-agnostic ecosystem profiles (`wasm.md`, `dotnet.md`, `rust.md`, `python.md`).
 - `schemas/` — Published Draft 2020-12 JSON Schemas (`ast`, `verify-report`, `oracle-mcp`). **Strictly append-only once tagged.**
 - `src/verifiedmark/` — Zero-dependency pure-stdlib Python reference Core parser, conformance linter, and report validator.
 - `conformance/valid/`, `conformance/invalid/`, `conformance/profiles/`, `conformance/reports/` — Portable conformance fixture corpus.

@@ -1,0 +1,22 @@
+{
+  "profile": "verifiedmark-python/0.1",
+  "core": "verifiedmark-core/0.2",
+  "fixtures": {
+    "profiles/python/01_optional_helpers.py.v.md": {
+      "stage": "ok",
+      "passed": true
+    },
+    "profiles/python/02_clock_db.py.v.md": {
+      "stage": "ok",
+      "passed": true
+    },
+    "profile-invalid/python/01_missing_annotation.py.v.md": {
+      "stage": "parse",
+      "passed": false
+    },
+    "profile-invalid/python/02_wrong_return.py.v.md": {
+      "stage": "proof",
+      "passed": false
+    }
+  }
+}
