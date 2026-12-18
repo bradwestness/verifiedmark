@@ -7,10 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
 - Propose the draft TypeScript profile and add paired execution fixtures for Portafilter.
+- Draft `verifiedmark-go/0.1` for Core `verifiedmark-core/0.2`. Define Go source binding, fixed-width values, error returns, and mutable receivers. Add executable Go vectors and reference CLI detection for `*.go.v.md`.
+
+## [0.2.1] - 2026-12-18
 
 ### Added
-- Draft Python profile with native signatures, optional values, explicit ports, and shared conformance vectors. [Antivenin](https://github.com/bradwestness/antivenin) implements the Python profile and runs the Core 0.2.0 conformance audit.
+- Release `verifiedmark-python/0.1` for Core `verifiedmark-core/0.2`, with native signatures, optional values, explicit ports, and shared conformance vectors. [Antivenin](https://github.com/bradwestness/antivenin) implements the Python profile and runs the Core 0.2.0 conformance audit.
+- Specify literal module bindings, postponed annotations, bounded integer
+  decoding from bytes, and record method name resolution in the Python
+  profile. Add shared executable vectors for these rules.
+- Document [Storeypole](https://storeypole.westness.cc/) for Go and [Portafilter](https://portafilter.westness.cc/) for JavaScript and TypeScript across the site and docs, including their draft profiles and partial Core 0.2 conformance.
+
+### Changed
+- Explain how inconclusive solver outcomes affect negative tests, how concrete
+  examples outside `Given` affect mutation equivalence, and how Oracle clients
+  discover supported optional arguments.
+- Include negative profile fixtures and verdict manifests in the frozen profile
+  version checks.
 
 ## [0.2.0] - 2026-12-17
 

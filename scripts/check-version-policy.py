@@ -140,8 +140,10 @@ def evaluate_policy(
     head_profiles = head_versions.get("profiles", {})
     for pname, tag_pinfo in tag_profiles.items():
         pspec = tag_pinfo.get("spec", f"profiles/{pname}.md")
+        fixture_dirs = (f"conformance/profiles/{pname}/", f"conformance/profile-invalid/{pname}/")
+        verdicts = f"conformance/{pname}-verdicts.json"
         profile_touched = any(
-            p == pspec or p.startswith(f"conformance/profiles/{pname}/") for p in pr_changed_files
+            p in (pspec, verdicts) or p.startswith(fixture_dirs) for p in pr_changed_files
         )
         if not profile_touched:
             continue
@@ -157,7 +159,7 @@ def evaluate_policy(
         elif head_pver == tag_pver:
             if not allow_editorial:
                 errors.append(
-                    f"Profile '{pname}' ({pspec} or conformance/profiles/{pname}/) changed while "
+                        f"Profile '{pname}' ({pspec} or its conformance fixtures) changed while "
                     f"{tag_pinfo['id']} is frozen at tag '{tag_name}'. Either bump profiles.{pname}.version "
                     f"in versions.json (with status='draft') for a normative profile change, or apply the "
                     f"'editorial' PR label for a non-normative fix."

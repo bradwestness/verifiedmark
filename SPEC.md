@@ -301,6 +301,11 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
   - Structs / records: `Type { field: val, ... }`, `{ field: val, ... }`, or positional `Type(arg1, ...)`.
   - Unit: `unit`.
 
+*Note:* A function's `Given` clauses define its proof domain. Example rows
+exercise their stated inputs and check their stated outputs, including rows
+whose inputs are outside that domain. Those rows leave the proof domain
+unchanged.
+
 ### 8.2 Multi-Line `#### Case: <label>` & `@file(...)` Fixtures
 
 ````markdown
@@ -513,6 +518,10 @@ Test specifications live in dedicated test files separate from production specs:
 
 `Stage` **MUST** name one of the canonical pipeline stages defined in Section 12.
 
+*Note:* A matching stage identifies where the expected defect was found.
+A solver timeout, an `unknown` result, or runner resource exhaustion leaves
+verification inconclusive. It cannot satisfy `## Expect Failure`.
+
 ---
 
 ## 12. Verification Pipeline & Diagnostic Contract
@@ -530,6 +539,12 @@ A conforming verifier **MUST** run gates in the following logical order, short-c
 9. `simulate` — Execute `#### Simulate` multi-seed sweeps and replay-determinism checks.
 10. `coverage` *(optional)* — Measure branch coverage of verified implementations against declared examples, fuzzing, scenarios, and simulations.
 11. `mutation` *(optional)* — Run deterministic mutation completeness testing (killing mutants via SMT proofs and concrete checks, filtering equivalent mutants).
+
+*Note on mutation:* Agreement on the proof domain establishes equivalence
+only on that domain. If a declared concrete case distinguishes a mutant, it
+counts as a kill. For example, with `Given n == 0`, the expressions `n + n`
+and `n - n` agree for proofs. A row with `n = 1` and expected return `2`
+still distinguishes them.
 
 Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`ORACLE.md` Section 1](./ORACLE.md#1-verification-report-json-contract-verifiedmark-report02) and [`schemas/verify-report.v0.2.schema.json`](./schemas/verify-report.v0.2.schema.json) (`verifiedmark-report/0.2`).
 

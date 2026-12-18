@@ -98,7 +98,22 @@ Toolchains exposing an MCP server (such as `terrane mcp`, `dotnet fp mcp`, or `c
 
 ### 2.1 Protocol & Agent-Loop Semantics
 
-1. **Verification Failure Is Data, Not an RPC Crash:** When a specification or implementation fails verification (`parse`, `capabilities`, `proof`, `scenario`, etc.), `verifiedmark_verify` and `verifiedmark_prove_fn` **MUST** return a normal MCP tool result whose JSON payload conforms to `verify-report.v0.2.schema.json` with `"passed": false` and concrete `diagnostics`/`witness` entries. Reserve MCP/JSON-RPC errors strictly for malformed tool arguments, unknown tools, or I/O failures.
+1. **Verification results:** When verification fails (`parse`, `capabilities`, `proof`, `scenario`, etc.), `verifiedmark_verify` and `verifiedmark_prove_fn` **MUST** return a normal MCP tool result conforming to `verify-report.v0.2.schema.json` with `"passed": false` and diagnostics. Include a concrete witness when the verifier refutes an obligation and obtains a counterexample. An inconclusive solver result carries a diagnostic identifying the unfinished obligation and the reason when known. Reserve MCP/JSON-RPC errors for malformed tool arguments, unknown tools, or I/O failures.
 2. **Read-Only & Sandboxed:** The four canonical oracle tools **MUST NOT** mutate repository files or execute unguarded host I/O outside sandboxed/virtualized test runners.
 3. **Deterministic Responses:** Identical inputs and seeds **MUST** produce deterministic diagnostics and witnesses across invocations.
 4. **Profile-Specific Tools Permitted:** Toolchains **MAY** register additional ecosystem-specific tools alongside the canonical four (for example, Terrane's `terrane_graph_put` / `terrane_std_catalog` or Floorplan's `floorplan_init`), and **MAY** alias existing tool names (such as `terrane_verify_file` → `verifiedmark_verify`) for backward compatibility.
+
+### 2.2 Optional inputs and profile negotiation
+
+The canonical schemas describe the shared tool arguments. Optional arguments
+such as `implementation_path`, `overflow`, and `seed` are available when
+the server can honor them under the profile, the checked spec, and its
+inherited limits. The server can omit unsupported optional arguments from the
+tool's advertised `inputSchema` while keeping its required inputs and output
+contract. Clients discover accepted arguments through `tools/list`.
+
+An argument that the server cannot honor is an invalid tool argument. For
+example, a Python server that always checks the adjacent source and uses
+declared seeds can advertise neither `implementation_path` nor `seed`.
+Advertised overrides still obey the normal verification rules, including
+monotonic narrowing. See the [MCP tool discovery protocol](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#listing-tools).

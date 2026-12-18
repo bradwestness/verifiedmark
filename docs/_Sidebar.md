@@ -8,10 +8,16 @@
 - [[WebAssembly Profile|WebAssembly-Profile]]
 - [[.NET / C# Profile|DotNet-Profile]]
 - [[Rust Profile|Rust-Profile]]
-- [[Python Profile (draft)|Python-Profile]]
-- [[TypeScript Profile (draft)|TypeScript-Profile]]
+- [[Python Profile|Python-Profile]]
   - [Antivenin](https://antivenin.westness.cc/)
+- [[Go Profile|Go-Profile]]
+- [[TypeScript Profile (draft)|TypeScript-Profile]]
 - [[Conformance Suite|Conformance]]
+
+### Go, JavaScript, and TypeScript Tools
+
+- [Storeypole (Go)](https://storeypole.westness.cc/)
+- [Portafilter (JavaScript / TypeScript)](https://portafilter.westness.cc/)
 
 ---
 
