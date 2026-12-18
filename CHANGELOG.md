@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Draft Python profile with native signatures, optional values, explicit ports, and shared conformance vectors. [Antivenin](https://github.com/bradwestness/antivenin) implements the Python profile and runs the Core 0.2.0 conformance audit.
+- Document [Storeypole](https://storeypole.westness.cc/) for Go and [Portafilter](https://portafilter.westness.cc/) for JavaScript and TypeScript across the site and docs, including their draft profiles and partial Core 0.2 conformance.
 
 ## [0.2.0] - 2026-12-17
 

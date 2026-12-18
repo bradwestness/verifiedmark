@@ -81,6 +81,15 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2.0 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 
+### Go, JavaScript, and TypeScript tools
+
+These tools maintain draft profiles in their own repositories and support a subset of Core 0.2 execution.
+
+| Language | Tool | Spec suffix | Draft profile & conformance |
+| :--- | :--- | :--- | :--- |
+| Go | [Storeypole](https://storeypole.westness.cc/) | `*.go.v.md` | [Go draft](https://github.com/bradwestness/storeypole/blob/main/profiles/go.md) · [Core conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
+| JavaScript / TypeScript | [Portafilter](https://portafilter.westness.cc/) | `*.js.v.md` / `*.ts.v.md` | [TypeScript draft](https://github.com/bradwestness/portafilter/blob/main/docs/typescript-profile.md) · [Core conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
+
 See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem profile or register a conforming tool, and [`VERSIONING.md`](./VERSIONING.md) for spec, profile, and schema versioning rules.
 
 ---
