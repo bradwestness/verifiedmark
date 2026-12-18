@@ -1,5 +1,5 @@
 {
-  "release": "0.2.0",
+  "release": "0.2.1",
   "core": {
     "id": "verifiedmark-core/0.2",
     "version": "0.2",
@@ -61,7 +61,7 @@
       "id": "verifiedmark-python/0.1",
       "version": "0.1",
       "core_baseline": "verifiedmark-core/0.2",
-      "status": "draft",
+      "status": "frozen",
       "spec": "profiles/python.md",
       "suffix": "*.py.v.md",
       "wiki_page": "Python-Profile",

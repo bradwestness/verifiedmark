@@ -163,6 +163,22 @@ class VersionPolicyTests(unittest.TestCase):
         )
         self.assertTrue(any("CHANGELOG.md" in e for e in errs), errs)
 
+    def test_frozen_python_profile_protects_negative_fixtures_and_verdicts(self) -> None:
+        for path in (
+            "conformance/profile-invalid/python/08_mangled_name.py",
+            "conformance/python-verdicts.json",
+        ):
+            with self.subTest(path=path):
+                errors = POLICY.evaluate_policy(
+                    head_versions=self.v01_versions,
+                    tag_name="v0.1.0",
+                    tag_versions=self.v01_versions,
+                    tag_schema_files=self.tag_schemas,
+                    schema_files_modified_since_tag=set(),
+                    pr_changed_files={path, "CHANGELOG.md"},
+                )
+                self.assertTrue(any("Profile 'python'" in error for error in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

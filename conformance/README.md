@@ -13,7 +13,7 @@ Run the structural conformance validator locally:
 python3 scripts/validate-conformance.py
 ```
 
-The draft [Python profile](../profiles/python.md) uses `profiles/python/*.py.v.md`
+The [Python profile](../profiles/python.md) uses `profiles/python/*.py.v.md`
 with adjacent Python implementations. `python-verdicts.json` records expected
 verdicts for these vectors and their negative cases. The reference parser checks
 structural validity. Antivenin checks the implementation and exercises proof

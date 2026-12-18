@@ -6,7 +6,7 @@
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, `verifiedmark-rust/0.2` for Rust, and the draft `verifiedmark-python/0.1` for Python). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, `verifiedmark-rust/0.2` for Rust, and `verifiedmark-python/0.1` for Python). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
 2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.2`. Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
 
 ---
@@ -64,7 +64,7 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 | **WebAssembly** | `verifiedmark-wasm/0.2` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
 | **.NET / C#** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
 | **Rust** | `verifiedmark-rust/0.2` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
-| **Python** | `verifiedmark-python/0.1` (draft) | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
+| **Python** | `verifiedmark-python/0.1` | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
 
 ### Implementing Toolchains
 
@@ -73,7 +73,7 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 | **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.2` on `main` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 | **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.2` on `main` | [Plimsoll](https://plimsoll.westness.cc) |
-| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.1` (draft), passes the Core 0.2.0 audit | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
+| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.1`, passes the Core 0.2.0 audit | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
 | **[Storeypole](https://github.com/bradwestness/storeypole)** | Go (`*.go.v.md`), partial Core 0.2 execution | [Go draft](https://github.com/bradwestness/storeypole/blob/main/profiles/go.md) · [Conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
 | **[Portafilter](https://github.com/bradwestness/portafilter)** | JavaScript / TypeScript (`*.js.v.md` / `*.ts.v.md`), partial Core 0.2 execution | [TypeScript draft](https://github.com/bradwestness/portafilter/blob/main/docs/typescript-profile.md) · [Conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
 
