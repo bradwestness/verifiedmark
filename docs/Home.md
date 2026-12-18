@@ -18,12 +18,14 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
    - [[.NET / C# Profile (`verifiedmark-dotnet/0.2`)|DotNet-Profile]]
    - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
    - [[Python Profile (`verifiedmark-python/0.1`, draft)|Python-Profile]]
+   - [[TypeScript Profile (`verifiedmark-ts/0.1`, draft)|TypeScript-Profile]]
 3. **Reference Parser & Implementing Toolchains:**
    - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.2` parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.2` validator (`validate-report`)
    - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed)
    - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-dotnet/0.2` on `main`
    - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-rust/0.2` on `main`
    - **[Antivenin](https://github.com/bradwestness/antivenin)** proves contracts and runs examples for ordinary Python modules paired with `*.py.v.md` specs under the draft `verifiedmark-python/0.1` profile. [Core 0.2.0 conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md)
+   - **[Portafilter](https://github.com/bradwestness/portafilter)** proves TypeScript and checked JavaScript contracts and runs deterministic Markdown examples. Core execution coverage is partial.
 
 ## Reference Index
 
@@ -35,4 +37,5 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 - [[.NET / C# Profile (`verifiedmark-dotnet/0.2`)|DotNet-Profile]]
 - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
 - [[Python Profile|Python-Profile]]
+- [[TypeScript Profile|TypeScript-Profile]]
 - [[Conformance Suite|Conformance]]

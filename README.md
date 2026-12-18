@@ -78,6 +78,7 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 | **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
 | **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.2` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
 | **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.1` (draft) | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
+| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.1` (draft) | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2.0 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 

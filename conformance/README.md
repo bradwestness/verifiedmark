@@ -18,3 +18,10 @@ with adjacent Python implementations. `python-verdicts.json` records expected
 verdicts for these vectors and their negative cases. The reference parser checks
 structural validity. Antivenin checks the implementation and exercises proof
 and scenario verdicts with Z3 and its deterministic runner. [Antivenin conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md)
+
+The draft [TypeScript profile](../profiles/typescript.md) uses
+`profiles/typescript/*.ts.v.md` with adjacent TypeScript implementations.
+The reference checker accepts the two positive fixtures and the syntax of
+`profile-invalid/typescript/unguarded.ts.v.md`. An execution verifier must
+prove the positive fixtures and reject the unguarded optional payload at the
+proof stage. Portafilter executes these vectors through its public CLI.

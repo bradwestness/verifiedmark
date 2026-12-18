@@ -65,6 +65,7 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 | **.NET / C#** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
 | **Rust** | `verifiedmark-rust/0.2` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
 | **Python** | `verifiedmark-python/0.1` (draft) | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
+| **TypeScript** | `verifiedmark-ts/0.1` (draft) | `*.ts.v.md` / `*.js.v.md` | [`profiles/typescript.md`](./profiles/typescript.md) |
 
 ### Implementing Toolchains
 
@@ -74,5 +75,6 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 | **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.2` on `main` | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
 | **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.2` on `main` | [Plimsoll](https://plimsoll.westness.cc) |
 | **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.1` (draft), passes the Core 0.2.0 audit | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
+| **[Portafilter](https://github.com/bradwestness/portafilter)** | `verifiedmark-ts/0.1` (draft), partial Core execution | [TypeScript profile](./profiles/typescript.md) |
 
 To propose a new canonical ecosystem Profile (such as `profiles/typescript.md` for `*.ts.v.md` or `profiles/go.md` for `*.go.v.md`) or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

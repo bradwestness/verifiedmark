@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Propose the draft TypeScript profile and add paired execution fixtures for Portafilter.
+
 ### Added
 - Draft Python profile with native signatures, optional values, explicit ports, and shared conformance vectors. [Antivenin](https://github.com/bradwestness/antivenin) implements the Python profile and runs the Core 0.2.0 conformance audit.
 

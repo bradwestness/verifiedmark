@@ -9,6 +9,7 @@
 - [[.NET / C# Profile|DotNet-Profile]]
 - [[Rust Profile|Rust-Profile]]
 - [[Python Profile (draft)|Python-Profile]]
+- [[TypeScript Profile (draft)|TypeScript-Profile]]
   - [Antivenin](https://antivenin.westness.cc/)
 - [[Conformance Suite|Conformance]]
 

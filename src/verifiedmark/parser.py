@@ -70,6 +70,7 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
     "dotnet": frozenset(),
     "rust": frozenset({"dependencies"}),
     "python": frozenset(),
+    "typescript": frozenset(),
 }
 
 CORE_CAPABILITIES = frozenset(
@@ -97,6 +98,7 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
     "dotnet": frozenset({"auth", "tenant"}),
     "rust": frozenset(),
     "python": frozenset(),
+    "typescript": frozenset(),
 }
 
 PROFILE_IDS: dict[str, str] = {
@@ -105,6 +107,7 @@ PROFILE_IDS: dict[str, str] = {
     "dotnet": "verifiedmark-dotnet/0.2",
     "rust": "verifiedmark-rust/0.2",
     "python": "verifiedmark-python/0.1",
+    "typescript": "verifiedmark-ts/0.1",
 }
 
 
@@ -117,6 +120,8 @@ def infer_profile_from_path(path: str | None) -> str:
         return "dotnet"
     if lower.endswith(".rs.v.md"):
         return "rust"
+    if lower.endswith((".ts.v.md", ".js.v.md")):
+        return "typescript"
     if lower.endswith(".py.v.md"):
         return "python"
     if lower.endswith((".wasm.v.md", ".trn.v.md")):
