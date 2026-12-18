@@ -57,6 +57,14 @@ The binding needs no reassignment, branching statements, or extra declaration
 section. Existing call expressions stay unchanged. Two explicit calls remain
 two invocations even when the arguments are identical.
 
+### State-machine bindings in .NET
+
+An explicit `Verify:` selects the transition for the state-machine check.
+The corresponding `## Behavior` declaration defines public access across
+verified modules. The next .NET profile draft applies that rule to native
+methods and overloads.
+[.NET 0.3 visibility draft](dotnet-0.3-visibility.md)
+
 ### Mermaid sequences
 
 Keep the implicit local-module binding for a single unbound receiver. When
