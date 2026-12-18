@@ -34,6 +34,10 @@ Modern AI-assisted Spec-Driven Development (SDD) tools let humans write requirem
 
 ---
 
+This branch drafts Core 0.3. The
+[Core 0.2 release specification](https://github.com/bradwestness/verifiedmark/blob/v0.2.0/SPEC.md)
+continues to govern the current canonical profiles.
+
 ## Example (VerifiedMark Core v0.2)
 
 ````markdown

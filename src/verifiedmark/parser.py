@@ -37,6 +37,7 @@ from verifiedmark.syntax import (
     parse_constant_bullet,
     parse_contract_bullet,
     parse_function_signature,
+    fuzz_has_distinct_endpoints,
     parse_fuzz_heading,
     parse_implements_bullet,
     parse_import_bullet,
@@ -104,7 +105,7 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
 }
 
 PROFILE_IDS: dict[str, str] = {
-    "core": "verifiedmark-core/0.2",
+    "core": "verifiedmark-core/0.3",
     "wasm": "verifiedmark-wasm/0.2",
     "dotnet": "verifiedmark-dotnet/0.2",
     "rust": "verifiedmark-rust/0.2",
@@ -170,7 +171,7 @@ def parse_document(
     profile: str = "core",
     extra_h2: Iterable[str] | None = None,
 ) -> ParseResult:
-    """Parse a VerifiedMark Core v0.2 specification, collecting all structural diagnostics."""
+    """Parse a VerifiedMark Core specification, collecting all structural diagnostics."""
     allowed_h2 = set(CORE_H2) | set(profile_extra_h2(profile))
     if extra_h2 is not None:
         allowed_h2 |= {h.strip().lower() for h in extra_h2}
@@ -189,7 +190,7 @@ def parse_spec(
     profile: str = "core",
     extra_h2: Iterable[str] | None = None,
 ) -> SpecDocument:
-    """Parse a VerifiedMark Core v0.2 specification or raise ParseError."""
+    """Parse a VerifiedMark Core specification or raise ParseError."""
     res = parse_document(text, spec_path=spec_path, profile=profile, extra_h2=extra_h2)
     if not res.passed or res.spec is None:
         raise ParseError(res.diagnostics)
@@ -245,6 +246,7 @@ class _SpecParser:
         self._pending_case_key: str | None = None
         self._cur_scenario: SpecScenario | None = None
         self._cur_fuzz: SpecFuzz | None = None
+        self._single_run_fuzz: list[tuple[SpecFuzz, int, str]] = []
         self._cur_sim: SpecSimulate | None = None
         self._cur_fsm_meta: dict[str, str | None] = {}
         self._cur_seq_label = ""
@@ -523,6 +525,8 @@ class _SpecParser:
             elif fuzz is not None:
                 self._cur_fuzz = fuzz
                 self._cur_fn.fuzz.append(fuzz)
+                if self._profile == "core" and fuzz.runs == 1:
+                    self._single_run_fuzz.append((fuzz, idx, self._cur_fn.name))
         elif heading == "Simulate" or heading.startswith("Simulate ") or heading.startswith("Simulate("):
             self._cur_sub = "simulate"
             sim, err = parse_simulate_heading(heading)
@@ -816,6 +820,9 @@ class _SpecParser:
             self._err("'## Implements' is not allowed on '## Interface' or '## Tests' documents", line=self._implements_line)
         if self._has_expect_section and self._expect_stage is None:
             self._err("'## Expect Failure' requires a '- Stage: `<stage>`' directive")
+        for fuzz, line, target in self._single_run_fuzz:
+            if fuzz_has_distinct_endpoints(fuzz, self._constants):
+                self._err("a varying Fuzz range requires at least two runs", line=line, target=target)
         for fn in self._functions:
             for fuzz in fn.fuzz:
                 if not fuzz.properties:

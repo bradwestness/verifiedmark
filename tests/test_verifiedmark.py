@@ -85,6 +85,15 @@ class VerifiedMarkParserTests(unittest.TestCase):
                     spec = parse_spec(path.read_text(encoding="utf-8"), profile=profile)
                     self.assertTrue(spec.name)
 
+    def test_core_03_rejects_varying_one_run_without_changing_frozen_profiles(self):
+        path = ROOT / "conformance/invalid/24_fuzz_one_run_varying.v.md"
+        text = path.read_text(encoding="utf-8")
+        result = parse_document(text, profile="core")
+        self.assertEqual(len(result.diagnostics), 1)
+        self.assertEqual(result.diagnostics[0].stage, "parse")
+        self.assertIn("at least two runs", result.diagnostics[0].message)
+        self.assertTrue(parse_document(text, profile="rust").passed)
+
     def test_bom_case_fences_simulate_and_bindings(self) -> None:
         markdown = (
             "\ufeff# Demo/Full\n\n"

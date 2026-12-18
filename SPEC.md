@@ -1,7 +1,9 @@
-# VerifiedMark Core Specification (`v0.2`)
+# VerifiedMark Core Specification (`v0.3`)
 
-**Status:** Release `v0.2` (Normative Specification)  
-**Identifier:** `verifiedmark-core/0.2`  
+**Status:** Working Draft `v0.3`
+
+**Identifier:** `verifiedmark-core/0.3`
+
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 **VerifiedMark** is an open, language- and runtime-agnostic specification for **mechanically verifiable software specifications written in Markdown**. It is designed for trustworthy Spec-Driven Development (SDD): human authors write and review concise GitHub Flavored Markdown documents declaring capabilities, contracts, invariants, state machines, and scenarios, while static analyzers, SMT theorem provers (such as Z3), and deterministic test runners prove that an implementation satisfies the specification automatically.
@@ -20,7 +22,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 - **Verifier (Oracle):** A conforming toolchain that parses a Specification Document, enforces its rules against an Implementation Artifact, and produces a deterministic pass/fail verdict with machine-readable diagnostics.
 - **Monotonic Narrowing:** Across ancestor manifests, `## Implements`, `## Bindings`, `## Imports`, and modular calls, a dependent or implementing specification **MAY** tighten `## Permissions` (fewer allowed capabilities, more denied capabilities) and `## Limits` (stricter proof or resource bounds), and **MUST NOT** widen them.
 
-A conforming `verifiedmark-core/0.2` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
+A conforming `verifiedmark-core/0.3` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
 
 ---
 
@@ -369,7 +371,9 @@ Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals a
 - `decrypt(encrypt(s, k), k) == s`
 ```
 
-- Executes `N` deterministic seeded runs (`1 <= N <= 10,000`), always covering range endpoints.
+- Executes exactly `N` deterministic seeded runs (`1 <= N <= 10,000`). Required endpoint samples count toward `N`.
+- A verifier **MUST** reject a one-run block at `parse` if any standard generator declares distinct lower and upper bounds after substituting constants. A one-run block may use only singleton generator ranges.
+- Cover the required endpoints within the declared total. If the declared generators and preconditions prevent endpoint coverage, report a failed `scenario` diagnostic. A verifier **MUST NOT** add runs to compensate.
 - Standard generators: `int(lo..=hi)`, `bytes(lo..=hi)`, `ascii(lo..=hi)`, `buf(len_lo..=len_hi, val_lo..=val_hi)`.
 - Failures **MUST** report the failing seed and concrete witness inputs.
 

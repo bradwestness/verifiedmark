@@ -39,7 +39,7 @@
       <a class="folio-brand" href="./">
         <img src="assets/seal.svg" alt="" width="24" height="24" aria-hidden="true" />
         <span class="folio-title">VerifiedMark</span>
-        <span class="folio-doc-id">VM-CORE-0.2</span>
+        <span class="folio-doc-id">VM-CORE-0.3</span>
       </a>
       <nav class="folio-nav" aria-label="Primary">
         <a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">SPEC.md</a>
@@ -61,7 +61,7 @@
         <div class="seal-wrap">
           <img class="seal-img" src="assets/seal.svg" alt="VerifiedMark — Crimson Wax Seal of Verification" width="118" height="118" />
         </div>
-        <p class="paper-kicker">Open Technical Standard · Release v0.2</p>
+        <p class="paper-kicker">Open Technical Standard · Working Draft v0.3</p>
         <h1>VerifiedMark: Mechanically Verifiable Specifications in Markdown</h1>
         <p class="paper-subtitle">
           A language-agnostic foundation for trustworthy Spec-Driven Development, uniting GitHub Flavored Markdown with SMT formal verification, capability confinement, and canonical ecosystem profiles.
@@ -69,7 +69,7 @@
         <div class="paper-meta">
           <span><strong>Editor:</strong> Brad Westness</span>
           <span aria-hidden="true">&middot;</span>
-          <span><strong>Identifier:</strong> <code>verifiedmark-core/0.2</code></span>
+          <span><strong>Identifier:</strong> <code>verifiedmark-core/0.3</code></span>
           <span aria-hidden="true">&middot;</span>
           <span><strong>License:</strong> MIT</span>
         </div>
@@ -192,7 +192,7 @@
 
       <!-- § 3 -->
       <section id="sec-core" class="wp-section">
-        <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.2</code>)</span></h2>
+        <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.3</code>)</span></h2>
         <p>
           The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes the <code>*.v.md</code> file suffix (and profile-qualified <code>*.&lt;ext&gt;.v.md</code> such as <code>*.cs.v.md</code>, <code>*.rs.v.md</code>, or <code>*.trn.v.md</code> so universal <code>**/*.v.md</code> globs never collide with prose Markdown) and a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Implements</code>, <code>## Imports</code>, <code>## Bindings</code>, <code>## Behavior</code>, <code>## Interface</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
         </p>
@@ -200,7 +200,7 @@
         <figure class="listing">
           <figcaption class="listing-cap">
             <span class="listing-label">Listing 1</span>
-            A complete, portable VerifiedMark Core v0.2 specification combining capability confinement, checked overflow, BDD contracts, and inline acceptance examples.
+            A portable VerifiedMark Core v0.3 draft combining capability confinement, checked overflow, BDD contracts, and inline acceptance examples.
           </figcaption>
           <pre><code># Orders/RefundRules
 

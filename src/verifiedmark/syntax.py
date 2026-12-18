@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+from collections.abc import Iterable
 
 from verifiedmark.model import (
     SpecBinding,
@@ -320,12 +321,38 @@ def parse_fuzz_heading(heading: str) -> tuple[SpecFuzz | None, str | None]:
     gens: dict[str, str] = {}
     rest = (m.group(2) or "").strip()
     if rest:
-        for entry in rest.split(","):
+        for entry in _split_top_level_commas(rest):
             if ":" in entry:
                 gname, gspec = entry.split(":", 1)
                 key = unwrap_backticks(gname) or gname.strip()
                 gens[key] = gspec.strip()
     return SpecFuzz(runs=runs, generators=gens), None
+
+
+def fuzz_has_distinct_endpoints(fuzz: SpecFuzz, constants: Iterable[SpecConstant]) -> bool:
+    values = {constant.name: constant.raw_value for constant in constants}
+
+    def integer(raw: str) -> int | None:
+        token = raw.strip()
+        token = values.get(token, token).replace("_", "").replace(",", "")
+        base = 16 if token.lstrip("+-").lower().startswith("0x") else 10
+        try:
+            return int(token, base)
+        except ValueError:
+            return None
+
+    for generator in fuzz.generators.values():
+        match = re.fullmatch(r"(?:int|bytes|ascii|buf)\((.*)\)", generator)
+        if match is None:
+            continue
+        for bounds in _split_top_level_commas(match[1]):
+            first, split, last = bounds.partition("..=")
+            if not split:
+                continue
+            lower, upper = integer(first), integer(last)
+            if lower is not None and upper is not None and lower != upper:
+                return True
+    return False
 
 
 def parse_simulate_heading(heading: str) -> tuple[SpecSimulate | None, str | None]:

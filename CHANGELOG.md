@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Count fuzz endpoint cases within the declared run total in Core 0.3. A
+  varying generator requires at least two runs. The reference parser checks
+  singleton ranges after substituting constants.
+
 ### Added
 - Add shared probes for concrete example failure, seeded simulation failure,
   and dependency gate ordering.

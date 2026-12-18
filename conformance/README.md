@@ -1,4 +1,4 @@
-# VerifiedMark Core v0.2 Conformance Corpus
+# VerifiedMark Core v0.3 Draft Conformance Corpus
 
 This directory contains portable, profile-independent VerifiedMark fixtures (`*.v.md`) and profile specimens (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`, `*.ts.v.md`, `*.js.v.md`) exercising [`SPEC.md`](../SPEC.md):
 
@@ -7,6 +7,11 @@ This directory contains portable, profile-independent VerifiedMark fixtures (`*.
 - `profiles/` (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`, `*.ts.v.md`, `*.js.v.md`) — Canonical ecosystem profile fixtures.
 - `reports/` (`*.json`) — Valid and invalid `verifiedmark-report/0.2` JSON fixtures.
 - `execution/` — Shared Core contracts with native sources for verification through the public CLIs.
+
+The Core 0.3 draft adds the one-run fuzz endpoint cases. Released ecosystem
+profiles still target Core 0.2. Use the
+[VerifiedMark v0.2.2 fixture tag](https://github.com/bradwestness/verifiedmark/tree/v0.2.2/conformance)
+for the coordinated Core 0.2 release checks.
 
 Run the structural conformance validator locally:
 
