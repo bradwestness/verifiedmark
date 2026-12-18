@@ -100,6 +100,30 @@ remains valid. This makes the declared run count a bound on invocations.
 Review the empty-collection case separately when an element-value endpoint
 can only be observed at a nonempty length.
 
+## Resource accounting in the Wasm profile
+
+[Issue #57](https://github.com/bradwestness/verifiedmark/issues/57) reproduced
+the same module paying startup fuel on a 16 KiB host and no startup fuel on
+a 4 KiB host. The next Wasm profile should start the declared invocation fuel
+budget after successful instantiation and reset it at each invocation.
+Instantiation and initialization still need a finite host allowance. A
+failure there is an infrastructure or budget diagnostic. It cannot satisfy a
+modeled invocation failure or contribute to its reported fuel.
+
+Use the same small module with a static data segment on both host page sizes.
+At the same invocation fuel limit, require matching verdict and fuel
+consumption, including one invocation exactly at its limit. Test exhausted
+instantiation separately.
+
+[Issue #58](https://github.com/bradwestness/verifiedmark/issues/58) covers
+Terrane's limits on source parameters, branches, loop depth, and lines. The
+portable Core rule is monotonic ceiling composition. Introduce a canonical
+Wasm profile directive only where the profile can define a stable unit across
+its source-to-artifact bindings. Terrane can enforce source complexity in
+Terrane's own configuration. A fixture for each adopted directive should
+exercise an equal child ceiling, a narrowed child ceiling, and a child
+attempt to widen it.
+
 ## Evidence before adoption
 
 Use one pair of implementations from two independent profiles with the same
