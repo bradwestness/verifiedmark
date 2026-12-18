@@ -1,6 +1,6 @@
 # Verification evidence for foreign imports
 
-Discussion draft for the next Core and verification report versions.
+Discussion draft for `verifiedmark-core/0.3` and `verifiedmark-report/0.3`.
 [Artifact identity (#42)](https://github.com/bradwestness/verifiedmark/issues/42) ·
 [Effective limits (#50)](https://github.com/bradwestness/verifiedmark/issues/50)
 
@@ -72,8 +72,11 @@ the proposed rule from the existing spec-digest check.
 - Import a valid contract for proof and execute a valid, ABI-compatible artifact.
 - Replace the executable bytes or change the mapping and require `dependencies`
   failure before execution. A proof-only consumer need not load the artifact.
-- Change a manifest so the same spec inherits a different overflow mode or
-  capability set. Require fresh evidence and recheck policy compatibility.
+- Prove a signed arithmetic boundary under one inherited overflow mode.
+  Keep the spec and implementation fixed, change the ancestor manifest, and
+  require fresh evidence. Keep a separate case that changes only the effective
+  capability ceiling so an arithmetic compatibility rule cannot mask a
+  confinement error.
 - Reject evidence from an untrusted producer and evidence with a non-eligible,
   mismatched, or ambiguous child record.
 

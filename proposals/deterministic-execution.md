@@ -1,6 +1,6 @@
 # Deterministic invocation and observation
 
-Discussion draft for the next Core version.
+Discussion draft for `verifiedmark-core/0.3`.
 [HTTP counts (#67)](https://github.com/bradwestness/verifiedmark/issues/67) ·
 [Invocation failures (#68)](https://github.com/bradwestness/verifiedmark/issues/68) ·
 [Simulation results (#70)](https://github.com/bradwestness/verifiedmark/issues/70) ·
@@ -127,12 +127,17 @@ attempt to widen it.
 ## Evidence before adoption
 
 Use one pair of implementations from two independent profiles with the same
-portable expectations. The key cases are a duplicate request, a modeled
-failure followed by a host-state assertion, and a stateful dispatch evaluated
-once per seed. Include a failure after mutation to show that continued execution
-uses observed state, and an infrastructure failure that a scenario cannot
-mistake for an expected outcome. Add a sequence with two modules exporting the
-same function name, and a one-run singleton versus a one-run varying range.
+portable expectations. A shared vector should record the expected verdict,
+stage, and observations in both profiles. The adapter supplies native types
+and host bindings.
+
+| Draft case | Expected observations |
+| --- | --- |
+| HTTP retry with a fixture timeout followed by a success | One invocation sends two matching requests. A second invocation sends one. The latest invocation count is one and the scenario total is three. Advancing the clock preserves both values. |
+| Modeled failure after a database write | The matching fault allows a later call to read the same host state. A second variant that evaluates a precondition failure cannot satisfy the expected fault. |
+| Simulation with a captured result | A dispatch increments virtual state once. Two properties refer to one captured result and the next call observes the single increment. The first-seed replay repeats the same actions and observations. |
+| Sequence with two implementations exporting `status` | Call the same named export on both participants and assert different values and stdout. Removing one used binding or making it ambiguous fails before dispatch. |
+| Fuzz run count | Accept `int(7..=7)` at one run. For `int(6..=8)` at two runs, independently detect falsehood at 6 and at 8, with replay seed and input. The one-run varying case records the disagreement until the new rule is adopted. |
 
 Keep `SPEC.md` as the source for shared sequencing, replay, and observations.
 Profiles should document only their native virtual ports, fault mappings, and
