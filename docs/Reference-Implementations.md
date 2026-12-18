@@ -16,10 +16,11 @@ the versioned spec before it can be counted as out of scope.
 ## Release baseline
 
 VerifiedMark `v0.2.0` supplies the frozen Core and report corpus. `v0.2.1`
-includes the frozen Python profile. Go and TypeScript are canonical working
-drafts with executable vectors on `main`. Pin draft vectors by commit until
-their profiles have release tags. Tool releases and profile versions are
-independent. [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
+includes the frozen Python profile. `v0.2.2` adds shared execution fixtures
+for Core `verifiedmark-core/0.2` and report `verifiedmark-report/0.2`. It also
+includes snapshots of the Go and TypeScript drafts with their executable
+vectors. Those profiles remain drafts. Pin the fixture tag or exact commit
+separately from each tool release. [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
 
 The tags and distribution links below are a snapshot as of 2026-12-18. The
 evidence column describes the verifier's checks and documented coverage. Each
@@ -37,21 +38,59 @@ the relevant Core and profile revisions.
 
 ## Shared execution evidence
 
-Use the upstream Core Markdown and report fixtures for structural checks.
-For each mandatory Core area, add paired native implementations with shared
-expectations for success, failure stage, and any required witness. Include a
-case whose structure is valid and whose implementation violates the contract.
-The same spec grammar and outcome can be exercised by a Go package, a Cargo
-crate, a .NET project, a Python package, a Wasm component, or an ES module.
-Native adapters should use the tool's normal verification entry point.
+The shared `inclusive-limit` pair proves a signed 64-bit predicate and runs
+three examples bracketing the boundary. The runner then changes `<=` to `<`
+in the native implementation. It requires a `proof` failure with the exact
+counterexample `value = 7` and validates both reports. The runner calls each
+tool's normal CLI. See the [corpus instructions](https://github.com/bradwestness/verifiedmark/blob/main/conformance/README.md#shared-execution).
 
-Start with rows for source pairing and export checks, manifest attenuation,
-contracts and invariants, effect confinement, scenarios and replay, diagrams,
-composition and federation, and expected failures. Keep the scenario and
-federation cases aligned with the current Core version they test. Rules under
-discussion can have separate draft fixtures until the next Core revision is
-adopted. Use the existing expected-verdict manifests for profile-specific
-cases so downstream repositories can test them without copying the pairs.
+All rows below use Core `verifiedmark-core/0.2` and report
+`verifiedmark-report/0.2`. The CI links identify the source runs checked in the
+audit. The installed column records independent runs against the tagged
+artifacts in the release table. Parser and schema checks cover the published
+corpora. The shared execution check covers one proof and example boundary.
+The source audits pinned Core and its report fixtures to
+`3dcc2150369b735473c713cfd31edaed0d92d289` (`v0.2.0`), Python fixtures to
+`ef0fb66ac2f5dcb33b581234308dc67863c8e2b4` (`v0.2.1`), and Go and JavaScript/
+TypeScript draft vectors to `d10c3c894cbd6cf7c515244761314a2a5e5c1d9f`.
+
+| Profile ID | Structural checks on source | Report checks | Shared case on the installed CLI | Source CI at audit |
+| --- | --- | --- | --- | --- |
+| `verifiedmark-wasm/0.2` | Frozen Core and Wasm fixtures | Frozen report corpus and the emitted reports | Pass | [Terrane](https://github.com/bradwestness/terrane/actions/runs/50383653686) |
+| `verifiedmark-dotnet/0.2` | Frozen Core and .NET fixtures | Frozen reference and the emitted reports | Pass | [Floorplan](https://github.com/bradwestness/Floorplan/actions/runs/50382716234) |
+| `verifiedmark-rust/0.2` | Frozen Core and Rust fixtures | Frozen report fixtures and the emitted reports | Pass | [Plimsoll](https://github.com/bradwestness/plimsoll/actions/runs/50381266761) |
+| `verifiedmark-python/0.1` | Frozen Core and Python profile vectors | Frozen report fixtures and the emitted reports | Pass | [Antivenin](https://github.com/bradwestness/antivenin/actions/runs/50379422352) |
+| `verifiedmark-go/0.1` draft | Frozen Core and pinned Go draft vectors | Frozen reference and the emitted reports | Pass | [Storeypole](https://github.com/bradwestness/storeypole/actions/runs/50381217415) |
+| `verifiedmark-ts/0.1` draft | Frozen Core and pinned JS/TS draft vectors | Frozen reference and the emitted reports | TypeScript passes. Checked JS with JSDoc `bigint` fails at `check` in `0.1.0`. | [Portafilter](https://github.com/bradwestness/portafilter/actions/runs/50381493787) |
+
+### Mandatory coverage still to establish across all six verifiers
+
+| Core area | Shared evidence or reproducible case to establish |
+| --- | --- |
+| §§2–3, 12 | Run the frozen structural corpus, then present one valid paired module with an undeclared export and a separate module with both a missing dependency and a false contract. Check that the export is rejected and dependency resolution stops the latter at `dependencies`. |
+| §4 | Pair a pure spec with an implementation that calls a filesystem port. Separately give a child manifest a capability that its parent removes. Require rejection at the prescribed gate in each independent case. |
+| §§5–7 | Use `inclusive-limit` for signed comparisons and counterexamples. Add checked overflow at the signed boundary, a mutable record whose invariant breaks after a call, and an execution that exceeds a declared profile ceiling. |
+| §8 | Use the three `inclusive-limit` examples and `--probe-fuzz`. Exercise a replay divergence, an unexpected virtual HTTP method or body, and a mismatch on a concrete file-backed example. Check stage and replay inputs. |
+| §9 | Set up two sequence participants with the same export name, omit a reachable state transition, and claim a topology that leaves out an actual import. Each specimen should isolate the rule it exercises. |
+| §10 | Refute an implementation of an interface, substitute a dependency with the same spec text, and test stale policy on a foreign import. Use the draft federation rules for draft receipts and boundary mappings. |
+| §11 | Run one native suite with passing and failing checks. For a spec declaring `Expect Failure`, compare the matching gate, a different failed gate, and an unexpected success. |
+
+Coverage, mutation testing, MCP, and ecosystem integrations remain optional.
+Budget checks require an applicable profile ceiling. Native bindings, type
+mappings, and host ports need profile-specific pairs as well. The verifier
+notes in the release table track these separately.
+
+### One-run fuzz endpoint behavior
+
+On the listed releases, all six tools accept a singleton generator. The
+`--probe-fuzz` mode then tests the range `6..=8` with properties that fail
+only at `6` or only at `8`. Terrane, Floorplan, and Plimsoll detect the lower
+endpoint and miss the upper one. Terrane reports the detected failure at
+`tool` with an SMT witness. Floorplan and Plimsoll use `scenario` with a fuzz
+seed and input. Antivenin and Storeypole detect both endpoints and report
+each failure at `scenario`. Portafilter rejects the varying range at `parse`.
+The next-Core proposal counts required endpoint calls within the declared
+total and would reject this varying one-run range. [VerifiedMark #43](https://github.com/bradwestness/verifiedmark/issues/43) · [Draft PR #72](https://github.com/bradwestness/verifiedmark/pull/72)
 
 ## Coordinating tags
 

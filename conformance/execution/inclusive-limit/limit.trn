@@ -1,0 +1,3 @@
+(module limit
+  (fn within_limit (params (val value i64)) (eff) (ret bool)
+    (body (ret (le value 7)))))

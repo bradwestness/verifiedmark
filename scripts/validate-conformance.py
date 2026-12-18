@@ -287,7 +287,8 @@ def main() -> int:
     if not valid_files or not invalid_files:
         failures.append("conformance corpus must include both valid and invalid fixtures")
 
-    for path in valid_files:
+    execution_files = sorted((ROOT / "conformance/execution").rglob("*.v.md"))
+    for path in [*valid_files, *execution_files]:
         res = parse_document(path.read_text(encoding="utf-8"), spec_path=str(path.relative_to(ROOT)), profile="core")
         if not res.passed:
             msgs = "; ".join(d.message for d in res.diagnostics)
@@ -324,6 +325,7 @@ def main() -> int:
 
     print(
         f"conformance ok: {len(valid_files)} valid Core fixtures passed, "
+        f"{len(execution_files)} shared execution specs parsed, "
         f"{profile_count} profile fixtures passed across {len(manifest.get('profiles', {}))} profiles, "
         f"{len(invalid_files)} invalid fixtures rejected, "
         f"{len(valid_reports)} valid / {len(invalid_reports)} invalid report fixtures verified, "

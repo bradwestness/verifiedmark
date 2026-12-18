@@ -42,4 +42,4 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 - [[Go Profile|Go-Profile]]
 - [[TypeScript Profile|TypeScript-Profile]]
 - [[Conformance Suite|Conformance]]
-- [[Reference Implementations and Release Readiness|Reference-Implementations]]
+- [[Reference Implementations and Release Readiness|Reference-Implementations]], including shared proof, counterexample, and installed CLI checks
