@@ -76,10 +76,23 @@ def verify(
     *,
     negative: bool = False,
     append: str = "",
+    wrong_example: bool = False,
+    missing_import: bool = False,
 ) -> tuple[int, dict]:
     with TemporaryDirectory(prefix=f"verifiedmark-{profile}-") as directory:
         workspace = Path(directory)
         spec = materialize(workspace, profile, negative)
+        if wrong_example or missing_import:
+            markdown = spec.read_text(encoding="utf-8")
+            if wrong_example:
+                markdown = markdown.replace("| 7 | true |", "| 7 | false |")
+            if missing_import:
+                workspace_dependency = "missing.rs.v.md" if profile == "dotnet" else "missing.cs.v.md"
+                markdown = markdown.replace(
+                    "## Behavior",
+                    f"## Imports\n\n- `{workspace_dependency}` (allow: `pure`)\n\n## Behavior",
+                )
+            spec.write_text(markdown, encoding="utf-8")
         if append:
             with spec.open("a", encoding="utf-8") as fixture:
                 fixture.write(append)
@@ -126,18 +139,40 @@ def probe_fuzz(profile: str, command: list[str], profile_id: str) -> None:
     for label, bounds, expected in cases:
         append = f"\n#### Fuzz (1 runs, `value`: int({bounds}))\n- `{name}(value) == ({expected})`\n"
         exit_code, report = verify(profile, command, profile_id, append=append)
-        print(json.dumps({
-            "case": label,
-            "exit": exit_code,
-            "stage": report["stage"],
-            "fuzz_runs": report.get("summary", {}).get("fuzz_runs"),
-            "diagnostics": report["diagnostics"],
-        }))
+        print_probe(label, exit_code, report)
+
+
+def probe_gates(profile: str, command: list[str], profile_id: str) -> None:
+    _, name, _ = PROFILES[profile]
+    cases = (
+        ("wrong example row", {"wrong_example": True}),
+        ("false simulation property", {
+            "append": f"\n#### Simulate (2 seeds, seed_start: 10)\n- `{name}(7) == false`\n",
+        }),
+        ("missing foreign import before proof", {"missing_import": True, "negative": True}),
+    )
+    for label, options in cases:
+        print_probe(label, *verify(profile, command, profile_id, **options))
+
+
+def print_probe(label: str, exit_code: int, report: dict) -> None:
+    summary = report.get("summary", {})
+    print(json.dumps({
+        "case": label,
+        "exit": exit_code,
+        "stage": report["stage"],
+        "proofs_proved": summary.get("proofs_proved"),
+        "examples_checked": summary.get("examples_checked"),
+        "fuzz_runs": summary.get("fuzz_runs"),
+        "diagnostics": report["diagnostics"],
+    }))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--probe-fuzz", action="store_true", help="observe the one-run fuzz edge case")
+    probe = parser.add_mutually_exclusive_group()
+    probe.add_argument("--probe-fuzz", action="store_true", help="observe the one-run fuzz edge case")
+    probe.add_argument("--probe-gates", action="store_true", help="observe execution and gate ordering")
     parser.add_argument("profile", choices=PROFILES)
     parser.add_argument("command", nargs=argparse.REMAINDER, help="verifier command through its JSON flag")
     args = parser.parse_args()
@@ -146,9 +181,10 @@ def main() -> int:
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     key = "typescript" if args.profile == "javascript" else args.profile
     profile_id = versions["profiles"][key]["id"]
-    if args.probe_fuzz:
+    if args.probe_fuzz or args.probe_gates:
+        run_probe = probe_fuzz if args.probe_fuzz else probe_gates
         try:
-            probe_fuzz(args.profile, args.command, profile_id)
+            run_probe(args.profile, args.command, profile_id)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
             print(f"FAIL {args.profile}: {error}", file=sys.stderr)
             return 1
