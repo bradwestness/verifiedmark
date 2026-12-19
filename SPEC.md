@@ -1,7 +1,7 @@
-# VerifiedMark Core Specification (`v0.2`)
+# VerifiedMark Core Specification (`v0.3`)
 
-**Status:** Release `v0.2` (Normative Specification)  
-**Identifier:** `verifiedmark-core/0.2`  
+**Status:** Working Draft `v0.3` (Normative Specification)  
+**Identifier:** `verifiedmark-core/0.3`  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 **VerifiedMark** is an open, language- and runtime-agnostic specification for **mechanically verifiable software specifications written in Markdown**. It is designed for trustworthy Spec-Driven Development (SDD): human authors write and review concise GitHub Flavored Markdown documents declaring capabilities, contracts, invariants, state machines, and scenarios, while static analyzers, SMT theorem provers (such as Z3), and deterministic test runners prove that an implementation satisfies the specification automatically.
@@ -20,7 +20,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 - **Verifier (Oracle):** A conforming toolchain that parses a Specification Document, enforces its rules against an Implementation Artifact, and produces a deterministic pass/fail verdict with machine-readable diagnostics.
 - **Monotonic Narrowing:** Across ancestor manifests, `## Implements`, `## Bindings`, `## Imports`, and modular calls, a dependent or implementing specification **MAY** tighten `## Permissions` (fewer allowed capabilities, more denied capabilities) and `## Limits` (stricter proof or resource bounds), and **MUST NOT** widen them.
 
-A conforming `verifiedmark-core/0.2` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
+A conforming `verifiedmark-core/0.3` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
 
 ---
 
@@ -358,7 +358,10 @@ Normative Core scenario clauses:
   - `fs["<path>"] == <bytes>` / `fs["<path>"] is absent` — post-invocation filesystem state.
   - `http <METHOD> "<url>" was called` — asserts at least one matching outbound virtual HTTP request was dispatched.
   - `http <METHOD> "<url>" was called with <bytes>` — asserts a matching outbound virtual HTTP request was dispatched with exact request body `<bytes>`.
+  - `http <METHOD> "<url>" was called <N> times` — asserts exact count (`N >= 0`) of matching outbound virtual HTTP requests dispatched across the scenario so far (counting every dispatched attempt, including attempts that received a fixture timeout).
+  - `http <METHOD> "<url>" was called <N> times in last call` — asserts exact count (`N >= 0`) of matching outbound virtual HTTP requests dispatched by the most recent function invocation (`advance_clock` leaves the latest invocation unchanged; fails if no function invocation has run yet).
   - `http <METHOD> "<url>" was not called` — asserts no matching outbound virtual HTTP request was dispatched.
+  - `fails with "<fault>"` — asserts that the most recent function invocation ended with the named modeled failure `<fault>` (settling the invocation so subsequent `- Then` clauses can inspect the resulting virtual host state and later `- When` steps can continue). Profiles map supported runtime exceptions or traps to stable fault names and define which modeled failures permit continuation; ordinary returned error values remain typed returns when modeled that way. Infrastructure errors, unresolved effects, budget exhaustion, violated preconditions, and inconclusive proofs **MUST NOT** satisfy `fails with`.
 
 Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals are accepted inside `#### Scenario:` clauses, using Section 2 string literal escapes. Profiles **MAY** add domain-specific `When`, `Then`, or fault-injection directives (such as `Then status == <int>` for HTTP response envelopes or simulator-specific crash/fault clauses). Each `#### Scenario:` block **MUST** begin from a fresh, isolated virtual host state.
 
@@ -369,7 +372,9 @@ Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals a
 - `decrypt(encrypt(s, k), k) == s`
 ```
 
-- Executes `N` deterministic seeded runs (`1 <= N <= 10,000`), always covering range endpoints.
+- Executes exactly `N` deterministic seeded runs (`1 <= N <= 10,000`). Required endpoint samples count toward `N`.
+- A verifier **MUST** reject a one-run block at `parse` if any standard generator declares distinct lower and upper bounds after substituting constants. A one-run block may use only singleton generator ranges.
+- Cover each generator dimension's required endpoints within the declared total without taking the Cartesian product of all arguments. If the declared generators and preconditions prevent endpoint coverage, report a failed `scenario` diagnostic; a verifier **MUST NOT** add extra runs to compensate.
 - Standard generators: `int(lo..=hi)`, `bytes(lo..=hi)`, `ascii(lo..=hi)`, `buf(len_lo..=len_hi, val_lo..=val_hi)`.
 - Failures **MUST** report the failing seed and concrete witness inputs.
 
@@ -383,7 +388,8 @@ Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals a
 ```
 
 - Sweeps `N` sequential seeds (`1 <= N <= 10,000`, default `seed_start = 1`, `seed_start >= 0`, and `seed_start + N - 1 <= 2^63 - 1`); malformed headers, out-of-range bounds, seed-range overflow, or `#### Simulate` blocks with zero property bullets **MUST** be rejected at parse time.
-- **Optional Pre-State (`- Given ...`):** A `#### Simulate` block **MAY** declare one or more `- Given \`...\`` bullets before its property expressions using the Section 8.3 setup grammar (excluding `seed = ...`, which is controlled by the `Simulate` header and **MUST** be rejected inside `#### Simulate`). Each seed executes from a fresh virtual host initialized with those `Given` bindings.
+- **Optional Pre-State (`- Given ...`):** A `#### Simulate` block **MAY** declare one or more `- Given \`...\`` bullets before its bindings and property expressions using the Section 8.3 setup grammar (excluding `seed = ...`, which is controlled by the `Simulate` header and **MUST** be rejected inside `#### Simulate`). Each seed executes from a fresh virtual host initialized with those `Given` bindings.
+- **Simulation-Local Result Bindings (`- \`let <ident> = <expr>\``):** A `#### Simulate` block **MAY** declare immutable local bindings to capture a single verified invocation's result within a seed so later property bullets inspect the same call without re-invoking it. `<ident>` **MUST** be a valid identifier, **MUST NOT** be `result`, and **MUST NOT** rebind an earlier binding in the same `#### Simulate` block. All bindings and virtual host state **MUST** be cleared before starting the next seed or replaying the first seed. Two explicit function calls remain two separate invocations even when their arguments are identical.
 - **Profile Fault Injection:** Engine-specific chaos and durability fault-injection directives (such as torn writes, disk-full conditions, simulated crashes, latency distributions, or network partitions) are defined by language/runtime Profiles (`EXTENSIONS.md`) rather than Core. Any probabilistic profile fault **MUST** draw exclusively from the run's seeded virtual RNG so determinism is preserved.
 - **Replay Determinism Gate:** The verifier **MUST** execute the first seed twice and assert identical return value, stdout, and resource usage.
 - Failures **MUST** report the failing `seed` for single-seed deterministic replay.
@@ -409,9 +415,10 @@ State machines may be declared in two canonical placements:
 ### 9.2 Interaction Sequences (`## Sequence` / `#### Sequence`)
 
 Uses `sequenceDiagram` with optional `- Seed: <N>`:
+- **Participant Binding:** A single unbound receiver addresses the local module implicitly. When a sequence invokes functions on multiple implementation receivers, each implementation receiver **MUST** be bound explicitly using standard Mermaid `participant <Alias> as <workspace/module>` (or `actor <Alias> as <workspace/module>`) resolved against the verified workspace module graph before export lookup. Duplicate participant aliases **MUST** be rejected at `parse`, and missing or ambiguous receiver bindings **MUST** fail at `dependencies` before dispatch. External callers that never receive a verified invocation need no module binding.
 - Call: `A->>B: fn(args...)`
-- Expected return: `B-->>A: <TypedVal | _ | any>`
-- Optional stdout check: `Note ...: stdout "..."`.
+- Expected return: `B-->>A: <TypedVal | _ | any>` (bound to the preceding call)
+- Optional stdout check: `Note ...: stdout "..."` (bound to the preceding call).
 
 ### 9.3 Closed-World Dependency Topology (`## Topology`)
 
@@ -499,7 +506,10 @@ A specification in a polyglot workspace **MAY** declare `## Imports` to referenc
 1. **Path Safety & Workspace Confinement:** Import paths **MUST** satisfy the **workspace-confined Safe Relative Path** rule in Section 2.
 2. **Portable Boundary Types:** Functions imported across different profiles **MUST** use VerifiedMark Core portable types (Section 5.1) or profile-declared ABI mappings (such as WIT, JSON, or FFI).
 3. **Capability Attenuation:** Optional `(allow: <caps>)` further narrows the imported spec's effective capabilities at the import boundary; imported capabilities **MUST** remain within the consumer's effective `## Permissions`.
-4. **Trust Propagation & Fail-Closed Resolution:** A downstream verifier **MAY** assume an imported foreign spec's postconditions and `## Invariants` as axioms **ONLY** when the foreign spec has been verified without errors by a conforming verifier for its profile with a matching content digest (`digests` in `verifiedmark-report/0.2` using `sha256:<64 hex>` or `blake3:<64 hex>`, supplied via an orchestrator report or a sibling `<spec>.verified.json` sidecar; see `ORACLE.md` §1.3). Missing, unverified, mismatched-digest, failing, or cyclic cross-profile imports **MUST** fail at the `dependencies` stage.
+4. **Trust Propagation, Federation Evidence & Fail-Closed Resolution:** Cross-profile trust separates **proof-only** imports from **executable** imports using structured per-subject verification evidence (`evidence` in `verifiedmark-report/0.3` supplied by a trusted orchestrator or sibling `<spec>.verified.json` sidecar; see `ORACLE.md` §1.3):
+   - **Proof-only import:** A consumer **MAY** assume an imported foreign spec's postconditions and `## Invariants` as axioms **ONLY** when trusted passing evidence has `eligible == true` and matches the foreign spec bytes (`spec_digest`), `core`, `profile`, `checked_inputs`, and compatible `effective_policy` (same `Overflow` mode by default unless verified mode-refinement evidence establishes the contract under the consumer's arithmetic semantics over admitted inputs, plus monotonic capability subset).
+   - **Executable import:** When linking or executing a foreign artifact, the consumer **MUST** additionally validate `evidence[].artifact.digest` against the exact executable bytes being loaded and verify `artifact.abi` against the active Profile's boundary mapping. Source identity alone **MUST NOT** authorize executable linking.
+   - Missing, untrusted, ambiguous, ineligible, stale, incompatible, failing, or cyclic cross-profile imports **MUST** fail closed at the `dependencies` stage.
 
 ---
 
@@ -546,6 +556,6 @@ counts as a kill. For example, with `Given n == 0`, the expressions `n + n`
 and `n - n` agree for proofs. A row with `n = 1` and expected return `2`
 still distinguishes them.
 
-Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`ORACLE.md` Section 1](./ORACLE.md#1-verification-report-json-contract-verifiedmark-report02) and [`schemas/verify-report.v0.2.schema.json`](./schemas/verify-report.v0.2.schema.json) (`verifiedmark-report/0.2`).
+Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`ORACLE.md` Section 1](./ORACLE.md#1-verification-report-json-contract-verifiedmark-report03) and [`schemas/verify-report.v0.3.schema.json`](./schemas/verify-report.v0.3.schema.json) (`verifiedmark-report/0.3`).
 
-Toolchains exposing an MCP verification server **SHOULD** follow the optional oracle convention in [`ORACLE.md` Section 2](./ORACLE.md#2-optional-mcp-agent-oracle-interface-verifiedmark-oracle02) and [`schemas/oracle-mcp.v0.2.schema.json`](./schemas/oracle-mcp.v0.2.schema.json).
+Toolchains exposing an MCP verification server **SHOULD** follow the optional oracle convention in [`ORACLE.md` Section 2](./ORACLE.md#2-optional-mcp-agent-oracle-interface-verifiedmark-oracle-mcp03) and [`schemas/oracle-mcp.v0.3.schema.json`](./schemas/oracle-mcp.v0.3.schema.json).

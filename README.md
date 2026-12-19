@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://verifiedmark.westness.cc/">Whitepaper</a> ·
-  <a href="SPEC.md">Core Specification (v0.2)</a> ·
+  <a href="SPEC.md">Core Specification (v0.3 draft)</a> ·
   <a href="EXTENSIONS.md">Extension Guide</a> ·
   <a href="ORACLE.md">Oracle &amp; JSON Schema</a> ·
   <a href="VERSIONING.md">Versioning</a> ·
@@ -34,7 +34,7 @@ Modern AI-assisted Spec-Driven Development (SDD) tools let humans write requirem
 
 ---
 
-## Example (VerifiedMark Core v0.2)
+## Example (VerifiedMark Core v0.3 Draft)
 
 ````markdown
 # Orders/RefundRules
@@ -74,8 +74,8 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 
 | Ecosystem Profile | Profile ID | Spec Suffix | Implementing Tool(s) |
 | :--- | :--- | :--- | :--- |
-| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.2` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
-| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
+| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.3` *(draft)* | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
+| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.3` *(draft)* | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
 | **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.2` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
 | **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.1` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
 | **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.1` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
@@ -111,10 +111,10 @@ To run the reference implementation against the fixtures in this checkout:
 # Lint specifications (auto-detects profile from *.ext.v.md, ignores README.md)
 PYTHONPATH=src python3 -m verifiedmark check conformance/valid conformance/profiles --json
 
-# Parse a specification into canonical verifiedmark-ast/0.2 JSON
+# Parse a specification into canonical verifiedmark-ast/0.3 JSON
 PYTHONPATH=src python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
 
-# Validate a CLI/MCP verification report against verifiedmark-report/0.2
+# Validate a CLI/MCP verification report against verifiedmark-report/0.2 or 0.3
 PYTHONPATH=src python3 -m verifiedmark validate-report conformance/reports/valid_counterexample.json
 
 # Run the full conformance validator & unit test suite

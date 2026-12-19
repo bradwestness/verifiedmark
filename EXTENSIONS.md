@@ -1,13 +1,13 @@
-# VerifiedMark Profile & Extension Guide (`v0.2`)
+# VerifiedMark Profile & Extension Guide (`v0.3`)
 
-**Status:** Release `v0.2`  
-**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.2`)  
+**Status:** Working Draft `v0.3`  
+**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.3`)  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.2` for WebAssembly, `verifiedmark-dotnet/0.2` for .NET / C#, `verifiedmark-rust/0.2` for Rust, and `verifiedmark-python/0.1` for Python). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
-2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.2`. Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.3` for WebAssembly, `verifiedmark-dotnet/0.3` for .NET / C#, `verifiedmark-rust/0.2` for Rust, `verifiedmark-python/0.1` for Python, `verifiedmark-go/0.1` for Go, and `verifiedmark-ts/0.1` for TypeScript). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.2` or the active `verifiedmark-core/0.3` draft. Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
 
 ---
 
@@ -17,8 +17,8 @@ Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
 
 | Field | Format | Example (WebAssembly) | Example (.NET / C#) |
 | :--- | :--- | :--- | :--- |
-| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.2` | `verifiedmark-dotnet/0.2` |
-| **Core Baseline** | `verifiedmark-core/<version>` | `verifiedmark-core/0.2` | `verifiedmark-core/0.2` |
+| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.3` | `verifiedmark-dotnet/0.3` |
+| **Core Baseline** | `verifiedmark-core/<version>` | `verifiedmark-core/0.3` | `verifiedmark-core/0.3` |
 | **Spec File Suffix** | `*.v.md` (Core) / `*.<ext>.v.md` (Profile) | `*.wasm.v.md` / `*.trn.v.md` | `*.cs.v.md` |
 | **Manifest File** *(optional)* | `_<name>.<ext>.v.md` | `_plate.trn.v.md` | *(optional directory policy)* |
 | **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
@@ -32,7 +32,7 @@ Using the `*.v.md` / `*.<ext>.v.md` suffix convention ensures:
 
 ## 2. Permitted Extension Points
 
-A Profile **MAY** extend `verifiedmark-core/0.2` at five well-defined points (see [`profiles/`](./profiles/) for concrete ecosystem definitions):
+A Profile **MAY** extend `verifiedmark-core/0.3` (or an earlier frozen Core baseline) at five well-defined points (see [`profiles/`](./profiles/) for concrete ecosystem definitions):
 
 1. **Host & Profile Types:** Add host-native primitive, collection, or qualified types to Core §5.1 (for example, `decimal`, `Option<T>`, `buf`, or `ns::TypeName`).
 2. **Capability Tokens & Host Confinement:** Register additional tokens under `## Permissions` (Core §4.2) and define compile-time or runtime enforcement (for example, Wasm import stripping or Roslyn `[FloorplanSpec]` / `[FloorplanCapability]` analyzers).
@@ -44,7 +44,7 @@ A Profile **MAY** extend `verifiedmark-core/0.2` at five well-defined points (se
 
 ## 3. Non-Negotiable Core Invariants
 
-No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
+No Profile **MAY** violate these Core guarantees:
 
 1. **GFM Renderability** (Core §2.3): Valid GitHub Flavored Markdown without custom viewer plugins.
 2. **Anti-Cheat Contract Overlay** (Core §6.1): Spec contracts are authoritative; implementations cannot weaken postconditions or strengthen preconditions.
@@ -61,8 +61,8 @@ No Profile **MAY** violate these `verifiedmark-core/0.2` guarantees:
 
 | Ecosystem | Profile ID | Spec Suffix | Canonical Profile Spec |
 | :--- | :--- | :--- | :--- |
-| **WebAssembly** | `verifiedmark-wasm/0.2` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
-| **.NET / C#** | `verifiedmark-dotnet/0.2` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
+| **WebAssembly** | `verifiedmark-wasm/0.3` *(draft)* | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
+| **.NET / C#** | `verifiedmark-dotnet/0.3` *(draft)* | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
 | **Rust** | `verifiedmark-rust/0.2` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
 | **Python** | `verifiedmark-python/0.1` | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
 | **Go** | `verifiedmark-go/0.1` | `*.go.v.md` | [`profiles/go.md`](./profiles/go.md) |

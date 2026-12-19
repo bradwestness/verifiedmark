@@ -1,4 +1,4 @@
-"""Zero-dependency reference parser for VerifiedMark Core v0.2."""
+"""Zero-dependency reference parser for VerifiedMark Core v0.3."""
 
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ from verifiedmark.syntax import (
     contains_result_ident,
     detect_fence_open,
     find_unsafe_at_file_refs,
+    fuzz_has_distinct_endpoints,
     parse_binding_bullet,
     parse_constant_bullet,
     parse_contract_bullet,
@@ -41,9 +42,12 @@ from verifiedmark.syntax import (
     parse_implements_bullet,
     parse_import_bullet,
     parse_invariant_bullet,
+    parse_sequence_participants,
     parse_simulate_heading,
+    parse_simulate_let,
     split_table_row,
     unwrap_backticks,
+    validate_scenario_then_clause,
 )
 
 CORE_H2 = frozenset(
@@ -104,14 +108,16 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
 }
 
 PROFILE_IDS: dict[str, str] = {
-    "core": "verifiedmark-core/0.2",
-    "wasm": "verifiedmark-wasm/0.2",
-    "dotnet": "verifiedmark-dotnet/0.2",
+    "core": "verifiedmark-core/0.3",
+    "wasm": "verifiedmark-wasm/0.3",
+    "dotnet": "verifiedmark-dotnet/0.3",
     "rust": "verifiedmark-rust/0.2",
     "python": "verifiedmark-python/0.1",
     "go": "verifiedmark-go/0.1",
     "typescript": "verifiedmark-ts/0.1",
 }
+
+CORE_03_PROFILES = frozenset({"core", "wasm", "dotnet"})
 
 
 def infer_profile_from_path(path: str | None) -> str:
@@ -245,7 +251,9 @@ class _SpecParser:
         self._pending_case_key: str | None = None
         self._cur_scenario: SpecScenario | None = None
         self._cur_fuzz: SpecFuzz | None = None
+        self._single_run_fuzz: list[tuple[SpecFuzz, int, str]] = []
         self._cur_sim: SpecSimulate | None = None
+        self._cur_sim_bindings: set[str] = set()
         self._cur_fsm_meta: dict[str, str | None] = {}
         self._cur_seq_label = ""
         self._cur_seq_seed: int | None = None
@@ -355,8 +363,16 @@ class _SpecParser:
             if self._cur_sub == "fsm":
                 self._cur_sub = ""
         elif self._section == "sequence" or self._section.startswith("sequence:"):
+            participants, perrs = parse_sequence_participants(content)
+            for msg in perrs:
+                self._err(msg)
             self._sequences.append(
-                SpecSequence(label=self._cur_seq_label, mermaid=content, seed=self._cur_seq_seed)
+                SpecSequence(
+                    label=self._cur_seq_label,
+                    mermaid=content,
+                    seed=self._cur_seq_seed,
+                    participants=participants,
+                )
             )
         elif self._section == "topology":
             self._topology = content
@@ -449,6 +465,7 @@ class _SpecParser:
         self._cur_scenario = None
         self._cur_fuzz = None
         self._cur_sim = None
+        self._cur_sim_bindings = set()
         self._cur_fsm_meta = {}
         self._cur_table = None
         self._expecting_table_sep = False
@@ -503,6 +520,7 @@ class _SpecParser:
         self._cur_scenario = None
         self._cur_fuzz = None
         self._cur_sim = None
+        self._cur_sim_bindings = set()
         self._cur_fsm_meta = {}
 
         if heading == "State Machine":
@@ -523,8 +541,11 @@ class _SpecParser:
             elif fuzz is not None:
                 self._cur_fuzz = fuzz
                 self._cur_fn.fuzz.append(fuzz)
+                if self._profile in CORE_03_PROFILES and fuzz.runs == 1:
+                    self._single_run_fuzz.append((fuzz, idx, self._cur_fn.name))
         elif heading == "Simulate" or heading.startswith("Simulate ") or heading.startswith("Simulate("):
             self._cur_sub = "simulate"
+            self._cur_sim_bindings = set()
             sim, err = parse_simulate_heading(heading)
             if err:
                 self._err(err, line=idx, target=self._cur_fn.name)
@@ -678,6 +699,11 @@ class _SpecParser:
                 for prefix, kind in (("Given ", "given"), ("When ", "when"), ("Then ", "then")):
                     if body.startswith(prefix):
                         expr = unwrap_backticks(body[len(prefix) :]) or body[len(prefix) :].strip()
+                        if kind == "then":
+                            then_err = validate_scenario_then_clause(expr)
+                            if then_err:
+                                self._err(then_err, line=idx, target=self._cur_fn.name)
+                                return
                         self._cur_scenario.steps.append(SpecScenarioStep(kind=kind, expression=expr))
                         return
             return
@@ -691,9 +717,9 @@ class _SpecParser:
             if stripped.startswith("- "):
                 body = stripped[2:].strip()
                 if body.startswith("Given "):
-                    if self._cur_sim.properties:
+                    if self._cur_sim.properties or self._cur_sim.bindings:
                         self._err(
-                            "Simulate '- Given' directives must appear before property bullets",
+                            "Simulate '- Given' directives must appear before bindings and property bullets",
                             line=idx,
                             target=self._cur_fn.name,
                         )
@@ -747,6 +773,21 @@ class _SpecParser:
                         line=idx,
                         target=self._cur_fn.name,
                     )
+                    return
+                sim_let, let_err = parse_simulate_let(prop, idx)
+                if let_err:
+                    self._err(let_err, line=idx, target=self._cur_fn.name)
+                    return
+                if sim_let is not None:
+                    if sim_let.name in self._cur_sim_bindings:
+                        self._err(
+                            f"duplicate Simulate 'let' binding '{sim_let.name}'",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
+                    self._cur_sim_bindings.add(sim_let.name)
+                    self._cur_sim.bindings.append(sim_let)
                     return
                 self._cur_sim.properties.append(prop)
             return
@@ -816,6 +857,9 @@ class _SpecParser:
             self._err("'## Implements' is not allowed on '## Interface' or '## Tests' documents", line=self._implements_line)
         if self._has_expect_section and self._expect_stage is None:
             self._err("'## Expect Failure' requires a '- Stage: `<stage>`' directive")
+        for fuzz, line, target in self._single_run_fuzz:
+            if fuzz_has_distinct_endpoints(fuzz, self._constants):
+                self._err("a varying Fuzz range requires at least two runs", line=line, target=target)
         for fn in self._functions:
             for fuzz in fn.fuzz:
                 if not fuzz.properties:

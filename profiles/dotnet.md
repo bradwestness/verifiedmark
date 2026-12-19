@@ -1,11 +1,11 @@
-# VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.2`)
+# VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.3`)
 
-**Status:** Release `v0.2` (Canonical Language Profile)  
-**Profile ID:** `verifiedmark-dotnet/0.2`  
-**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.3` (Canonical Language Profile)  
+**Profile ID:** `verifiedmark-dotnet/0.3`  
+**Core Baseline:** `verifiedmark-core/0.3` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **.NET / C# Profile** (`verifiedmark-dotnet/0.2`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.2`.
+The **.NET / C# Profile** (`verifiedmark-dotnet/0.3`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, spec-driven public visibility, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.3`.
 
 Implementing toolchains (such as [Floorplan](https://github.com/bradwestness/Floorplan)) bind this profile to their concrete Roslyn analyzers, source generators, proof caches, and CLI runners.
 
@@ -56,14 +56,21 @@ When verifying C# implementations operating on `Nullable<T>`, a conforming `veri
 
 ---
 
-## 4. C# State Machine Verification Signatures
+## 4. C# State Machine Verification & Spec-Driven Public Visibility
 
-In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-dotnet/0.2` supports exhaustive Z3 verification across four idiomatic C# transition signatures (including tuple and property-pattern `switch` expressions):
+In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-dotnet/0.3` supports exhaustive Z3 verification across four idiomatic C# transition signatures (including tuple and property-pattern `switch` expressions):
 
 - `(TState, TState) -> bool`
 - `(TState, TEvent) -> bool`
 - `(TState, TEvent) -> TState`
 - `(TState, TEvent) -> readonly record struct(bool, TState)`
+
+### 4.1 Public Boundary, Overloads & Partial Methods
+
+1. **Explicit Transition Binding (`- Verify:`):** A module-level `## State Machine` `- Verify:` directive selects the C# transition method to verify against the diagram (including rejecting omitted transitions). That explicitly bound method **MAY** be `private` if it is not exposed as part of the type's public contract.
+2. **Spec-Driven Public Visibility (`export`):** Every `public` ordinary method on a spec-bound `## Behavior` type is an export (even when no workspace caller references it) and **MUST** have a matching callable signature declared in `## Behavior`. An undeclared `public` method **MUST** fail at `export` after earlier gates (`parse`, `dependencies`, `check`, `capabilities`) succeed.
+3. **Overloads & C# `partial` Methods:** Binding checks **MUST** resolve C# overloads by full parameter types (not merely arity or parameter names) and treat a C# `partial` method's defining and implementing declarations as a single method whose body is verified.
+4. **Same-Project Consumer Isolation:** When a spec-bound producer fails `export` or `dependencies`, verified consumers—including sibling modules in the same C# project—**MUST NOT** rely on or inline that producer's operations during proof or execution. A permission-only shell without `## Behavior` constrains host capabilities for application code but cannot supply verified behavioral guarantees to callers.
 
 ---
 

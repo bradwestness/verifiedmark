@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verifiedmark"
-version = "0.2.4"
-description = "Zero-dependency reference Core v0.2 parser, conformance linter, and report validator for VerifiedMark specifications."
+version = "0.3.0"
+description = "Zero-dependency reference Core v0.3 parser, conformance linter, and report validator for VerifiedMark specifications."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

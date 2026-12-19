@@ -1,4 +1,4 @@
-"""VerifiedMark report (verifiedmark-report/0.2) builder and structural validator."""
+"""VerifiedMark report (verifiedmark-report/0.3 & v0.2) builder and structural validator."""
 
 from __future__ import annotations
 
@@ -7,8 +7,9 @@ from typing import Any
 
 from verifiedmark.model import Diagnostic
 
-REPORT_SCHEMA_VERSION = "verifiedmark-report/0.2"
-AST_SCHEMA_VERSION = "verifiedmark-ast/0.2"
+REPORT_SCHEMA_VERSION = "verifiedmark-report/0.3"
+AST_SCHEMA_VERSION = "verifiedmark-ast/0.3"
+SUPPORTED_REPORT_SCHEMA_VERSIONS = frozenset({"verifiedmark-report/0.2", "verifiedmark-report/0.3"})
 
 VALID_STAGES = frozenset(
     {
@@ -39,9 +40,16 @@ ALLOWED_REPORT_KEYS = frozenset(
         "diagnostics",
         "reports",
         "digests",
+        "evidence",
         "extensions",
     }
 )
+ALLOWED_V02_REPORT_KEYS = ALLOWED_REPORT_KEYS - {"evidence"}
+ALLOWED_EVIDENCE_KEYS = frozenset(
+    {"spec", "spec_digest", "core", "profile", "effective_policy", "checked_inputs", "artifact", "eligible"}
+)
+REQUIRED_EVIDENCE_KEYS = ALLOWED_EVIDENCE_KEYS - {"artifact"}
+CORE_ID_RE = re.compile(r"^verifiedmark-core/[0-9]+\.[0-9]+$")
 
 SUMMARY_INT_KEYS = frozenset(
     {
@@ -82,18 +90,18 @@ def build_report(
     *,
     diagnostics: list[Diagnostic],
     specs_checked: int,
-    profile: str = "verifiedmark-core/0.2",
+    profile: str = "verifiedmark-core/0.3",
     tool_name: str = "verifiedmark",
-    tool_version: str = "0.2.4",
+    tool_version: str = "0.3.0",
     examples_checked: int = 0,
     state_machines_verified: int = 0,
 ) -> dict[str, Any]:
-    """Build a report conforming strictly to verifiedmark-report/0.2."""
+    """Build a report conforming strictly to verifiedmark-report/0.3."""
     errors = [d for d in diagnostics if d.severity == "error"]
     passed = len(errors) == 0
     stage = "ok" if passed else errors[0].stage
     message = (
-        f"Checked {specs_checked} spec(s): all Core v0.2 structural checks passed."
+        f"Checked {specs_checked} spec(s): all Core v0.3 structural checks passed."
         if passed
         else f"Failed {len(errors)} check(s) across {specs_checked} spec(s): {errors[0].message}"
     )
@@ -115,17 +123,20 @@ def build_report(
 
 
 def validate_report(data: object) -> list[str]:
-    """Validate a JSON object against verifiedmark-report/0.2 rules."""
+    """Validate a JSON object against verifiedmark-report/0.3 (and frozen v0.2) rules."""
     if not isinstance(data, dict):
         return ["report root must be a JSON object"]
 
     errors: list[str] = []
-    extra = set(data.keys()) - ALLOWED_REPORT_KEYS
+    schema_version = data.get("schema_version")
+    if schema_version not in SUPPORTED_REPORT_SCHEMA_VERSIONS:
+        errors.append(
+            f"schema_version must be one of {sorted(SUPPORTED_REPORT_SCHEMA_VERSIONS)}"
+        )
+    allowed_keys = ALLOWED_V02_REPORT_KEYS if schema_version == "verifiedmark-report/0.2" else ALLOWED_REPORT_KEYS
+    extra = set(data.keys()) - allowed_keys
     if extra:
         errors.append(f"unexpected top-level keys: {sorted(extra)}")
-
-    if data.get("schema_version") != REPORT_SCHEMA_VERSION:
-        errors.append(f"schema_version must be '{REPORT_SCHEMA_VERSION}'")
 
     profile = data.get("profile")
     if profile is not None and (not isinstance(profile, str) or not PROFILE_ID_RE.match(profile)):
@@ -176,7 +187,91 @@ def validate_report(data: object) -> list[str]:
                 elif not isinstance(v, str) or not DIGEST_RE.match(v):
                     errors.append(f"digests['{k}'] must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
 
+    evidence = data.get("evidence")
+    if evidence is not None and schema_version == "verifiedmark-report/0.3":
+        errors.extend(_validate_evidence_list(evidence))
+
     return errors
+
+
+def _validate_evidence_list(evidence: object) -> list[str]:
+    if not isinstance(evidence, list):
+        return ["'evidence' must be an array"]
+    errs: list[str] = []
+    for idx, item in enumerate(evidence):
+        prefix = f"evidence[{idx}]"
+        if not isinstance(item, dict):
+            errs.append(f"{prefix} must be an object")
+            continue
+        extra = set(item.keys()) - ALLOWED_EVIDENCE_KEYS
+        if extra:
+            errs.append(f"{prefix} has unexpected keys: {sorted(extra)}")
+        missing = REQUIRED_EVIDENCE_KEYS - set(item.keys())
+        if missing:
+            errs.append(f"{prefix} missing required keys: {sorted(missing)}")
+            continue
+        if not isinstance(item["spec"], str) or not item["spec"]:
+            errs.append(f"{prefix}.spec must be a non-empty string")
+        if not isinstance(item["spec_digest"], str) or not DIGEST_RE.match(item["spec_digest"]):
+            errs.append(f"{prefix}.spec_digest must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
+        if not isinstance(item["core"], str) or not CORE_ID_RE.match(item["core"]):
+            errs.append(f"{prefix}.core must match 'verifiedmark-core/<major>.<minor>'")
+        if not isinstance(item["profile"], str) or not PROFILE_ID_RE.match(item["profile"]):
+            errs.append(f"{prefix}.profile must match 'verifiedmark-<profile>/<major>.<minor>'")
+        if not isinstance(item["eligible"], bool):
+            errs.append(f"{prefix}.eligible must be a boolean")
+        errs.extend(_validate_effective_policy(item["effective_policy"], f"{prefix}.effective_policy"))
+        checked = item["checked_inputs"]
+        if not isinstance(checked, dict):
+            errs.append(f"{prefix}.checked_inputs must be an object")
+        else:
+            for k, v in checked.items():
+                if not isinstance(k, str) or not k:
+                    errs.append(f"{prefix}.checked_inputs keys must be non-empty strings")
+                elif not isinstance(v, str) or not DIGEST_RE.match(v):
+                    errs.append(f"{prefix}.checked_inputs['{k}'] must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
+        artifact = item.get("artifact")
+        if artifact is not None:
+            if not isinstance(artifact, dict) or set(artifact.keys()) != {"path", "digest", "abi"}:
+                errs.append(f"{prefix}.artifact must contain exactly keys ['abi', 'digest', 'path']")
+            else:
+                if not isinstance(artifact["path"], str) or not artifact["path"]:
+                    errs.append(f"{prefix}.artifact.path must be a non-empty string")
+                if not isinstance(artifact["digest"], str) or not DIGEST_RE.match(artifact["digest"]):
+                    errs.append(f"{prefix}.artifact.digest must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
+                if not isinstance(artifact["abi"], str) or not artifact["abi"]:
+                    errs.append(f"{prefix}.artifact.abi must be a non-empty string")
+    return errs
+
+
+def _validate_effective_policy(policy: object, prefix: str) -> list[str]:
+    if not isinstance(policy, dict):
+        return [f"{prefix} must be an object"]
+    errs: list[str] = []
+    extra = set(policy.keys()) - {"permissions", "overflow", "limits"}
+    if extra:
+        errs.append(f"{prefix} has unexpected keys: {sorted(extra)}")
+    if policy.get("overflow") not in ("unbounded", "checked", "bv"):
+        errs.append(f"{prefix}.overflow must be 'unbounded', 'checked', or 'bv'")
+    perms = policy.get("permissions")
+    if not isinstance(perms, dict):
+        errs.append(f"{prefix}.permissions must be an object")
+    else:
+        if perms.get("mode") not in ("only", "allow", "deny", "unspecified"):
+            errs.append(f"{prefix}.permissions.mode is invalid")
+        caps = perms.get("capabilities")
+        if not isinstance(caps, list) or not all(isinstance(c, str) and c for c in caps):
+            errs.append(f"{prefix}.permissions.capabilities must be an array of non-empty strings")
+        denied = perms.get("denied")
+        if denied is not None and (not isinstance(denied, list) or not all(isinstance(c, str) and c for c in denied)):
+            errs.append(f"{prefix}.permissions.denied must be an array of non-empty strings")
+    limits = policy.get("limits")
+    if limits is not None and (
+        not isinstance(limits, dict)
+        or not all(isinstance(k, str) and isinstance(v, str) for k, v in limits.items())
+    ):
+        errs.append(f"{prefix}.limits must map strings to strings")
+    return errs
 
 
 def _validate_completeness_metric(metric: object, field_name: str) -> list[str]:
