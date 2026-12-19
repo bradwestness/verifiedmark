@@ -16,7 +16,7 @@ versioned spec before it can be counted as out of scope.
 ## Release baseline & active 0.3 working draft
 
 - **Frozen `0.2` baseline (`v0.2.4`, `a025b2b819ebeb2fa2d747ce01bcbe3bc9378dea`):** Freezes all six canonical ecosystem profiles (`verifiedmark-wasm/0.2`, `verifiedmark-dotnet/0.2`, `verifiedmark-rust/0.2`, `verifiedmark-python/0.1`, `verifiedmark-go/0.1`, `verifiedmark-ts/0.1`) on `verifiedmark-core/0.2` and `verifiedmark-report/0.2`. [VerifiedMark v0.2.4 release](https://github.com/bradwestness/verifiedmark/releases/tag/v0.2.4) · [PyPI `verifiedmark==0.2.4`](https://pypi.org/project/verifiedmark/0.2.4/)
-- **Active `0.3` working draft (`main`, PR #86, `823f659`):** Opens the holistic `0.3` draft across `verifiedmark-core/0.3`, append-only `v0.3` JSON Schemas (`verify-report.v0.3`, `ast.v0.3`, `oracle-mcp.v0.3`), `verifiedmark-wasm/0.3`, and `verifiedmark-dotnet/0.3` — addressing all nine prior issues (`#42`, `#43`, `#45`, `#50`, `#57`, `#58`, `#67`, `#68`, `#70`) while keeping published `v0.1`/`v0.2` schemas strictly immutable and frozen `rust/0.2`, `python/0.1`, `go/0.1`, and `typescript/0.1` profiles untouched on `verifiedmark-core/0.2`. [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
+- **Active `0.3` working draft (`main`, PR #86 / #88 / #89, `2faeae7`):** Opens the holistic `0.3` draft across `verifiedmark-core/0.3`, append-only `v0.3` JSON Schemas (`verify-report.v0.3`, `ast.v0.3`, `oracle-mcp.v0.3`), and all six canonical ecosystem profiles (`verifiedmark-wasm/0.3`, `verifiedmark-dotnet/0.3`, `verifiedmark-rust/0.3`, `verifiedmark-python/0.2`, `verifiedmark-go/0.2`, `verifiedmark-ts/0.2`) — dogfooded across all six verifiers on `main` (see [Core 0.3 dogfooding readiness](#core-03--report-03-dogfooding-readiness)). [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
 
 The tags and distribution links below were verified on 2026-12-18 against the
 frozen VerifiedMark `v0.2.4` (`a025b2b819ebeb2fa2d747ce01bcbe3bc9378dea`) corpus.
@@ -68,6 +68,36 @@ zero-dependency pure-Python and pure-Go WebAssembly 1.0 executors validating
 federation.
 
 [Federation fixture](https://github.com/bradwestness/verifiedmark/tree/v0.2.4/conformance/execution/wasm-to-typescript)
+
+## Core 0.3 & Report 0.3 dogfooding readiness
+
+All six reference verifiers have now dogfooded `verifiedmark-core/0.3`,
+`verifiedmark-report/0.3` (`evidence[]`), and all six updated draft profile IDs
+on `main` against the shared `--probe-03` suite (11/11 checks per profile:
+`evidence[]`, `#43` 1-run fuzz, `#70` `let` bindings in `#### Simulate`,
+`#45` explicit sequence participant resolution, and `#67` HTTP request count
+parsing) plus native runtime tests for `#67` scoped HTTP counts and `#68`
+modeled `fails with "<fault>"`:
+
+| Verifier | Draft profile ID | `0.3` Dogfood PR & `main` SHA | `--probe-03` (11/11) & CI |
+| --- | --- | --- | --- |
+| **Terrane** | `verifiedmark-wasm/0.3` | [PR #222](https://github.com/bradwestness/terrane/pull/222) (`e64dccf`) | PASS (CI green; `Stage 2 == Stage 3` & zero-Rust `terrane-native` `s1 == s2` bit-exact) |
+| **Floorplan** | `verifiedmark-dotnet/0.3` | [PR #53](https://github.com/bradwestness/Floorplan/pull/53) (`344e697`) | PASS (CI & CodeQL green; 622/622 tests on `net10.0`+`net11.0`, >90% line coverage) |
+| **Plimsoll** | `verifiedmark-rust/0.3` | [PR #37](https://github.com/bradwestness/plimsoll/pull/37) (`41cee22`) | PASS (CI green; 145 files <= 500 lines; full `cargo test --workspace`) |
+| **Antivenin** | `verifiedmark-python/0.2` | [PR #37](https://github.com/bradwestness/antivenin/pull/37) (`f079e13`) | PASS (Python 3.10 & 3.14 CI green; 270 pytest + 54 Core + 15 Python verdicts) |
+| **Storeypole** | `verifiedmark-go/0.2` | [PR #19](https://github.com/bradwestness/storeypole/pull/19) (`212a44c`) | PASS (CI green; 10/10 Go verdicts; `golangci-lint` 0 issues; `go test -race`) |
+| **Portafilter** | `verifiedmark-ts/0.2` | [PR #21](https://github.com/bradwestness/portafilter/pull/21) (`39cfbac`) | PASS on **both TS & checked JS** (CI & package install green; 104/104 tests) |
+
+**Live `0.3` `evidence[]` cross-profile federation verified:** Running
+`scripts/check-shared-execution.py wasm-to-typescript` against `main` (`2faeae7`)
+with **Terrane `e64dccf`** and **Portafilter `39cfbac`** passed end-to-end —
+proving and executing `native.wasm` above `2^53` via `verifiedmark-report/0.3`
+`evidence[]` (`abi: "wasm-core-v1"`) and failing closed at `dependencies` on
+missing receipts, `eligible: false`, incompatible `effective_policy.overflow`,
+stale spec bytes, tampered `checked_inputs` source bytes, and substituted
+`.wasm` artifact bytes. All ergonomic snags surfaced across the six verifiers
+were resolved upstream in [PR #89](https://github.com/bradwestness/verifiedmark/pull/89)
+(`2faeae7`).
 
 ## Coordinating tags
 
