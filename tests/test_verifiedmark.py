@@ -196,7 +196,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             ),
             0,
         )
-        self.assertEqual(json.loads(python_out.getvalue())["profile"], "verifiedmark-python/0.1")
+        self.assertEqual(json.loads(python_out.getvalue())["profile"], "verifiedmark-python/0.2")
 
         typescript_out = io.StringIO()
         self.assertEqual(
@@ -209,7 +209,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             ),
             0,
         )
-        self.assertEqual(json.loads(typescript_out.getvalue())["profile"], "verifiedmark-ts/0.1")
+        self.assertEqual(json.loads(typescript_out.getvalue())["profile"], "verifiedmark-ts/0.2")
 
         # Scanning docs/ ignores plain *.md documentation files.
         docs_out = io.StringIO()
@@ -224,7 +224,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         code = run_parse(str(fixture), profile="auto", out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
         payload = json.loads(out.getvalue())
-        self.assertEqual(payload["profile"], "verifiedmark-go/0.1")
+        self.assertEqual(payload["profile"], "verifiedmark-go/0.2")
         self.assertEqual(payload["spec"]["limits"]["overflow"], "checked")
 
     def test_cli_parse_emits_ast_json_and_handles_stdin(self) -> None:
@@ -383,12 +383,8 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(len(valid_fuzz.functions[0].fuzz), 2)
 
         varying = (ROOT / "conformance/invalid/24_fuzz_one_run_varying.v.md").read_text(encoding="utf-8")
-        self.assertFalse(parse_document(varying, profile="core").passed)
-        self.assertFalse(parse_document(varying, profile="wasm").passed)
-        self.assertFalse(parse_document(varying, profile="dotnet").passed)
-        # Profiles still pinned to frozen Core 0.2 remain compatible with 1-run varying ranges.
-        self.assertTrue(parse_document(varying, profile="go").passed)
-        self.assertTrue(parse_document(varying, profile="rust").passed)
+        for prof in ("core", "wasm", "dotnet", "rust", "python", "go", "typescript"):
+            self.assertFalse(parse_document(varying, profile=prof).passed, prof)
 
     def test_v03_deterministic_execution_and_federation_evidence(self) -> None:
         doc = parse_spec(

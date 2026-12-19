@@ -111,13 +111,13 @@ PROFILE_IDS: dict[str, str] = {
     "core": "verifiedmark-core/0.3",
     "wasm": "verifiedmark-wasm/0.3",
     "dotnet": "verifiedmark-dotnet/0.3",
-    "rust": "verifiedmark-rust/0.2",
-    "python": "verifiedmark-python/0.1",
-    "go": "verifiedmark-go/0.1",
-    "typescript": "verifiedmark-ts/0.1",
+    "rust": "verifiedmark-rust/0.3",
+    "python": "verifiedmark-python/0.2",
+    "go": "verifiedmark-go/0.2",
+    "typescript": "verifiedmark-ts/0.2",
 }
 
-CORE_03_PROFILES = frozenset({"core", "wasm", "dotnet"})
+CORE_03_PROFILES = frozenset(PROFILE_IDS.keys())
 
 
 def infer_profile_from_path(path: str | None) -> str:

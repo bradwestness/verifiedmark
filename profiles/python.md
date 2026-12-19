@@ -1,12 +1,12 @@
-# VerifiedMark Python Profile (`verifiedmark-python/0.1`)
+# VerifiedMark Python Profile (`verifiedmark-python/0.2`)
 
-- **Status:** Release `v0.1` (Canonical Language Profile)
-- **Profile ID:** `verifiedmark-python/0.1`
-- **Core Baseline:** `verifiedmark-core/0.2` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.2` (Canonical Language Profile)
+- **Profile ID:** `verifiedmark-python/0.2`
+- **Core Baseline:** `verifiedmark-core/0.3` ([Core specification](../SPEC.md))
 - **Extension Rules:** [Profile and extension guide](../EXTENSIONS.md)
 
 [Antivenin](https://github.com/bradwestness/antivenin) implements this profile
-for ordinary Python modules and runs the [Core 0.2.0 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md).
+for ordinary Python modules and tracks conformance in its [conformance matrix](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md).
 
 ## 1. Source and signatures
 
@@ -175,6 +175,4 @@ or a qualified dataclass, using `module::ConcreteType`, with `## Bindings`.
 A checked source import uses a normal Python import of the selected module, optionally
 under the alias from `## Imports`. The verifier checks the same source snapshot
 and requires the interface preconditions at each call. Record imports use a
-regular `from module import Type` declaration backed by a verified module import. A cross-profile spec import needs a matching
-VerifiedMark content attestation. An executable foreign call needs an ABI
-mapping declared by the profile.
+regular `from module import Type` declaration backed by a verified module import. Cross-profile spec imports validate structured `verifiedmark-report/0.3` `evidence[]` receipts (requiring `passed == true`, `eligible == true`, matching `spec_digest`, `checked_inputs`, and compatible `effective_policy`). Executable `.wasm` imports additionally validate an import-free WebAssembly 1.0 artifact against `evidence[].artifact.digest` and `artifact.abi` over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, ineligible, policy-mismatched, stale, or substituted artifacts. Optional `coverage` and `mutation` enforcement thresholds (`ORACLE.md` §1.3) emit canonical `summary.branch_coverage` and `summary.mutation_completeness` metrics.

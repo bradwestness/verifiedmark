@@ -76,10 +76,10 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 | :--- | :--- | :--- | :--- |
 | **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.3` *(draft)* | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
 | **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.3` *(draft)* | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
-| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.2` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
-| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.1` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
-| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.1` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
-| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.1` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
+| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.3` *(draft)* | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
+| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.2` *(draft)* | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
+| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.2` *(draft)* | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
+| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.2` *(draft)* | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 
