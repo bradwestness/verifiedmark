@@ -22,7 +22,9 @@ from verifiedmark.model import (
     SpecScenario,
     SpecScenarioStep,
     SpecSequence,
+    SpecSequenceParticipant,
     SpecSimulate,
+    SpecSimulateBinding,
     SpecStateMachine,
 )
 from verifiedmark.parser import (
@@ -42,7 +44,7 @@ from verifiedmark.report import (
     validate_report,
 )
 
-__version__ = "0.2.4"
+__version__ = "0.3.0"
 
 __all__ = [
     "AST_SCHEMA_VERSION",
@@ -71,7 +73,9 @@ __all__ = [
     "SpecScenario",
     "SpecScenarioStep",
     "SpecSequence",
+    "SpecSequenceParticipant",
     "SpecSimulate",
+    "SpecSimulateBinding",
     "SpecStateMachine",
     "__version__",
     "build_report",

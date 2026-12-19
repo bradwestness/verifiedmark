@@ -1,11 +1,11 @@
-# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.2`)
+# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.3`)
 
-**Status:** Release `v0.2` (Canonical Runtime Profile)  
-**Profile ID:** `verifiedmark-wasm/0.2`  
-**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.3` (Canonical Runtime Profile)  
+**Profile ID:** `verifiedmark-wasm/0.3`  
+**Core Baseline:** `verifiedmark-core/0.3` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **WebAssembly Profile** (`verifiedmark-wasm/0.2`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
+The **WebAssembly Profile** (`verifiedmark-wasm/0.3`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
 
 Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terrane)) bind this profile to their concrete spec suffix (e.g., `*.trn.v.md` or `*.wasm.v.md`), compiler pipeline, and host runtime.
 
@@ -63,6 +63,14 @@ Extends Core `## Limits` (`Overflow: checked | unbounded | bv`; see Core §7.1) 
 | `heavy` | `128 KB` | `16 MB` | `50,000,000` | `checked` |
 
 Explicit limits override the named profile for that dimension. Numeric ceilings obey **Monotonic Narrowing** (Core §1).
+
+### 3.2 Invocation-Scoped Fuel Metering
+
+A declared `- Fuel: <= <N>` ceiling **MUST** meter export invocation execution only, starting after module or component instantiation succeeds and resetting before each exported invocation. This keeps fuel verdicts deterministic across host OS page sizes (for example, 4 KiB vs. 16 KiB hosts where runtime `memory.init` data-segment setup behaves differently).
+
+Instantiation and initialization **MUST** still run under a finite host allowance. Exhausting the instantiation allowance **MUST** report a `budget` or `tool` diagnostic, **MUST NOT** contribute to an invocation's reported fuel, and **MUST NOT** satisfy a scenario `fails with` assertion.
+
+*(Non-normative note on source-shape complexity limits: metrics tied to a specific source language's syntax—such as Terrane's `Max fn params`, `Max fn branches`, `Max loop depth`, `Max fn lines`, and `Max file lines`—are tool-level policies rather than portable `verifiedmark-wasm` profile directives, since independent WebAssembly compilers do not share source-level line or branch units.)*
 
 ---
 

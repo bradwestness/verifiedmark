@@ -1,7 +1,8 @@
-"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.2."""
+"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.3."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import pathlib
 import re
 
@@ -14,7 +15,9 @@ from verifiedmark.model import (
     SpecImport,
     SpecInvariant,
     SpecParameter,
+    SpecSequenceParticipant,
     SpecSimulate,
+    SpecSimulateBinding,
 )
 
 IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -28,6 +31,12 @@ TABLE_SEP_RE = re.compile(r"^\|(?:\s*:?-{3,}:?\s*\|)+$")
 WHEN_RE = re.compile(r"^When\s+`([^`]+)`\s*,\s*returns\s+`([^`]+)`$")
 IMPORT_ALLOW_RE = re.compile(r"\s*\(\s*allow\s*:\s*([^)]*)\)\s*$")
 IMPORT_FROM_RE = re.compile(r"^`([^`]+)`\s+from\s+`([^`]+)`$")
+SIM_LET_RE = re.compile(r"^let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$")
+HTTP_CALLED_COUNT_RE = re.compile(
+    r'^http\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+"[^"]+"\s+was\s+called\s+(\S+)\s+times(?:\s+in\s+last\s+call)?$'
+)
+FAILS_WITH_RE = re.compile(r'^fails\s+with\s+(?:"([^"]+)"|\'([^\']+)\')$')
+SEQ_PARTICIPANT_RE = re.compile(r"^(?:participant|actor)\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+as\s+(.+))?$")
 
 
 def unwrap_backticks(value: str) -> str | None:
@@ -320,12 +329,96 @@ def parse_fuzz_heading(heading: str) -> tuple[SpecFuzz | None, str | None]:
     gens: dict[str, str] = {}
     rest = (m.group(2) or "").strip()
     if rest:
-        for entry in rest.split(","):
+        for entry in _split_top_level_commas(rest):
             if ":" in entry:
                 gname, gspec = entry.split(":", 1)
                 key = unwrap_backticks(gname) or gname.strip()
                 gens[key] = gspec.strip()
     return SpecFuzz(runs=runs, generators=gens), None
+
+
+def fuzz_has_distinct_endpoints(fuzz: SpecFuzz, constants: Iterable[SpecConstant]) -> bool:
+    """Return True if any standard generator in a Fuzz block has distinct lower and upper bounds."""
+    values = {constant.name: constant.raw_value for constant in constants}
+
+    def integer(raw: str) -> int | None:
+        token = raw.strip()
+        token = values.get(token, token).replace("_", "").replace(",", "")
+        base = 16 if token.lstrip("+-").lower().startswith("0x") else 10
+        try:
+            return int(token, base)
+        except ValueError:
+            return None
+
+    for generator in fuzz.generators.values():
+        match = re.fullmatch(r"(?:int|bytes|ascii|buf)\((.*)\)", generator)
+        if match is None:
+            continue
+        for bounds in _split_top_level_commas(match[1]):
+            first, split, last = bounds.partition("..=")
+            if not split:
+                continue
+            lower, upper = integer(first), integer(last)
+            if lower is not None and upper is not None and lower != upper:
+                return True
+    return False
+
+
+def parse_simulate_let(expr: str, line: int) -> tuple[SpecSimulateBinding | None, str | None]:
+    """Parse an immutable `let <ident> = <expr>` binding inside #### Simulate (Core §8.5)."""
+    stripped = expr.strip()
+    if not stripped.startswith("let ") and stripped != "let":
+        return None, None
+    m = SIM_LET_RE.match(stripped)
+    if not m:
+        return None, f"malformed Simulate 'let' binding '{stripped}'"
+    name, rhs = m.group(1), m.group(2).strip()
+    if name.lower() == "result":
+        return None, "Simulate 'let' binding must not use reserved name 'result'"
+    if not rhs:
+        return None, f"Simulate 'let' binding '{name}' requires an initializer expression"
+    return SpecSimulateBinding(name=name, expression=rhs, line=line), None
+
+
+def validate_scenario_then_clause(expr: str) -> str | None:
+    """Validate Core 0.3 scenario `- Then` HTTP count and `fails with` assertions."""
+    stripped = expr.strip()
+    if stripped.startswith("fails with") or stripped == "fails":
+        if not FAILS_WITH_RE.match(stripped):
+            return f"malformed scenario failure assertion '{stripped}'; expected 'fails with \"<fault>\"'"
+        return None
+    if stripped.startswith("http ") and " times" in stripped:
+        m = HTTP_CALLED_COUNT_RE.match(stripped)
+        if not m or not m.group(2).isdigit():
+            return (
+                f"malformed HTTP request-count assertion '{stripped}'; "
+                "expected 'http <METHOD> \"<url>\" was called <N> times [in last call]' with non-negative integer N"
+            )
+    return None
+
+
+def parse_sequence_participants(mermaid: str) -> tuple[list[SpecSequenceParticipant], list[str]]:
+    """Parse `participant` / `actor` declarations in a Mermaid sequenceDiagram (Core §9.2)."""
+    participants: list[SpecSequenceParticipant] = []
+    errors: list[str] = []
+    seen: set[str] = set()
+    for raw_line in mermaid.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("%%"):
+            continue
+        if line.startswith("participant ") or line.startswith("actor "):
+            m = SEQ_PARTICIPANT_RE.match(line)
+            if not m:
+                errors.append(f"malformed sequence participant declaration '{line}'")
+                continue
+            alias = m.group(1)
+            target = m.group(2).strip() if m.group(2) is not None else None
+            if alias in seen:
+                errors.append(f"duplicate sequence participant alias '{alias}'")
+                continue
+            seen.add(alias)
+            participants.append(SpecSequenceParticipant(alias=alias, target=target))
+    return participants, errors
 
 
 def parse_simulate_heading(heading: str) -> tuple[SpecSimulate | None, str | None]:

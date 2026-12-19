@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Holistic VerifiedMark `0.3` Working Draft (`verifiedmark-core/0.3`, `verifiedmark-report/0.3`, `verifiedmark-ast/0.3`, `verifiedmark-oracle-mcp/0.3`, `verifiedmark-wasm/0.3`, `verifiedmark-dotnet/0.3`):**
+  - **Structured Federation Evidence (`SPEC.md` §10.4, `ORACLE.md` §1.3, `schemas/verify-report.v0.3.schema.json`, #42, #50):** Added optional per-subject `evidence[]` records binding `spec`, `spec_digest`, `core`, `profile`, resolved `effective_policy`, `checked_inputs`, optional executable `artifact` (`{ path, digest, abi }`), and `eligible`, separating proof-only imports from executable artifact linking while keeping all published `v0.1`/`v0.2` schemas strictly immutable.
+  - **Deterministic Execution & Observation (`SPEC.md` §8.3–§8.5, §9.2, #43, #45, #67, #68, #70):**
+    - Require at least two runs in `#### Fuzz` when any standard generator has distinct lower and upper bounds after constant substitution (`#43`).
+    - Add scoped HTTP request count assertions (`http <METHOD> "<url>" was called <N> times [in last call]`, `#67`) and modeled invocation failure assertions (`fails with "<fault>"`, `#68`) in `#### Scenario:`.
+    - Add immutable `let <ident> = <expr>` result bindings inside `#### Simulate` (`#70`).
+    - Formalize explicit multi-receiver module bindings via Mermaid `participant <Alias> as <workspace/module>` in `## Sequence` (`#45`).
+  - **WebAssembly Profile `0.3` Draft (`profiles/wasm.md` §3, #57, #58):** Defined invocation-only Wasm `Fuel` metering (excluding linear-memory static data-segment initialization) and explicitly documented source-size/nesting checks as tool-level policy outside Core and `verifiedmark-wasm`.
+  - **.NET Profile `0.3` Draft (`profiles/dotnet.md` §2.3, §4.4):** Promoted explicit spec-driven visibility rules for paired C# modules (defaulting unlisted `public` members to fail at `export`, documenting allowed `internal`/private/state-machine helper patterns).
+  - **Reference Parser & Conformance Corpus (`src/verifiedmark/`, `conformance/`):** Added Core `0.3` structural parsing, backward-compatible `v0.2`/`v0.3` report validation, new valid/invalid Core (`11`–`12`, `24`–`29`), `.NET` (`05`), and `v0.3` report fixtures while keeping frozen `rust/0.2`, `python/0.1`, `go/0.1`, and `typescript/0.1` profiles unchanged on `verifiedmark-core/0.2`.
+
 ## [0.2.4] - 2026-12-18
 
 ### Added

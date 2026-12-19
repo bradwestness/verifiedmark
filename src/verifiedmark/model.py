@@ -1,4 +1,4 @@
-"""Typed AST models for VerifiedMark Core v0.2 specifications."""
+"""Typed AST models for VerifiedMark Core v0.3 specifications."""
 
 from __future__ import annotations
 
@@ -228,6 +228,18 @@ class SpecFuzz:
         }
 
 
+@dataclass(frozen=True)
+class SpecSimulateBinding:
+    """Immutable simulation-local binding (`let name = expr`) inside #### Simulate."""
+
+    name: str
+    expression: str
+    line: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "expression": self.expression, "line": self.line}
+
+
 @dataclass
 class SpecSimulate:
     seeds: int
@@ -235,6 +247,7 @@ class SpecSimulate:
     properties: list[str] = field(default_factory=list)
     given: list[str] = field(default_factory=list)
     faults: list[str] = field(default_factory=list)
+    bindings: list[SpecSimulateBinding] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -246,6 +259,8 @@ class SpecSimulate:
             out["given"] = list(self.given)
         if self.faults:
             out["faults"] = list(self.faults)
+        if self.bindings:
+            out["bindings"] = [b.to_dict() for b in self.bindings]
         return out
 
 
@@ -267,16 +282,30 @@ class SpecStateMachine:
         }
 
 
+@dataclass(frozen=True)
+class SpecSequenceParticipant:
+    """Mermaid sequenceDiagram participant declaration (`participant Alias [as module/path]`)."""
+
+    alias: str
+    target: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"alias": self.alias, "target": self.target}
+
+
 @dataclass
 class SpecSequence:
     label: str
     mermaid: str
     seed: int | None = None
+    participants: list[SpecSequenceParticipant] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {"label": self.label, "mermaid": self.mermaid}
         if self.seed is not None:
             out["seed"] = self.seed
+        if self.participants:
+            out["participants"] = [p.to_dict() for p in self.participants]
         return out
 
 

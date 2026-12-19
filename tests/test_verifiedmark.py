@@ -183,7 +183,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             err=io.StringIO(),
         )
         self.assertEqual(wasm_code, 0)
-        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.2")
+        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.3")
 
         python_out = io.StringIO()
         self.assertEqual(
@@ -236,7 +236,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["schema_version"], AST_SCHEMA_VERSION)
         self.assertTrue(payload["passed"])
-        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.2")
+        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.3")
         self.assertEqual(payload["spec"]["name"], "Inventory/CapRules")
         self.assertEqual(payload["spec"]["limits"]["overflow"], "bv")
 
@@ -248,7 +248,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             err=io.StringIO(),
         )
         self.assertEqual(file_code, 0)
-        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.2")
+        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.3")
 
     def test_cli_validate_report(self) -> None:
         out = io.StringIO()
@@ -374,6 +374,54 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         self.assertEqual(len(mod_imp.implements), 1)
         self.assertIsNone(mod_imp.implements[0].target)
         self.assertEqual(mod_imp.implements[0].interface, "payments/gateway")
+
+    def test_v03_fuzz_endpoint_counts_and_frozen_profile_compatibility(self) -> None:
+        valid_fuzz = parse_spec(
+            (ROOT / "conformance/valid/11_fuzz_endpoint_counts.v.md").read_text(encoding="utf-8"),
+            profile="core",
+        )
+        self.assertEqual(len(valid_fuzz.functions[0].fuzz), 2)
+
+        varying = (ROOT / "conformance/invalid/24_fuzz_one_run_varying.v.md").read_text(encoding="utf-8")
+        self.assertFalse(parse_document(varying, profile="core").passed)
+        self.assertFalse(parse_document(varying, profile="wasm").passed)
+        self.assertFalse(parse_document(varying, profile="dotnet").passed)
+        # Profiles still pinned to frozen Core 0.2 remain compatible with 1-run varying ranges.
+        self.assertTrue(parse_document(varying, profile="go").passed)
+        self.assertTrue(parse_document(varying, profile="rust").passed)
+
+    def test_v03_deterministic_execution_and_federation_evidence(self) -> None:
+        doc = parse_spec(
+            (ROOT / "conformance/valid/12_deterministic_execution_v03.v.md").read_text(encoding="utf-8"),
+            profile="core",
+        )
+        sim = doc.functions[0].simulate[0]
+        self.assertEqual(len(sim.bindings), 1)
+        self.assertEqual(sim.bindings[0].name, "ok")
+        self.assertEqual(sim.bindings[0].expression, "dispatch(1)")
+        self.assertIn("bindings", sim.to_dict())
+
+        seq = doc.sequences[0]
+        self.assertEqual([(p.alias, p.target) for p in seq.participants], [
+            ("Client", None),
+            ("Gateway", "checkout/gateway"),
+            ("Ledger", "billing/ledger"),
+        ])
+
+        v03_report = json.loads(
+            (ROOT / "conformance/reports/valid_v03_federation_evidence.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(validate_report(v03_report), [])
+
+        bad_v03 = json.loads(
+            (ROOT / "conformance/reports/invalid_v03_bad_evidence_digest.json").read_text(encoding="utf-8")
+        )
+        self.assertTrue(validate_report(bad_v03))
+
+        # v0.2 reports reject v0.3-only `evidence` top-level field.
+        v02_with_evidence = dict(v03_report)
+        v02_with_evidence["schema_version"] = "verifiedmark-report/0.2"
+        self.assertTrue(validate_report(v02_with_evidence))
 
 
 if __name__ == "__main__":
