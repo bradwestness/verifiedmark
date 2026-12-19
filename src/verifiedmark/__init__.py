@@ -1,4 +1,4 @@
-"""VerifiedMark Core v0.2 zero-dependency reference parser, linter, and report validator."""
+"""VerifiedMark Core v0.3 zero-dependency reference parser, linter, and report validator."""
 
 from __future__ import annotations
 

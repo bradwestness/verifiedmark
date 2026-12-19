@@ -33,7 +33,7 @@ IMPORT_ALLOW_RE = re.compile(r"\s*\(\s*allow\s*:\s*([^)]*)\)\s*$")
 IMPORT_FROM_RE = re.compile(r"^`([^`]+)`\s+from\s+`([^`]+)`$")
 SIM_LET_RE = re.compile(r"^let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$")
 HTTP_CALLED_COUNT_RE = re.compile(
-    r'^http\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+"[^"]+"\s+was\s+called\s+(\S+)\s+times(?:\s+in\s+last\s+call)?$'
+    r'^http\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(?:"[^"]+"|\'[^\']+\')\s+was\s+called\s+(\S+)\s+times(?:\s+in\s+last\s+call)?$'
 )
 FAILS_WITH_RE = re.compile(r'^fails\s+with\s+(?:"([^"]+)"|\'([^\']+)\')$')
 SEQ_PARTICIPANT_RE = re.compile(r"^(?:participant|actor)\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+as\s+(.+))?$")

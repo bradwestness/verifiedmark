@@ -262,19 +262,28 @@ def run_federation(terrane: str, portafilter: str, versions: dict) -> None:
         require_verdict(status, stale, (1, False, "dependencies"))
         foreign_spec.write_text(markdown, encoding="utf-8")
 
-        # Emit another valid function with the same ABI, without replacing the trusted receipt.
-        source.write_text(
+        # Emit another valid function with the same ABI from a separate source file so checked_inputs stays intact.
+        alt_source = root / "alt_native.trn"
+        alt_source.write_text(
             "(module native (fn inc (params (val value i64)) (eff) (ret i64) (body (ret value))))\n",
             encoding="utf-8",
         )
-        subprocess.run(compile_artifact, cwd=root, check=True, capture_output=True, timeout=120)
+        subprocess.run([terrane, "emit", str(alt_source), "-o", str(artifact)], cwd=root, check=True, capture_output=True, timeout=120)
         status, swapped = run_report(options, root, profile, report_schema)
         require_verdict(status, swapped, (1, False, "dependencies"))
         if "artifact digest" not in swapped["diagnostics"][0]["message"].lower():
             raise ValueError(f"expected a digest mismatch: {swapped['diagnostics']}")
 
+        # Restore artifact and tamper with the checked producer source; checked_inputs must reject it.
+        subprocess.run(compile_artifact, cwd=root, check=True, capture_output=True, timeout=120)
+        orig_source = source.read_text(encoding="utf-8")
+        source.write_text(orig_source + "\n", encoding="utf-8")
+        status, tampered_src = run_report(options, root, profile, report_schema)
+        require_verdict(status, tampered_src, (1, False, "dependencies"))
+        source.write_text(orig_source, encoding="utf-8")
+
     print(
-        "PASS Wasm to TypeScript v0.3 evidence[] proof and execution, missing/ineligible/policy/stale receipt checks, and artifact substitution"
+        "PASS Wasm to TypeScript v0.3 evidence[] proof and execution, missing/ineligible/policy/stale/source/artifact checks"
     )
 
 

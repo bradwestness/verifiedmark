@@ -134,9 +134,11 @@ Declares static HTTP routes bound to exported `## Behavior` handlers:
 
 ---
 
-## 5. WebAssembly Interface Types (`.wit`) Mapping (Extension Point 2.5)
+## 5. WebAssembly Interface Types (`.wit`), Federation ABI & Modeled Faults (Extension Point 2.5)
 
-Conforming verifiers SHOULD support deterministic `.wit` world export from the parsed VerifiedMark AST:
-- Module path `a/b/c` -> `package a:b-c@0.1.0;`
-- Module/function docstrings and `- Param` bullets -> `///` WIT doc comments.
-- Type mapping: `i32` -> `s32`, `i64`/`int` -> `s64`, `f64` -> `f64`, `bool` -> `bool`, `bytes` -> `list<u8>`, `buf` -> `list<s64>`, `ns::TypeName` -> kebab-case WIT identifiers.
+- **Canonical Federation Artifact ABI (`evidence[].artifact.abi`):** Import-free WebAssembly 1.0 modules exposing portable Core scalar exports (`bool`, `i32`, `i64`, `unit`) use the canonical ABI identifier `wasm-core-v1`.
+- **Modeled Scenario Faults (`fails with "<fault>"`):** WebAssembly traps during a scenario invocation map to canonical fault names `unreachable`, `div_by_zero`, `integer_overflow`, `out_of_bounds`, `stack_overflow`, `null_call`, and `bad_signature` (preserving post-trap virtual host state for subsequent `- Then` checks and `- When` steps). Fuel/budget exhaustion, violated preconditions, and host infrastructure failures **MUST NOT** satisfy `fails with`.
+- **`.wit` World Export:** Conforming verifiers SHOULD support deterministic `.wit` world export from the parsed VerifiedMark AST:
+  - Module path `a/b/c` -> `package a:b-c@0.1.0;`
+  - Module/function docstrings and `- Param` bullets -> `///` WIT doc comments.
+  - Type mapping: `i32` -> `s32`, `i64`/`int` -> `s64`, `f64` -> `f64`, `bool` -> `bool`, `bytes` -> `list<u8>`, `buf` -> `list<s64>`, `ns::TypeName` -> kebab-case WIT identifiers.

@@ -22,12 +22,12 @@
         "overflow": "checked"
       },
       "checked_inputs": {
-        "native.trn": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+        ".trn/native.trn": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
       },
       "artifact": {
         "path": "native.wasm",
         "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "abi": "wasm-core-i64"
+        "abi": "wasm-core-v1"
       },
       "eligible": true
     }
