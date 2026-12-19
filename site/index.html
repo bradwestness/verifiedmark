@@ -355,7 +355,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
       <section id="sec-profiles" class="wp-section">
         <h2><span class="wp-sec-num">§ 6</span> Canonical Ecosystem Profiles</h2>
         <p>
-          The WebAssembly, .NET, Rust, Python, and draft Go and TypeScript profiles use VerifiedMark Core <code>v0.2</code>. See the <a href="#sec-verifiers">ecosystem verifiers</a> for implementations.
+          The WebAssembly, .NET, Rust, Python, Go, and TypeScript profiles use VerifiedMark Core <code>v0.2</code>. See the <a href="#sec-verifiers">ecosystem verifiers</a> for implementations.
         </p>
 
         <div class="profile-grid">
@@ -413,10 +413,10 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           </div>
           <div class="profile-card">
             <div class="profile-card-head">
-              <h3>Go Profile (Draft)</h3>
+              <h3>Go Profile</h3>
               <span class="profile-badge">verifiedmark-go/0.1</span>
             </div>
-            <p>Defines paired Go source files, fixed-width integers, error returns, and mutable receivers.</p>
+            <p>Defines paired Go source files, fixed-width integers, error returns, typed nils, capability bindings, and mutable receivers.</p>
             <div class="profile-meta">
               Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/go.md"><code>profiles/go.md</code></a> ·
               Tool: <a href="https://storeypole.westness.cc/">Storeypole</a> (<code>*.go.v.md</code>)
@@ -424,7 +424,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           </div>
           <div class="profile-card">
             <div class="profile-card-head">
-              <h3>TypeScript Profile (Draft)</h3>
+              <h3>TypeScript Profile</h3>
               <span class="profile-badge">verifiedmark-ts/0.1</span>
             </div>
             <p>Defines TypeScript and checked JavaScript signatures, BigInt boundaries, immutable records, and injected effects.</p>
@@ -465,14 +465,14 @@ python3 -m verifiedmark validate-report conformance/reports/valid_counterexample
           Alongside the reference parser, the repository publishes canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.2.schema.json"><code>verify-report.v0.2</code></a>, <a href="/schemas/ast.v0.2.schema.json"><code>ast.v0.2</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.2.schema.json"><code>oracle-mcp.v0.2</code></a>) and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
         </p>
         <h3 id="sec-verifiers">7.3 Ecosystem Verifiers</h3>
-        <p>The <a href="https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations">reference release matrix</a> lists released tools, exact fixture revisions, and verified coverage. The <a href="https://github.com/bradwestness/verifiedmark/tree/v0.2.3/conformance#shared-execution">shared execution corpus</a> runs the same contract through each verifier and checks its report.</p>
+        <p>The <a href="https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations">reference release matrix</a> lists released tools, exact fixture revisions, and verified coverage. The <a href="https://github.com/bradwestness/verifiedmark/tree/v0.2.4/conformance#shared-execution">shared execution corpus</a> runs the same contract through each verifier and checks its report.</p>
         <ul class="wp-list">
           <li><strong><a href="https://github.com/bradwestness/terrane">Terrane</a></strong> (<code>*.trn.v.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Targets <code>verifiedmark-core/0.2</code> and <code>verifiedmark-wasm/0.2</code> with a 12-pass self-hosted WebAssembly compiler, Cranelift AOT backend, and verified standard library plates.</li>
           <li><strong><a href="https://github.com/bradwestness/Floorplan">Floorplan</a></strong> (<code>*.cs.v.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Targets <code>verifiedmark-core/0.2</code> and <code>verifiedmark-dotnet/0.2</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0004</code>), incremental guard &amp; xUnit test generation, deterministic fuzzing, and disk-cached Z3 verification.</li>
           <li><strong><a href="https://github.com/bradwestness/plimsoll">Plimsoll</a></strong> (<code>*.rs.v.md</code>)<sup class="cite"><a href="#ref-plimsoll">[9]</a></sup> — Targets <code>verifiedmark-core/0.2</code> and <code>verifiedmark-rust/0.2</code> for stable Rust via <code>cargo plimsoll</code>, <code>syn</code> capability &amp; panic-freedom analysis, <code>spec_tests!</code> proc-macro execution, SHA-256 disk-cached Z3 contract/FSM proofs, and an <code>ORACLE.md</code> MCP server.</li>
           <li><strong><a href="https://github.com/bradwestness/antivenin">Antivenin</a></strong> (<code>*.py.v.md</code>)<sup class="cite"><a href="#ref-antivenin">[10]</a></sup> proves Python contracts with Z3 and runs Markdown examples through its CLI and pytest plugin. It passes the <a href="https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md">Core 0.2.0 conformance audit</a> under the Python profile.</li>
-          <li><strong><a href="https://storeypole.westness.cc/">Storeypole</a></strong> for Go (<code>*.go.v.md</code>)<sup class="cite"><a href="#ref-storeypole">[11]</a></sup> pairs specs with Go source, generates native Go tests, and proves supported contracts using Go SSA and Z3. <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/go.md">Go profile draft</a> · <a href="https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md">Partial Core 0.2 conformance</a></li>
-          <li><strong><a href="https://portafilter.westness.cc/">Portafilter</a></strong> for JavaScript and TypeScript (<code>*.js.v.md</code> / <code>*.ts.v.md</code>)<sup class="cite"><a href="#ref-portafilter">[12]</a></sup> checks modules against adjacent specs, proves supported contracts with Z3, and runs examples in Deno. <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/typescript.md">TypeScript profile draft</a> · <a href="https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md">Partial Core 0.2 conformance</a></li>
+          <li><strong><a href="https://storeypole.westness.cc/">Storeypole</a></strong> for Go (<code>*.go.v.md</code>)<sup class="cite"><a href="#ref-storeypole">[11]</a></sup> pairs specs with Go source under <code>verifiedmark-go/0.1</code>, generates native Go tests, and proves contracts using Go SSA and Z3. <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/go.md">Go profile</a> · <a href="https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md">Conformance</a></li>
+          <li><strong><a href="https://portafilter.westness.cc/">Portafilter</a></strong> for JavaScript and TypeScript (<code>*.js.v.md</code> / <code>*.ts.v.md</code>)<sup class="cite"><a href="#ref-portafilter">[12]</a></sup> checks modules against adjacent specs under <code>verifiedmark-ts/0.1</code>, proves contracts with Z3, and runs examples and simulations in Deno. <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/typescript.md">TypeScript profile</a> · <a href="https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md">Conformance</a></li>
         </ul>
       </section>
 

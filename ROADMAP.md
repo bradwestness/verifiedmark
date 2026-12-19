@@ -10,9 +10,9 @@ Forward-looking priorities for **VerifiedMark** in **Now / Next / Later** order.
 ## Next
 - **Foreign verification evidence:** Review [one Core and report proposal](proposals/federation-evidence.md) for binding artifact identity and effective policy to a foreign import.
 - **Deterministic execution:** Review the [invocation and observation proposal](proposals/deterministic-execution.md) across scenarios, simulations, and sequences, with shared executable vectors for two profiles.
-- **JavaScript / TypeScript profile:** Refine the draft `verifiedmark-ts/0.1` with [Portafilter](https://portafilter.westness.cc/) and its `*.js.v.md` and `*.ts.v.md` fixtures. Follow-up work includes React reducer and hook state machines, `## Bindings`, capability confinement, generated TypeScript diff hygiene, and scenario runs in Vitest and Deno.
+- **JavaScript / TypeScript profile (`verifiedmark-ts/0.1`):** Expand future profile revisions with [Portafilter](https://portafilter.westness.cc/) for React reducer and hook state machines, mutable record invariants, generated TypeScript diff hygiene, and scenario runs in Vitest and Deno.
 - **WebAssembly fuel metering:** Define an invocation-scoped fuel budget in the next Wasm profile draft and exercise it across host page sizes. Keep Terrane's structural source limits documented as tool policy while they use Terrane-specific metrics. [Fuel boundary (#57)](https://github.com/bradwestness/verifiedmark/issues/57) · [Source metrics (#58)](https://github.com/bradwestness/verifiedmark/issues/58)
 
 ## Later
-- **Additional community Profiles:** Expand the canonical profile registry with additional ecosystems backed by conforming implementations. Exercise the [draft Go profile](profiles/go.md) using the shared vectors and [Storeypole](https://storeypole.westness.cc/).
+- **Additional community Profiles:** Expand the canonical profile registry with additional ecosystems backed by conforming implementations, and evolve `verifiedmark-go` (`async`/`net` bindings) alongside [Storeypole](https://storeypole.westness.cc/).
 - **VerifiedMark `v1.0` stabilization:** Lock Core grammar, conformance test vectors, and Profile registry after real-world production experience across multiple independent runtimes.
