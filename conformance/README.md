@@ -1,4 +1,4 @@
-# VerifiedMark Core v0.3 Draft Conformance Corpus
+# VerifiedMark Core v0.3 Conformance Corpus
 
 This directory contains portable, profile-independent VerifiedMark fixtures (`*.v.md`) and profile specimens (`*.wasm.v.md`, `*.cs.v.md`, `*.rs.v.md`, `*.py.v.md`, `*.go.v.md`, `*.ts.v.md`, `*.js.v.md`) exercising [`SPEC.md`](../SPEC.md):
 

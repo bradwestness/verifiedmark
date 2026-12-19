@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://verifiedmark.westness.cc/">Whitepaper</a> ·
-  <a href="SPEC.md">Core Specification (v0.3 draft)</a> ·
+  <a href="SPEC.md">Core Specification (v0.3)</a> ·
   <a href="EXTENSIONS.md">Extension Guide</a> ·
   <a href="ORACLE.md">Oracle &amp; JSON Schema</a> ·
   <a href="VERSIONING.md">Versioning</a> ·
@@ -34,7 +34,7 @@ Modern AI-assisted Spec-Driven Development (SDD) tools let humans write requirem
 
 ---
 
-## Example (VerifiedMark Core v0.3 Draft)
+## Example (VerifiedMark Core v0.3)
 
 ````markdown
 # Orders/RefundRules
@@ -74,12 +74,12 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 
 | Ecosystem Profile | Profile ID | Spec Suffix | Implementing Tool(s) |
 | :--- | :--- | :--- | :--- |
-| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.3` *(draft)* | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
-| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.3` *(draft)* | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
-| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.3` *(draft)* | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
-| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.2` *(draft)* | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
-| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.2` *(draft)* | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
-| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.2` *(draft)* | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
+| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.3` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
+| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.3` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
+| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.3` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
+| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.2` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
+| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.2` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
+| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.2` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 
@@ -89,7 +89,7 @@ Storeypole pairs ordinary Go code with Markdown specifications and generates nat
 
 See [`EXTENSIONS.md`](./EXTENSIONS.md) to author a new ecosystem profile or register a conforming tool, and [`VERSIONING.md`](./VERSIONING.md) for spec, profile, and schema versioning rules.
 
-The [reference release matrix](./docs/Reference-Implementations.md) records the installed verifier releases, exact fixture pins, and coverage. The [v0.2.4 corpus](https://github.com/bradwestness/verifiedmark/tree/v0.2.4/conformance#shared-execution) contains the shared proof, execution, and report checks.
+The [reference release matrix](./docs/Reference-Implementations.md) records the installed verifier releases, exact fixture pins, and coverage. The [v0.3.0 corpus](https://github.com/bradwestness/verifiedmark/tree/v0.3.0/conformance#shared-execution) contains the shared proof, execution, federation, and report checks.
 
 ---
 

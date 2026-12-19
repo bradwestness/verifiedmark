@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
 ### Added
-- **Holistic VerifiedMark `0.3` Working Draft (`verifiedmark-core/0.3`, `verifiedmark-report/0.3`, `verifiedmark-ast/0.3`, `verifiedmark-oracle-mcp/0.3`, `verifiedmark-wasm/0.3`, `verifiedmark-dotnet/0.3`):**
+- **Frozen VerifiedMark `0.3` Release (`verifiedmark-core/0.3`, `verifiedmark-report/0.3`, `verifiedmark-ast/0.3`, `verifiedmark-oracle-mcp/0.3`, `verifiedmark-wasm/0.3`, `verifiedmark-dotnet/0.3`, `verifiedmark-rust/0.3`, `verifiedmark-python/0.2`, `verifiedmark-go/0.2`, `verifiedmark-ts/0.2`):**
   - **Structured Federation Evidence (`SPEC.md` §10.4, `ORACLE.md` §1.3, `schemas/verify-report.v0.3.schema.json`, #42, #50):** Added optional per-subject `evidence[]` records binding `spec`, `spec_digest`, `core`, `profile`, resolved `effective_policy`, `checked_inputs`, optional executable `artifact` (`{ path, digest, abi }`), and `eligible`, separating proof-only imports from executable artifact linking while keeping all published `v0.1`/`v0.2` schemas strictly immutable.
   - **Deterministic Execution & Observation (`SPEC.md` §8.3–§8.5, §9.2, #43, #45, #67, #68, #70):**
     - Require at least two runs in `#### Fuzz` when any standard generator has distinct lower and upper bounds after constant substitution (`#43`).

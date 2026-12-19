@@ -1,6 +1,6 @@
 # VerifiedMark Python Profile (`verifiedmark-python/0.2`)
 
-- **Status:** Working Draft `v0.2` (Canonical Language Profile)
+- **Status:** Release `v0.2` (Canonical Language Profile)
 - **Profile ID:** `verifiedmark-python/0.2`
 - **Core Baseline:** `verifiedmark-core/0.3` ([Core specification](../SPEC.md))
 - **Extension Rules:** [Profile and extension guide](../EXTENSIONS.md)

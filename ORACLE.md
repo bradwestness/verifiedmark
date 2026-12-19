@@ -1,6 +1,6 @@
 # VerifiedMark Machine Output & Agent Oracle Convention (`v0.3`)
 
-**Status:** Working Draft `v0.3`  
+**Status:** Release `v0.3`  
 **Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.3`, Section 12)  
 **Schemas:**
 - Normative Report Schema: [`schemas/verify-report.v0.3.schema.json`](./schemas/verify-report.v0.3.schema.json) (`https://verifiedmark.westness.cc/schemas/verify-report.v0.3.schema.json`)
