@@ -3,6 +3,9 @@
 ## Permissions
 - Only: `pure`
 
+## Limits
+- Overflow: checked
+
 ## Imports
 - `native.wasm.v.md`
 

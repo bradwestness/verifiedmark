@@ -1,14 +1,14 @@
-# VerifiedMark TypeScript Profile (`verifiedmark-ts/0.1`)
+# VerifiedMark TypeScript Profile (`verifiedmark-ts/0.2`)
 
-- **Status:** Release `v0.1` (Canonical Language Profile)
-- **Profile ID:** `verifiedmark-ts/0.1`
-- **Core Baseline:** `verifiedmark-core/0.2` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.2` (Canonical Language Profile)
+- **Profile ID:** `verifiedmark-ts/0.2`
+- **Core Baseline:** `verifiedmark-core/0.3` ([Core specification](../SPEC.md))
 - **Spec File Suffix:** `*.ts.v.md` / `*.js.v.md`
 - **Manifest File:** `_directory.ts.v.md` (optional, at most one per directory)
 - **Implementation Artifact:** Adjacent `<module>.ts` or `<module>.js` ES module
 - **Extension Rules:** [Profile and extension guide](../EXTENSIONS.md)
 
-[Portafilter](https://github.com/bradwestness/portafilter) implements this profile on `verifiedmark-core/0.2` for both TypeScript and checked JavaScript. Its [conformance status](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) records verification coverage and open work.
+[Portafilter](https://github.com/bradwestness/portafilter) implements this profile on `verifiedmark-core/0.3` for both TypeScript and checked JavaScript. Its [conformance status](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) records verification coverage and open work.
 
 ## 1. Artifacts and signatures
 
@@ -29,15 +29,16 @@ A `## Tests` specification pairs with a `<module>.ts` or `<module>.js` file cont
 | `int`, `i64` | `bigint`, constrained to the signed 64-bit domain at the boundary |
 | `i32` | A local `type i32 = bigint` (or JSDoc `@typedef {bigint} i32`), constrained to the signed 32-bit domain |
 | `bytes` | An ordinary, non-shared, non-detached `Uint8Array` viewed as a stable sequence of octets |
-| named immutable record | A plain object with required own `readonly` fields (`@typedef {{ readonly ... }}` in checked JS) |
-| `Option<Record>` return | A union of the named immutable record and `null` |
+| named record (`T` / `mut T`) | A plain object with required own fields (`readonly` for immutable `T`; non-`readonly` for `mut T` with entry/exit `## Invariants`, `old(...)` pre-state references, and alias rejection) |
+| `Array<i32\|i64>` / `List<i32\|i64>` | `readonly bigint[]` / `readonly i32[]` / `ReadonlyArray<T>` with bounds-checked indexing, `len`/`is_empty`/`forall`, and `buf(len_lo..=len_hi, val_lo..=val_hi)` fuzz generation |
+| `Option<Record>` return | A union of the named record and `null` |
 | named finite string domain | A local union of string literal types (TypeScript `type` or JSDoc `@typedef`) |
 
-A numeric proof preserves JavaScript strict equality, where NaN is unequal to every value and signed zeros compare equal. String predicates operate on UTF-16 code units and preserve unpaired surrogates. Typed BigInt expressions preserve JavaScript arithmetic, including division truncating toward zero, under Core's `unbounded`, `checked`, and `bv` overflow directives. Source operations can explicitly wrap with `BigInt.asIntN`. Reports serialize exact 64-bit integers and seeds without losing precision above `Number.MAX_SAFE_INTEGER`.
+A numeric proof preserves JavaScript strict equality, where NaN is unequal to every value and signed zeros compare equal. String predicates operate on UTF-16 code units and preserve unpaired surrogates. Typed BigInt expressions preserve JavaScript arithmetic, including mixed-width `i32`+`i64` promotion/narrowing and division truncating toward zero, under Core's `unbounded`, `checked`, and `bv` overflow directives. Source operations can explicitly wrap with `BigInt.asIntN`. Reports serialize exact 64-bit integers and seeds without losing precision above `Number.MAX_SAFE_INTEGER`.
 
-The byte model uses intrinsic length and index behavior. Byte equality in a contract compares contents; JavaScript reference equality on `Uint8Array` values cannot establish byte-content equality. A proof of a byte read establishes that the index is in bounds. A record shape excludes getters, accessors, and proxies, and its fields remain stable for the call. Input record invariants apply on entry. An optional return satisfies the inner invariant on every present branch. An absent branch returns `null` and matches `None` in the spec. Contract evaluation MUST establish presence before unwrapping `result`.
+The byte model uses intrinsic length and index behavior. Byte equality in a contract compares contents; JavaScript reference equality on `Uint8Array` values cannot establish byte-content equality. A proof of a byte read establishes that the index is in bounds. A record shape excludes getters, accessors, and proxies. Input record invariants apply on entry; `mut T` parameters prove post-mutation invariants on exit and reject aliased mutable references. An optional return satisfies the inner invariant on every present branch. An absent branch returns `null` and matches `None` in the spec. Contract evaluation MUST establish presence before unwrapping `result`.
 
-Mutable records, mutation invariants (`old(...)`), and general mutable collections (`List`/`Map`) are out of scope for `verifiedmark-ts/0.1` and fail closed until specified in a future profile revision.
+Under `## Limits`, TypeScript and checked JavaScript specs MAY declare `- Steps: <= <N>` or `- Operations: <= <N>` resource ceilings inherited monotonically across `_directory.ts.v.md` and `## Implements` and enforced deterministically at `stage: "budget"`.
 
 ## 3. Effects, state machines, and deterministic cases
 
@@ -57,7 +58,7 @@ Record and byte cases use Core table and `#### Case` syntax (`Some(Name { field:
 
 ## 4. Federation and foreign receipts
 
-Passing `verifiedmark-ts/0.1` verification reports populate `digests` (`sha256:<64 hex>`) per `ORACLE.md` §1.3. Cross-profile `## Imports` validate trusted passing `verifiedmark-report/0.2` receipts matching the foreign profile ID, `sha256:` or `blake3:` spec digest, and capability/overflow ceilings. Executable `.wasm` imports additionally validate an import-free WebAssembly artifact against the trusted receipt's `extensions.artifact_digests` entry over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, stale, or substituted artifacts.
+Passing `verifiedmark-ts/0.2` verification reports emit `verifiedmark-report/0.3` with `digests` (`sha256:<64 hex>`) and per-subject `evidence[]` per `ORACLE.md` §1.3. Cross-profile `## Imports` validate trusted passing `verifiedmark-report/0.3` `evidence[]` entries (`passed == true`, `eligible == true`, matching `spec_digest`, `core`, `profile`, `checked_inputs`, and compatible `effective_policy`). Executable `.wasm` imports additionally validate an import-free WebAssembly artifact against `evidence[].artifact.digest` and `artifact.abi` over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, ineligible, policy-mismatched, stale, or substituted artifacts.
 
 ## 5. Conformance vectors
 

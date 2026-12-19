@@ -149,7 +149,12 @@ def verify(
         return run_report([*command, str(spec)], workspace, profile_id)
 
 
-def run_report(command: list[str], workspace: Path, profile_id: str) -> tuple[int, dict]:
+def run_report(
+    command: list[str],
+    workspace: Path,
+    profile_id: str,
+    schema_version: str | None = None,
+) -> tuple[int, dict]:
     result = subprocess.run(
         command,
         cwd=workspace,
@@ -165,6 +170,8 @@ def run_report(command: list[str], workspace: Path, profile_id: str) -> tuple[in
     errors = validate_report(report)
     if errors or report.get("profile") != profile_id:
         raise ValueError(f"invalid {profile_id} report: {errors or report.get('profile')}")
+    if schema_version is not None and report.get("schema_version") != schema_version:
+        raise ValueError(f"expected schema_version {schema_version!r}, got {report.get('schema_version')!r}")
     return result.returncode, report
 
 
@@ -178,7 +185,9 @@ def digest(file: Path) -> str:
     return "sha256:" + hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def run_federation(terrane: str, portafilter: str, profiles: dict) -> None:
+def run_federation(terrane: str, portafilter: str, versions: dict) -> None:
+    profiles = versions["profiles"]
+    report_schema = versions["schemas"]["report"]["id"]
     with TemporaryDirectory(prefix="verifiedmark-federation-") as directory:
         root = Path(directory)
         source = root / ".trn/native.trn"
@@ -189,7 +198,7 @@ def run_federation(terrane: str, portafilter: str, profiles: dict) -> None:
         (root / "deno.json").write_text("{}\n", encoding="utf-8")
         source_digest = digest(source)
         producer = [terrane, "verify", "--json", "native.trn.v.md"]
-        status, report = run_report(producer, root, profiles["wasm"]["id"])
+        status, report = run_report(producer, root, profiles["wasm"]["id"], report_schema)
         require_verdict(status, report, (0, True, "ok"))
         if not report.get("summary", {}).get("proofs_proved"):
             raise ValueError("the Wasm producer did not prove its contract")
@@ -202,28 +211,54 @@ def run_federation(terrane: str, portafilter: str, profiles: dict) -> None:
         if digest(source) != source_digest:
             raise ValueError("the emitted source differs from the verified source")
 
-        # The test orchestrator supplies digests for the exact verified inputs and emitted bytes.
+        # Producer must emit structured Core 0.3 evidence[]; bind the copied spec name & emitted .wasm artifact.
+        evidence = report.get("evidence")
+        if not isinstance(evidence, list) or not evidence:
+            raise ValueError(f"producer report missing verifiedmark-report/0.3 evidence[]: {report}")
+        entry = dict(evidence[0])
+        entry["spec"] = foreign_spec.name
+        entry["spec_digest"] = digest(foreign_spec)
+        entry["artifact"] = {"path": artifact.name, "digest": digest(artifact), "abi": "wasm-core-v1"}
+        report["evidence"] = [entry]
         report["digests"] = {foreign_spec.name: digest(foreign_spec)}
-        report.setdefault("extensions", {})["artifact_digests"] = {artifact.name: digest(artifact)}
         errors = validate_report(report)
         if errors:
             raise ValueError(f"invalid orchestrator receipt: {errors}")
-        (root / "receipts.json").write_text(
-            json.dumps([{"spec": foreign_spec.name, "report": report}]), encoding="utf-8",
-        )
+
+        def write_receipt(payload: dict) -> None:
+            (root / "receipts.json").write_text(
+                json.dumps([{"spec": foreign_spec.name, "report": payload}]), encoding="utf-8",
+            )
+
+        write_receipt(report)
         consumer = [portafilter, "verify", "--json", "receiver.ts.v.md"]
         profile = profiles["typescript"]["id"]
         options = [*consumer, "--attestations=receipts.json"]
-        status, trusted = run_report(options, root, profile)
+        status, trusted = run_report(options, root, profile, report_schema)
         require_verdict(status, trusted, (0, True, "ok"))
         if trusted["summary"].get("proofs_proved") != 1 or trusted["summary"].get("examples_checked") != 1:
             raise ValueError(f"expected a consumer proof and an executed call: {trusted['summary']}")
-        status, missing = run_report(consumer, root, profile)
+        status, missing = run_report(consumer, root, profile, report_schema)
         require_verdict(status, missing, (1, False, "dependencies"))
+
+        # Ineligible evidence must be rejected at dependencies.
+        ineligible = json.loads(json.dumps(report))
+        ineligible["evidence"][0]["eligible"] = False
+        write_receipt(ineligible)
+        status, bad_elig = run_report(options, root, profile, report_schema)
+        require_verdict(status, bad_elig, (1, False, "dependencies"))
+
+        # Incompatible effective_policy.overflow must be rejected at dependencies.
+        bad_policy = json.loads(json.dumps(report))
+        bad_policy["evidence"][0]["effective_policy"]["overflow"] = "unbounded"
+        write_receipt(bad_policy)
+        status, pol_err = run_report(options, root, profile, report_schema)
+        require_verdict(status, pol_err, (1, False, "dependencies"))
+        write_receipt(report)
 
         markdown = foreign_spec.read_text(encoding="utf-8")
         foreign_spec.write_text(markdown + "\n", encoding="utf-8")
-        status, stale = run_report(options, root, profile)
+        status, stale = run_report(options, root, profile, report_schema)
         require_verdict(status, stale, (1, False, "dependencies"))
         foreign_spec.write_text(markdown, encoding="utf-8")
 
@@ -233,12 +268,14 @@ def run_federation(terrane: str, portafilter: str, profiles: dict) -> None:
             encoding="utf-8",
         )
         subprocess.run(compile_artifact, cwd=root, check=True, capture_output=True, timeout=120)
-        status, swapped = run_report(options, root, profile)
+        status, swapped = run_report(options, root, profile, report_schema)
         require_verdict(status, swapped, (1, False, "dependencies"))
-        if "artifact digest" not in swapped["diagnostics"][0]["message"]:
+        if "artifact digest" not in swapped["diagnostics"][0]["message"].lower():
             raise ValueError(f"expected a digest mismatch: {swapped['diagnostics']}")
 
-    print("PASS Wasm to TypeScript proof and execution, missing and stale receipt checks, and artifact substitution")
+    print(
+        "PASS Wasm to TypeScript v0.3 evidence[] proof and execution, missing/ineligible/policy/stale receipt checks, and artifact substitution"
+    )
 
 
 def run_case(
@@ -306,6 +343,46 @@ def probe_core(profile: str, command: list[str], profile_id: str) -> None:
         print_probe(label, *verify(profile, command, profile_id, **options))
 
 
+def probe_03(profile: str, command: list[str], profile_id: str, core_id: str, report_schema: str) -> None:
+    """Exercise Core 0.3 & Report 0.3 requirements through the verifier's public CLI."""
+    _, name, _ = PROFILES[profile]
+
+    # 1. Passing verification must emit verifiedmark-report/0.3 with valid evidence[].
+    code, base = verify(profile, command, profile_id)
+    require_verdict(code, base, (0, True, "ok"))
+    if base.get("schema_version") != report_schema:
+        raise ValueError(f"expected schema_version {report_schema!r}, got {base.get('schema_version')!r}")
+    ev = base.get("evidence")
+    if not isinstance(ev, list) or not ev:
+        raise ValueError(f"passing Core 0.3 report missing evidence[]: {base}")
+    entry = ev[0]
+    if entry.get("core") != core_id or entry.get("profile") != profile_id or entry.get("eligible") is not True:
+        raise ValueError(f"invalid evidence[0] header: {entry}")
+    if not entry.get("checked_inputs"):
+        raise ValueError(f"evidence[0].checked_inputs must record verified source files: {entry}")
+    print(f"PASS {profile} v0.3 report evidence[] ({entry['spec']}, overflow={entry['effective_policy']['overflow']})")
+
+    # 2. Core 0.3 rules: #43 1-run fuzz, #70 simulate let, #45 sequence participants, #67 HTTP count parse.
+    checks = (
+        ("fuzz 1-run singleton", (0, True, "ok"), f"\n#### Fuzz (1 runs, `value`: int(7..=7))\n- `{name}(value) == true`\n"),
+        ("fuzz 1-run varying rejected (#43)", (1, False, "parse"), f"\n#### Fuzz (1 runs, `value`: int(6..=8))\n- `{name}(value) == (value <= 7)`\n"),
+        ("fuzz 2-run varying accepted (#43)", (0, True, "ok"), f"\n#### Fuzz (2 runs, `value`: int(6..=8))\n- `{name}(value) == (value <= 7)`\n"),
+        ("simulate let passing (#70)", (0, True, "ok"), f"\n#### Simulate (2 seeds, seed_start: 10)\n- `let ok = {name}(7)`\n- `ok == true`\n"),
+        ("simulate let failing (#70)", (1, False, "simulate"), f"\n#### Simulate (2 seeds, seed_start: 10)\n- `let ok = {name}(7)`\n- `ok == false`\n"),
+        ("simulate let result rejected (#70)", (1, False, "parse"), f"\n#### Simulate (2 seeds, seed_start: 10)\n- `let result = {name}(7)`\n- `result == true`\n"),
+        ("simulate duplicate let rejected (#70)", (1, False, "parse"), f"\n#### Simulate (2 seeds, seed_start: 10)\n- `let ok = {name}(7)`\n- `let ok = {name}(6)`\n- `ok == true`\n"),
+        ("sequence duplicate participant rejected (#45)", (1, False, "parse"), f"\n## Sequence: dup\n```mermaid\nsequenceDiagram\n    participant A as limit\n    participant A as other\n    A->>A: {name}(7)\n```\n"),
+        ("sequence missing participant fails dependencies (#45)", (1, False, "dependencies"), f"\n## Sequence: missing\n```mermaid\nsequenceDiagram\n    participant Client\n    participant Missing as missing/module\n    Client->>Missing: {name}(7)\n```\n"),
+        ("scenario negative http count rejected (#67)", (1, False, "parse"), f"\n#### Scenario: bad count\n- When `{name}(7)`\n- Then `http GET \"https://api.example/x\" was called -1 times`\n"),
+    )
+    for label, expected, snippet in checks:
+        exit_code, report = verify(profile, command, profile_id, append=snippet)
+        require_verdict(exit_code, report, expected)
+        if report.get("schema_version") != report_schema:
+            raise ValueError(f"{label}: expected {report_schema}, got {report.get('schema_version')}")
+        print(f"PASS {profile} {label}")
+
+
 def print_probe(label: str, exit_code: int, report: dict) -> None:
     summary = report.get("summary", {})
     print(json.dumps({
@@ -325,6 +402,7 @@ def main() -> int:
     probe.add_argument("--probe-fuzz", action="store_true", help="observe the one-run fuzz edge case")
     probe.add_argument("--probe-gates", action="store_true", help="observe execution and gate ordering")
     probe.add_argument("--probe-core", action="store_true", help="observe checked overflow and Expect Failure handling")
+    probe.add_argument("--probe-03", action="store_true", help="verify Core 0.3 and Report 0.3 requirements")
     probe.add_argument("--wide", action="store_true", help="check exact i64 values above 2**53")
     parser.add_argument("profile", choices=(*PROFILES, "wasm-to-typescript"))
     parser.add_argument("command", nargs=argparse.REMAINDER, help="verifier command through its JSON flag")
@@ -333,16 +411,29 @@ def main() -> int:
         parser.error("supply a verifier command, such as storeypole verify --json")
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     if args.profile == "wasm-to-typescript":
-        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core:
+        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core or args.probe_03:
             parser.error("supply two installed executables, terrane and portafilter")
         try:
-            run_federation(*args.command, versions["profiles"])
+            run_federation(*args.command, versions)
         except (OSError, ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             print(f"FAIL wasm-to-typescript: {error}", file=sys.stderr)
             return 1
         return 0
     key = "typescript" if args.profile == "javascript" else args.profile
     profile_id = versions["profiles"][key]["id"]
+    if args.probe_03:
+        try:
+            probe_03(
+                args.profile,
+                args.command,
+                profile_id,
+                versions["core"]["id"],
+                versions["schemas"]["report"]["id"],
+            )
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            print(f"FAIL {args.profile} --probe-03: {error}", file=sys.stderr)
+            return 1
+        return 0
     if args.probe_fuzz or args.probe_gates or args.probe_core:
         run_probe = probe_fuzz if args.probe_fuzz else (probe_gates if args.probe_gates else probe_core)
         try:

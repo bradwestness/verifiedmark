@@ -6,7 +6,7 @@
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.3` for WebAssembly, `verifiedmark-dotnet/0.3` for .NET / C#, `verifiedmark-rust/0.2` for Rust, `verifiedmark-python/0.1` for Python, `verifiedmark-go/0.1` for Go, and `verifiedmark-ts/0.1` for TypeScript). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.3` for WebAssembly, `verifiedmark-dotnet/0.3` for .NET / C#, `verifiedmark-rust/0.3` for Rust, `verifiedmark-python/0.2` for Python, `verifiedmark-go/0.2` for Go, and `verifiedmark-ts/0.2` for TypeScript). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
 2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.2` or the active `verifiedmark-core/0.3` draft. Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
 
 ---
@@ -63,10 +63,10 @@ No Profile **MAY** violate these Core guarantees:
 | :--- | :--- | :--- | :--- |
 | **WebAssembly** | `verifiedmark-wasm/0.3` *(draft)* | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
 | **.NET / C#** | `verifiedmark-dotnet/0.3` *(draft)* | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
-| **Rust** | `verifiedmark-rust/0.2` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
-| **Python** | `verifiedmark-python/0.1` | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
-| **Go** | `verifiedmark-go/0.1` | `*.go.v.md` | [`profiles/go.md`](./profiles/go.md) |
-| **TypeScript** | `verifiedmark-ts/0.1` | `*.ts.v.md` / `*.js.v.md` | [`profiles/typescript.md`](./profiles/typescript.md) |
+| **Rust** | `verifiedmark-rust/0.3` *(draft)* | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
+| **Python** | `verifiedmark-python/0.2` *(draft)* | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
+| **Go** | `verifiedmark-go/0.2` *(draft)* | `*.go.v.md` | [`profiles/go.md`](./profiles/go.md) |
+| **TypeScript** | `verifiedmark-ts/0.2` *(draft)* | `*.ts.v.md` / `*.js.v.md` | [`profiles/typescript.md`](./profiles/typescript.md) |
 
 ### Implementing Toolchains
 

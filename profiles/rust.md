@@ -1,11 +1,11 @@
-# VerifiedMark Rust Profile (`verifiedmark-rust/0.2`)
+# VerifiedMark Rust Profile (`verifiedmark-rust/0.3`)
 
-**Status:** Release `v0.2` (Canonical Language Profile)  
-**Profile ID:** `verifiedmark-rust/0.2`  
-**Core Baseline:** `verifiedmark-core/0.2` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.3` (Canonical Language Profile)  
+**Profile ID:** `verifiedmark-rust/0.3`  
+**Core Baseline:** `verifiedmark-core/0.3` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **Rust Profile** (`verifiedmark-rust/0.2`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.2`.
+The **Rust Profile** (`verifiedmark-rust/0.3`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.3`.
 
 Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plimsoll)) bind this profile to concrete Cargo subcommands, `syn`/compiler analyzers, proc-macro test generators, Z3 proof caches, and MCP oracle servers.
 
@@ -45,7 +45,7 @@ Extends [Core portable types](../SPEC.md#51-core-portable-types) with:
 
 ### 2.1 Explicit Rust Arithmetic & Panic-Freedom Soundness Rules
 
-When verifying Rust implementations, a conforming `verifiedmark-rust/0.2` verifier MUST uphold Rust's exact runtime semantics:
+When verifying Rust implementations, a conforming `verifiedmark-rust/0.3` verifier MUST uphold Rust's exact runtime semantics:
 
 1. **Plain Operators vs. Explicit Methods:**
    - Plain `+`, `-`, `*`, and unary `-` panic in debug builds on overflow/underflow. Under `- Overflow: checked` (default), every reachable plain arithmetic op MUST emit a path-sensitive non-overflow obligation.

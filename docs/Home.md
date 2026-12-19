@@ -16,10 +16,10 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 2. **Canonical Ecosystem Profiles ([[Extension Guide|Extension-Guide]]):** Tool-agnostic language and runtime profiles hosted in `profiles/` so every verifier in an ecosystem shares one portable spec format:
    - [[WebAssembly Profile (`verifiedmark-wasm/0.3` draft)|WebAssembly-Profile]]
    - [[.NET / C# Profile (`verifiedmark-dotnet/0.3` draft)|DotNet-Profile]]
-   - [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
-   - [[Python Profile (`verifiedmark-python/0.1`)|Python-Profile]]
-   - [[Go Profile (`verifiedmark-go/0.1`)|Go-Profile]]
-   - [[TypeScript Profile (`verifiedmark-ts/0.1`)|TypeScript-Profile]]
+   - [[Rust Profile (`verifiedmark-rust/0.3` draft)|Rust-Profile]]
+   - [[Python Profile (`verifiedmark-python/0.2` draft)|Python-Profile]]
+   - [[Go Profile (`verifiedmark-go/0.2` draft)|Go-Profile]]
+   - [[TypeScript Profile (`verifiedmark-ts/0.2` draft)|TypeScript-Profile]]
 3. **Reference Parser & Implementing Toolchains:**
    - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.3` draft parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.2` & `0.3` validator (`validate-report`)
    - **[Terrane](https://github.com/bradwestness/terrane)** proves and executes contracts for `*.trn.v.md` specs under `verifiedmark-wasm/0.2` and emits WebAssembly.
@@ -37,7 +37,7 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
 - [[Versioning & Compatibility Policy|Versioning]]
 - [[WebAssembly Profile (`verifiedmark-wasm/0.3` draft)|WebAssembly-Profile]]
 - [[.NET / C# Profile (`verifiedmark-dotnet/0.3` draft)|DotNet-Profile]]
-- [[Rust Profile (`verifiedmark-rust/0.2`)|Rust-Profile]]
+- [[Rust Profile (`verifiedmark-rust/0.3` draft)|Rust-Profile]]
 - [[Python Profile|Python-Profile]]
 - [[Go Profile|Go-Profile]]
 - [[TypeScript Profile|TypeScript-Profile]]
