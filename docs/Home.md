@@ -22,9 +22,9 @@ VerifiedMark separates **what must hold** from **how a given runtime proves it**
    - [[TypeScript Profile (`verifiedmark-ts/0.1`, draft)|TypeScript-Profile]]
 3. **Reference Parser & Implementing Toolchains:**
    - **[`verifiedmark` (Python Reference CLI)](https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark)** (`*.v.md`) — Zero-dependency, solver-agnostic pure-stdlib Python `>= 3.10` reference Core `v0.2` parser, structural linter (`verifiedmark check`), canonical AST serializer (`parse`), and `verifiedmark-report/0.2` validator (`validate-report`)
-   - **[Terrane](https://github.com/bradwestness/terrane)** (`*.trn.v.md`) — `verifiedmark-wasm/0.2` on `main` (some deep SMT/MCP items fail closed)
-   - **[Floorplan](https://github.com/bradwestness/Floorplan)** (`*.cs.v.md`) — `verifiedmark-dotnet/0.2` on `main`
-   - **[Plimsoll](https://github.com/bradwestness/plimsoll)** (`*.rs.v.md`) — `verifiedmark-rust/0.2` on `main`
+   - **[Terrane](https://github.com/bradwestness/terrane)** proves and executes contracts for `*.trn.v.md` specs under `verifiedmark-wasm/0.2` and emits WebAssembly.
+   - **[Floorplan](https://github.com/bradwestness/Floorplan)** verifies `*.cs.v.md` specs under `verifiedmark-dotnet/0.2` using Roslyn and Z3.
+   - **[Plimsoll](https://github.com/bradwestness/plimsoll)** verifies Rust contracts and runs concrete cases through Cargo under `verifiedmark-rust/0.2`.
    - **[Antivenin](https://github.com/bradwestness/antivenin)** proves contracts and runs examples for ordinary Python modules paired with `*.py.v.md` specs under `verifiedmark-python/0.1`. [Core 0.2.0 conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md)
    - **[Storeypole](https://storeypole.westness.cc/)** pairs `*.go.v.md` specs with Go source, proves supported contracts with Z3, and generates native Go tests. [[Go profile draft|Go-Profile]] · [Partial Core 0.2 conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md)
    - **[Portafilter](https://portafilter.westness.cc/)** pairs `*.js.v.md` and `*.ts.v.md` specs with checked JavaScript and TypeScript modules, proves supported contracts with Z3, and runs examples in Deno. [[TypeScript profile draft|TypeScript-Profile]] · [Partial Core 0.2 conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md)
