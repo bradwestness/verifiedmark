@@ -5,6 +5,10 @@
     "profiles/typescript/optional-counter.ts.v.md": {"stage": "ok", "passed": true},
     "profiles/typescript/refund.ts.v.md": {"stage": "ok", "passed": true},
     "profiles/typescript/retry.js.v.md": {"stage": "ok", "passed": true},
-    "profile-invalid/typescript/unguarded.ts.v.md": {"stage": "proof", "passed": false}
+    "profiles/typescript/checked-js-bigint-sim.js.v.md": {"stage": "ok", "passed": true},
+    "profiles/typescript/checked-js-record.js.v.md": {"stage": "ok", "passed": true},
+    "profile-invalid/typescript/unguarded.ts.v.md": {"stage": "proof", "passed": false},
+    "profile-invalid/typescript/bigint-sim-fail.ts.v.md": {"stage": "simulate", "passed": false},
+    "profile-invalid/typescript/unlisted-export.js.v.md": {"stage": "export", "passed": false}
   }
 }

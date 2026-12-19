@@ -1,5 +1,5 @@
 {
-  "release": "0.2.3",
+  "release": "0.2.4",
   "core": {
     "id": "verifiedmark-core/0.2",
     "version": "0.2",
@@ -71,7 +71,7 @@
       "id": "verifiedmark-go/0.1",
       "version": "0.1",
       "core_baseline": "verifiedmark-core/0.2",
-      "status": "draft",
+      "status": "frozen",
       "spec": "profiles/go.md",
       "suffix": "*.go.v.md",
       "wiki_page": "Go-Profile",
@@ -81,7 +81,7 @@
       "id": "verifiedmark-ts/0.1",
       "version": "0.1",
       "core_baseline": "verifiedmark-core/0.2",
-      "status": "draft",
+      "status": "frozen",
       "spec": "profiles/typescript.md",
       "suffix": "*.ts.v.md",
       "wiki_page": "TypeScript-Profile",

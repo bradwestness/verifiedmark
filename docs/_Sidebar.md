@@ -11,7 +11,7 @@
 - [[Python Profile|Python-Profile]]
   - [Antivenin](https://antivenin.westness.cc/)
 - [[Go Profile|Go-Profile]]
-- [[TypeScript Profile (draft)|TypeScript-Profile]]
+- [[TypeScript Profile|TypeScript-Profile]]
 - [[Conformance Suite|Conformance]]
 - [[Reference Implementations|Reference-Implementations]]
 

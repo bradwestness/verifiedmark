@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-18
+
+### Added
+- Freeze `verifiedmark-go/0.1` (`profiles/go.md`) on `verifiedmark-core/0.2` with Go capability bindings, directory manifests, `Instructions` budgets, `(State, error)` state machines, modular cross-package imports, and expanded executable Go conformance vectors (10 verdicts verified with Storeypole).
+- Freeze `verifiedmark-ts/0.1` (`profiles/typescript.md`) on `verifiedmark-core/0.2` for both TypeScript and checked JavaScript (`*.ts.v.md` / `*.js.v.md`), including portable BigInt simulations, JSDoc records and optionals, virtual-host ports, sequences, native tests, and expanded executable TS/JS conformance vectors (8 verdicts verified with Portafilter).
+- Add `--probe-core` to `scripts/check-shared-execution.py` to test checked signed-64-bit overflow and `## Expect Failure` semantics across all six profiles, and land upstream design proposals (`proposals/`) for Core 0.3 federation evidence, deterministic execution, and `.NET 0.3` visibility.
+
+### Fixed
+- Allow refining and freezing `"draft"` profiles at their existing minor version in `scripts/check-version-policy.py` while keeping all `"frozen"` Core, profile, and schema surfaces strictly protected.
+
 ## [0.2.3] - 2026-12-18
 
 ### Added

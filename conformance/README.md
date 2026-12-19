@@ -65,7 +65,7 @@ and scenario verdicts with Z3 and its deterministic runner. [Antivenin conforman
 
 ## Go profile
 
-The [draft Go profile](../profiles/go.md) has paired Go sources under `profiles/go/` and `profile-invalid/go/`. `go-verdicts.json` records the expected `passed` and `stage` fields for each report. The reference CLI checks the Markdown structure. To check binding, proof, and example execution, use Go 1.26 or newer, Z3, and a Storeypole binary with support for mutable receivers and trailing error contracts.
+The [Go profile](../profiles/go.md) (`verifiedmark-go/0.1`) has paired Go sources under `profiles/go/` and `profile-invalid/go/`. `go-verdicts.json` records the expected `passed` and `stage` fields for each report. The reference CLI checks the Markdown structure. To check binding, capability, proof, and example execution, use Go 1.26 or newer, Z3, and a Storeypole binary implementing `verifiedmark-go/0.1`.
 
 ```sh
 python3 scripts/check-go-verdicts.py /path/to/storeypole
@@ -75,8 +75,4 @@ The runner copies each source and specification into a fresh Go module so each v
 
 ## TypeScript profile
 
-The draft [TypeScript profile](../profiles/typescript.md) has paired TypeScript
-and checked JavaScript sources. `typescript-verdicts.json` records the expected
-execution results, including the unguarded optional payload that must fail at
-the proof stage. The reference checker validates Markdown structure. Run the
-pairs through Portafilter to check their execution verdicts.
+The [TypeScript profile](../profiles/typescript.md) (`verifiedmark-ts/0.1`) has paired TypeScript and checked JavaScript sources. `typescript-verdicts.json` records the expected execution results, including checked JavaScript BigInt simulations, immutable optional records, unguarded optional payload refutation, failing BigInt simulations, and unlisted export rejection. The reference checker validates Markdown structure. Run the pairs through Portafilter to check their execution verdicts.
