@@ -149,6 +149,7 @@ Declares module-wide named constants substituted into contracts, invariants, fuz
 1. **Reserved `result` Name:** No constant **MAY** be named `result`.
 2. **Uniqueness:** Duplicate constant declarations in the same document **MUST** be rejected.
 3. **Lexical Precedence:** Method parameters (in `## Behavior` contracts) and declared struct fields (in `## Invariants`) **MUST** take precedence over module constants so a constant can never silently shadow a parameter, struct field, or `result`.
+4. **Document-Order Independence:** `## Constants` **MAY** appear anywhere at `H2` in the document (before or after `## Behavior` / `## Invariants`); verifiers **MUST** resolve constant references across contracts, invariants, and `#### Fuzz` bounds after collecting all module constants.
 
 ### 5.3 `## Invariants`
 
@@ -347,7 +348,7 @@ Normative Core scenario clauses:
   - `clock = "<rfc3339-utc>"` — sets the deterministic starting virtual UTC timestamp (e.g., `clock = "2026-01-01T00:00:00Z"`).
   - `seed = <int>` — optional deterministic RNG/clock seed.
 - **Invocation (`- When ...`):**
-  - `When \`<fn>(arg1, ...)\`` — invokes an exported function of the module (validating callee existence and arity). A scenario **MAY** contain multiple `- When ...` / `- Then ...` steps; all steps within a single `#### Scenario:` execute sequentially against the same persistent virtual host state (`db`, `fs`, `http` request log, and seeded RNG/clock).
+  - `When \`<fn>(arg1, ...)\`` — invokes an exported function of the module (validating callee existence and arity). A scenario **MAY** contain multiple `- When ...` / `- Then ...` steps and **MAY** include additional `- Given ...` bullets between sequential `- When` steps to re-stub virtual host fixtures (such as changing an HTTP response from `503` to `200` for a retry step); all steps within a single `#### Scenario:` execute sequentially against the same persistent virtual host state (`db`, `fs`, `http` request log, and seeded RNG/clock).
   - `When \`advance_clock(<duration>)\`` — advances the virtual host clock by a non-negative duration literal using unit `ms`, `s`, `m`, or `h` (e.g., `500ms`, `30s`, `5m`, `1h`) between sequential `When` steps.
 - **Post-state assertions (`- Then ...`):**
   - `returns == <val>` — exact typed return equality for the most recent `When` call.
@@ -389,7 +390,7 @@ Both double-quoted (`"..."`) and single-quoted (`'...'`) UTF-8 string literals a
 
 - Sweeps `N` sequential seeds (`1 <= N <= 10,000`, default `seed_start = 1`, `seed_start >= 0`, and `seed_start + N - 1 <= 2^63 - 1`); malformed headers, out-of-range bounds, seed-range overflow, or `#### Simulate` blocks with zero property bullets **MUST** be rejected at parse time.
 - **Optional Pre-State (`- Given ...`):** A `#### Simulate` block **MAY** declare one or more `- Given \`...\`` bullets before its bindings and property expressions using the Section 8.3 setup grammar (excluding `seed = ...`, which is controlled by the `Simulate` header and **MUST** be rejected inside `#### Simulate`). Each seed executes from a fresh virtual host initialized with those `Given` bindings.
-- **Simulation-Local Result Bindings (`- \`let <ident> = <expr>\``):** A `#### Simulate` block **MAY** declare immutable local bindings to capture a single verified invocation's result within a seed so later property bullets inspect the same call without re-invoking it. `<ident>` **MUST** be a valid identifier, **MUST NOT** be `result`, and **MUST NOT** rebind an earlier binding in the same `#### Simulate` block. All bindings and virtual host state **MUST** be cleared before starting the next seed or replaying the first seed. Two explicit function calls remain two separate invocations even when their arguments are identical.
+- **Simulation-Local Result Bindings (`- \`let <ident> = <expr>\``):** A `#### Simulate` block **MAY** declare immutable local bindings after any `- Given` / profile `- Fault` directives and before its property bullets to capture a single verified invocation's result within a seed so later property bullets inspect the same call without re-invoking it. `<ident>` **MUST** be a valid identifier, **MUST NOT** be `result`, and **MUST NOT** rebind an earlier binding in the same `#### Simulate` block. All bindings and virtual host state **MUST** be cleared before starting the next seed or replaying the first seed. Two explicit function calls remain two separate invocations even when their arguments are identical.
 - **Profile Fault Injection:** Engine-specific chaos and durability fault-injection directives (such as torn writes, disk-full conditions, simulated crashes, latency distributions, or network partitions) are defined by language/runtime Profiles (`EXTENSIONS.md`) rather than Core. Any probabilistic profile fault **MUST** draw exclusively from the run's seeded virtual RNG so determinism is preserved.
 - **Replay Determinism Gate:** The verifier **MUST** execute the first seed twice and assert identical return value, stdout, and resource usage.
 - Failures **MUST** report the failing `seed` for single-seed deterministic replay.
@@ -415,9 +416,9 @@ State machines may be declared in two canonical placements:
 ### 9.2 Interaction Sequences (`## Sequence` / `#### Sequence`)
 
 Uses `sequenceDiagram` with optional `- Seed: <N>`:
-- **Participant Binding:** A single unbound receiver addresses the local module implicitly. When a sequence invokes functions on multiple implementation receivers, each implementation receiver **MUST** be bound explicitly using standard Mermaid `participant <Alias> as <workspace/module>` (or `actor <Alias> as <workspace/module>`) resolved against the verified workspace module graph before export lookup. Duplicate participant aliases **MUST** be rejected at `parse`, and missing or ambiguous receiver bindings **MUST** fail at `dependencies` before dispatch. External callers that never receive a verified invocation need no module binding.
+- **Participant Binding:** A single unbound receiver addresses the local module implicitly. When a sequence invokes functions on multiple implementation receivers, each implementation receiver **MUST** be bound explicitly using standard Mermaid `participant <Alias> as <workspace/module>` (or `actor <Alias> as <workspace/module>`) resolved against the verified workspace module graph before export lookup. Duplicate participant aliases **MUST** be rejected at `parse`, and missing or ambiguous receiver bindings **MUST** fail at `dependencies` before dispatch. External callers that never receive a verified invocation need no module binding (any `as <Label>` on an external caller is treated as a Mermaid display label rather than a module path).
 - Call: `A->>B: fn(args...)`
-- Expected return: `B-->>A: <TypedVal | _ | any>` (bound to the preceding call)
+- Optional expected return: `B-->>A: <TypedVal | _ | any>` (matches the innermost pending call in LIFO call-stack order; omitting a return arrow leaves the return value unconstrained)
 - Optional stdout check: `Note ...: stdout "..."` (bound to the preceding call).
 
 ### 9.3 Closed-World Dependency Topology (`## Topology`)

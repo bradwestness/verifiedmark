@@ -152,7 +152,7 @@ services to the declared virtual ports. Scenario checks establish the
 specified executions. Core still requires proofs for any contracts the spec
 declares.
 
-Scenarios can seed the RNG with `seed = 7`. In simulations the header supplies
+Scenarios can seed the RNG with `seed = 7`. For Core `fails with "<fault>"`, modeled Python exceptions map to canonical fault names (`value_error`, `division_by_zero`, `key_error`, `runtime_error`, `overflow`, `index_error`, or the exception class name); unresolved virtual-host effects, violated preconditions, Wasm traps, and infrastructure errors **MUST NOT** satisfy `fails with`. In simulations the header supplies
 the seed and the runner creates a fresh host per seed. The first seed is
 replayed against its return values, stdout, and resource usage as required by
 Core. Virtual host ports contribute their call trace and resulting host state

@@ -132,7 +132,7 @@ A crate manifest (`_crate.rs.v.md`) **MAY** declare a `## Dependencies` section 
 
 ## 5. Rust State Machine Verification Signatures
 
-In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-rust/0.2` supports exhaustive verification across idiomatic Rust transition signatures:
+In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-rust/0.3` supports exhaustive verification across idiomatic Rust transition signatures:
 
 - `(State, State) -> bool`
 - `(State, Event) -> bool`
@@ -149,4 +149,4 @@ In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `veri
   1. **Type-Qualified Binding Targets:** In `## Bindings`, the right-hand side **MAY** use `module::ConcreteType` (for example, ``- `discount_policy` = `policies::PercentDiscount` ``) when a module contains multiple `impl Trait for Type` blocks; ambiguous bare module targets **MUST** fail closed.
   2. **Method-Name Qualification:** `## Interface` headings **MAY** qualify method names as `Trait::method(...)` to disambiguate when a concrete type implements multiple traits sharing a method name.
   3. **Unused Parameter `_` Prefix:** A Rust `impl` parameter named `_name` (or `_`) **MAY** match spec parameter `name` for signature parity, provided parameter names are not swapped and the implementation body does not reference an unbound `_name` identifier.
-- **Native `cargo test` Integration:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful services) alongside canonical `verifiedmark-report/0.2` JSON reports.
+- **Native `cargo test` Integration & Modeled Scenario Faults:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful services) alongside canonical `verifiedmark-report/0.3` JSON reports. Inside `#### Scenario:`, `fails with "<fault>"` settles modeled string-payload panics (`panic!("<fault>")`) so subsequent host assertions and `When` steps can continue, while `Result::Err` remains a typed return value and non-string panics, unresolved virtual-host effects, violated preconditions, and inconclusive proofs **MUST NOT** satisfy `fails with`.

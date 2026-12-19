@@ -419,6 +419,28 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         v02_with_evidence["schema_version"] = "verifiedmark-report/0.2"
         self.assertTrue(validate_report(v02_with_evidence))
 
+        # Single-quoted URLs in HTTP request-count assertions are valid, and negative counts are rejected.
+        self.assertTrue(
+            parse_document(
+                "# Net/Ping\n## Permissions\n- Allow: `http`\n## Behavior\n### `ping() -> bool`\n"
+                "#### Scenario: ok\n- When `ping()`\n- Then `http GET 'https://api.example/p' was called 1 times in last call`\n"
+            ).passed
+        )
+        self.assertFalse(
+            parse_document(
+                "# Net/Ping\n## Permissions\n- Allow: `http`\n## Behavior\n### `ping() -> bool`\n"
+                "#### Scenario: bad\n- When `ping()`\n- Then `http GET 'https://api.example/p' was called -1 times`\n"
+            ).passed
+        )
+
+        # Simulate `let` bindings must precede property bullets so ast.v0.3 preserves order unambiguously.
+        self.assertFalse(
+            parse_document(
+                "# Sim/LateLet\n## Behavior\n### `roll() -> i64`\n#### Simulate (2 seeds)\n"
+                "- `roll() >= 0`\n- `let v = roll()`\n- `v >= 0`\n"
+            ).passed
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

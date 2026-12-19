@@ -41,7 +41,7 @@ Extends [Core portable types](../SPEC.md#51-core-portable-types) with:
 
 ### 2.1 `Nullable<T>` Verification Soundness Rules
 
-When verifying C# implementations operating on `Nullable<T>`, a conforming `verifiedmark-dotnet/0.2` verifier MUST uphold the following C# runtime semantics:
+When verifying C# implementations operating on `Nullable<T>`, a conforming `verifiedmark-dotnet/0.3` verifier MUST uphold the following C# runtime semantics:
 
 1. **Dereference Safety (`InvalidOperationException`):** Every read of `x.Value` and every explicit unwrapping cast `(T)x` MUST emit a path-sensitive proof obligation requiring `x.HasValue == true` along all reachable paths (even when `Overflow: unbounded` or no explicit contract clauses are present).
 2. **Short-Circuit & Lifted Operators:** Null-coalescing (`x ?? y`) MUST short-circuit evaluation of `y` under `not x.HasValue`. Lifted relational comparisons (`<`, `<=`, `>`, `>=`) MUST evaluate to `false` when either operand is `null` while still checking safety obligations on any non-null operand. Lifted `bool? &` and `bool? |` MUST follow ECMA-334 3-valued logic (`false & null == false`, `true | null == true`).
@@ -88,7 +88,7 @@ For capability-confined services and spec-bound slices (types bound to a `*.cs.v
 
 ### 5.2 Endpoint Authentication & Tenant Isolation Directives
 
-Under `## Permissions`, `verifiedmark-dotnet/0.2` defines two optional ASP.NET Core security directives for slices exposed over HTTP (Minimal APIs and MVC controllers):
+Under `## Permissions`, `verifiedmark-dotnet/0.3` defines two optional ASP.NET Core security directives for slices exposed over HTTP (Minimal APIs and MVC controllers):
 
 | Directive | Accepted Values | Normative Semantics |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Unknown, empty, or duplicate `- Auth:` or `- Tenant:` directives MUST be rejecte
 
 ## 6. Deterministic Simulation & Fault-Injection Extensions (Extension Point 2.3)
 
-In addition to Core `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `stdout`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.2` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
+In addition to Core `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `stdout`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.3` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
 
 - **Crash/Restart Step (`#### Scenario:`):**
   - `- When \`crash\`` — simulates an abrupt host crash and restart between sequential `When` steps: discards buffered/unflushed virtual filesystem writes and ephemeral in-memory service state while preserving durable flushed (`fsync`) files, then re-instantiates the service against the surviving virtual host state.
@@ -117,3 +117,5 @@ In addition to Core `#### Scenario:` and `#### Simulate` virtual host clauses (`
   - `- Fault \`fs latency = <min>..<max>\`` — configures seeded virtual disk I/O latency bounds.
 
 All probabilistic `- Fault` directives MUST draw exclusively from the run's seeded virtual RNG so the Core Replay Determinism Gate stays bit-for-bit identical across runs and OSes.
+
+- **Modeled Scenario Faults (`fails with "<fault>"`):** Standard and domain C# exceptions thrown during a `#### Scenario:` invocation match canonical snake_case fault names (for example, `invalid_operation`, `argument`, `argument_out_of_range`, `key_not_found`, `divide_by_zero`, `overflow`) or the exception type name, settling the call for subsequent virtual-host checks and later `When` steps. Precondition violations (`- Given` / generated guard failures), simulator/budget exhaustion, and infrastructure errors **MUST NOT** satisfy `fails with`.

@@ -176,7 +176,7 @@ def parse_document(
     profile: str = "core",
     extra_h2: Iterable[str] | None = None,
 ) -> ParseResult:
-    """Parse a VerifiedMark Core v0.2 specification, collecting all structural diagnostics."""
+    """Parse a VerifiedMark Core v0.3 specification, collecting all structural diagnostics."""
     allowed_h2 = set(CORE_H2) | set(profile_extra_h2(profile))
     if extra_h2 is not None:
         allowed_h2 |= {h.strip().lower() for h in extra_h2}
@@ -195,7 +195,7 @@ def parse_spec(
     profile: str = "core",
     extra_h2: Iterable[str] | None = None,
 ) -> SpecDocument:
-    """Parse a VerifiedMark Core v0.2 specification or raise ParseError."""
+    """Parse a VerifiedMark Core v0.3 specification or raise ParseError."""
     res = parse_document(text, spec_path=spec_path, profile=profile, extra_h2=extra_h2)
     if not res.passed or res.spec is None:
         raise ParseError(res.diagnostics)
@@ -779,6 +779,13 @@ class _SpecParser:
                     self._err(let_err, line=idx, target=self._cur_fn.name)
                     return
                 if sim_let is not None:
+                    if self._cur_sim.properties:
+                        self._err(
+                            "Simulate 'let' bindings must appear before property bullets",
+                            line=idx,
+                            target=self._cur_fn.name,
+                        )
+                        return
                     if sim_let.name in self._cur_sim_bindings:
                         self._err(
                             f"duplicate Simulate 'let' binding '{sim_let.name}'",
