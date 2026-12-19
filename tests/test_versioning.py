@@ -179,6 +179,22 @@ class VersionPolicyTests(unittest.TestCase):
                 )
                 self.assertTrue(any("Profile 'python'" in error for error in errors), errors)
 
+    def test_allows_refining_and_freezing_draft_profile_at_same_version(self) -> None:
+        tag_versions = copy.deepcopy(self.v01_versions)
+        tag_versions["profiles"]["go"]["status"] = "draft"
+        head_versions = copy.deepcopy(tag_versions)
+        head_versions["profiles"]["go"]["status"] = "frozen"
+        errors = POLICY.evaluate_policy(
+            head_versions=head_versions,
+            tag_name="v0.2.3",
+            tag_versions=tag_versions,
+            tag_schema_files=self.tag_schemas,
+            schema_files_modified_since_tag=set(),
+            pr_changed_files={"profiles/go.md", "conformance/go-verdicts.json", "versions.json", "CHANGELOG.md"},
+            allow_editorial=False,
+        )
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

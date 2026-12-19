@@ -43,17 +43,23 @@ EXTRA_EXPORTS = {
 
 def materialize(
     workspace: Path, profile: str, negative: bool, boundary: int = 7,
-    *, extra_export: bool = False,
+    *, extra_export: bool = False, checked_overflow: bool = False,
 ) -> Path:
     suffix, name, argument_type = PROFILES[profile]
     spec = workspace / f"limit.{suffix}.v.md"
     text = (FIXTURE / "limit.v.md").read_text(encoding="utf-8")
-    spec.write_text(
-        substitute_boundary(text, boundary).replace(
-            "within_limit(value: i64)", f"{name}(value: {argument_type})",
-        ),
-        encoding="utf-8",
+    spec_text = substitute_boundary(text, boundary).replace(
+        "within_limit(value: i64)", f"{name}(value: {argument_type})",
     )
+    if checked_overflow:
+        spec_text = spec_text.replace(
+            "## Behavior",
+            "## Limits\n\n- Overflow: checked\n\n## Behavior",
+        ).replace(
+            "- Returns `result == (value <= 7)`",
+            "- Returns `result == (value + 1 <= 8)`",
+        )
+    spec.write_text(spec_text, encoding="utf-8")
     source_name = f"limit.{suffix}"
     source = (FIXTURE / source_name).read_text(encoding="utf-8")
     source_dir = workspace
@@ -63,7 +69,15 @@ def materialize(
         inclusive, exclusive = "(le value 7)", "(lt value 7)"
     else:
         inclusive, exclusive = "value <= 7", "value < 7"
-    if negative:
+    if checked_overflow:
+        overflow_expr = "(le (add value 1) 8)" if profile == "wasm" else (
+            "value + 1n <= 8n" if profile in {"javascript", "typescript"} else "value + 1 <= 8"
+        )
+        old_expr = "value <= 7n" if profile in {"javascript", "typescript"} else inclusive
+        if source.count(old_expr) != 1:
+            raise ValueError(f"expected a single boundary comparison in {source_name}")
+        source = source.replace(old_expr, overflow_expr)
+    elif negative:
         if source.count(inclusive) != 1:
             raise ValueError(f"expected a single boundary comparison in {source_name}")
         source = source.replace(inclusive, exclusive)
@@ -109,11 +123,15 @@ def verify(
     wrong_example: bool = False,
     missing_import: bool = False,
     extra_export: bool = False,
+    checked_overflow: bool = False,
     boundary: int = 7,
 ) -> tuple[int, dict]:
     with TemporaryDirectory(prefix=f"verifiedmark-{profile}-") as directory:
         workspace = Path(directory)
-        spec = materialize(workspace, profile, negative, boundary, extra_export=extra_export)
+        spec = materialize(
+            workspace, profile, negative, boundary,
+            extra_export=extra_export, checked_overflow=checked_overflow,
+        )
         if wrong_example or missing_import:
             markdown = spec.read_text(encoding="utf-8")
             if wrong_example:
@@ -268,6 +286,26 @@ def probe_gates(profile: str, command: list[str], profile_id: str) -> None:
         print_probe(label, *verify(profile, command, profile_id, **options))
 
 
+def probe_core(profile: str, command: list[str], profile_id: str) -> None:
+    cases = (
+        ("checked overflow at i64 boundary", {"checked_overflow": True}),
+        ("expect failure matching stage", {
+            "negative": True,
+            "append": "\n## Expect Failure\n\n- Stage: `proof`\n",
+        }),
+        ("expect failure wrong stage", {
+            "negative": True,
+            "append": "\n## Expect Failure\n\n- Stage: `scenario`\n",
+        }),
+        ("expect failure unexpected pass", {
+            "negative": False,
+            "append": "\n## Expect Failure\n\n- Stage: `proof`\n",
+        }),
+    )
+    for label, options in cases:
+        print_probe(label, *verify(profile, command, profile_id, **options))
+
+
 def print_probe(label: str, exit_code: int, report: dict) -> None:
     summary = report.get("summary", {})
     print(json.dumps({
@@ -286,6 +324,7 @@ def main() -> int:
     probe = parser.add_mutually_exclusive_group()
     probe.add_argument("--probe-fuzz", action="store_true", help="observe the one-run fuzz edge case")
     probe.add_argument("--probe-gates", action="store_true", help="observe execution and gate ordering")
+    probe.add_argument("--probe-core", action="store_true", help="observe checked overflow and Expect Failure handling")
     probe.add_argument("--wide", action="store_true", help="check exact i64 values above 2**53")
     parser.add_argument("profile", choices=(*PROFILES, "wasm-to-typescript"))
     parser.add_argument("command", nargs=argparse.REMAINDER, help="verifier command through its JSON flag")
@@ -294,7 +333,7 @@ def main() -> int:
         parser.error("supply a verifier command, such as storeypole verify --json")
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     if args.profile == "wasm-to-typescript":
-        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates:
+        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core:
             parser.error("supply two installed executables, terrane and portafilter")
         try:
             run_federation(*args.command, versions["profiles"])
@@ -304,8 +343,8 @@ def main() -> int:
         return 0
     key = "typescript" if args.profile == "javascript" else args.profile
     profile_id = versions["profiles"][key]["id"]
-    if args.probe_fuzz or args.probe_gates:
-        run_probe = probe_fuzz if args.probe_fuzz else probe_gates
+    if args.probe_fuzz or args.probe_gates or args.probe_core:
+        run_probe = probe_fuzz if args.probe_fuzz else (probe_gates if args.probe_gates else probe_core)
         try:
             run_probe(args.profile, args.command, profile_id)
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:

@@ -127,7 +127,7 @@ def evaluate_policy(
         head_core_ver = head_versions["core"]["version"]
         if parse_minor_version(head_core_ver) < parse_minor_version(tag_core_ver):
             errors.append(f"versions.json: core.version regressed from '{tag_core_ver}' to '{head_core_ver}'.")
-        elif head_core_ver == tag_core_ver:
+        elif head_core_ver == tag_core_ver and tag_versions["core"].get("status", "frozen") == "frozen":
             if not allow_editorial:
                 errors.append(
                     f"Core specification or Core conformance fixtures changed while verifiedmark-core/{tag_core_ver} "
@@ -156,7 +156,7 @@ def evaluate_policy(
             errors.append(
                 f"versions.json: profiles.{pname}.version regressed from '{tag_pver}' to '{head_pver}'."
             )
-        elif head_pver == tag_pver:
+        elif head_pver == tag_pver and tag_pinfo.get("status", "frozen") == "frozen":
             if not allow_editorial:
                 errors.append(
                         f"Profile '{pname}' ({pspec} or its conformance fixtures) changed while "
