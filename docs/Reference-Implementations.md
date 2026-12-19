@@ -1,172 +1,99 @@
 # Reference implementations and release readiness
 
 The goal is a tagged reference verifier for every canonical profile. Each
-verifier should enforce the same applicable Core guarantees and the rules of
-its profile. The CLI, source bindings, host adapters, native test integration,
-and package distribution should fit the ecosystem.
+verifier enforces the same applicable Core guarantees and the rules of its
+profile. The CLI, source bindings, host adapters, native test integration, and
+package distribution fit each ecosystem.
 
 Core 0.2 requires sections 2–12 for a full claim. Its pipeline makes coverage
 and mutation testing optional. Resource ceilings apply where the profile
 defines them and the spec declares them. MCP is an optional integration.
 Unsupported mandatory behavior remains a conformance gap even when a tool
-rejects it correctly. A proposed exception to a mandatory rule belongs in
-the versioned spec before it can be counted as out of scope.
+rejects it correctly. A proposed exception to a mandatory rule belongs in the
+versioned spec before it can be counted as out of scope.
 [Core conformance and pipeline](https://github.com/bradwestness/verifiedmark/blob/v0.2.0/SPEC.md#1-conformance--terminology)
 
 ## Release baseline
 
-VerifiedMark `v0.2.0` supplies the frozen Core and report corpus. `v0.2.1`
-includes the frozen Python profile. `v0.2.2` adds shared execution fixtures
-for Core `verifiedmark-core/0.2` and report `verifiedmark-report/0.2`. It also
-includes snapshots of the Go and TypeScript drafts with their executable
-vectors. Those profiles remain drafts. Pin the fixture tag or exact commit
-separately from each tool release. VerifiedMark `v0.2.3` tags the expanded
-fixture corpus with the two Go typed-nil cases, wide integers, stage and
-visibility probes, and the executable Wasm-to-TypeScript pair.
-[VerifiedMark release](https://github.com/bradwestness/verifiedmark/releases/tag/v0.2.3) · [Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
+VerifiedMark `v0.2.4` (`a025b2b819ebeb2fa2d747ce01bcbe3bc9378dea`) freezes all
+six canonical ecosystem profiles on the frozen `verifiedmark-core/0.2` and
+`verifiedmark-report/0.2` baseline:
 
-The tags and distribution links below are a snapshot as of 2026-12-18. The
-coverage is partial for every verifier. The native tool releases have
-independent SemVer versions. The profile IDs, schema IDs, and fixture
-revisions below describe what those releases were checked against.
+- `verifiedmark-wasm/0.2` (frozen at `v0.2.0`)
+- `verifiedmark-dotnet/0.2` (frozen at `v0.2.0`)
+- `verifiedmark-rust/0.2` (frozen at `v0.2.0`)
+- `verifiedmark-python/0.1` (frozen at `v0.2.1`)
+- `verifiedmark-go/0.1` (frozen at `v0.2.4`, 10 executable verdicts)
+- `verifiedmark-ts/0.1` (frozen at `v0.2.4`, 8 TypeScript and checked JavaScript verdicts)
 
-| Profile / verifier | Tool tag and distribution | Available evidence | Work toward a fully conformant reference release |
+[VerifiedMark v0.2.4 release](https://github.com/bradwestness/verifiedmark/releases/tag/v0.2.4) ·
+[PyPI `verifiedmark==0.2.4`](https://pypi.org/project/verifiedmark/0.2.4/) ·
+[Version registry](https://github.com/bradwestness/verifiedmark/blob/main/versions.json)
+
+The tags and distribution links below were verified on 2026-12-18 against
+VerifiedMark `v0.2.4` (`a025b2b819ebeb2fa2d747ce01bcbe3bc9378dea`). Each native
+verifier carries its own SemVer release and explicitly states any remaining
+partial coverage.
+
+| Profile / verifier | Tool tag, commit, and distribution | Available evidence (CI + clean public install) | Remaining partial coverage or next-draft items |
 | --- | --- | --- | --- |
-| Wasm / Terrane | [`v0.3.0` GitHub release](https://github.com/bradwestness/terrane/releases/tag/v0.3.0) | The installed CLI passes the shared proof, examples, and Wasm producer case. Refuted fuzz properties report `scenario`, the replay seed, and concrete inputs. CI exercises Core and Wasm parsing, reports, Z3, and the self-hosted and bare-metal paths. [Conformance tests](https://github.com/bradwestness/terrane/blob/v0.3.0/crates/terrane/tests/verifiedmark_conformance.rs) | Implement incoming `## Imports`. Verify invocation fuel across host page sizes for the next Wasm draft and exercise the remaining native bindings and resource ceilings. |
-| .NET / Floorplan | [`v0.5.2` GitHub release](https://github.com/bradwestness/Floorplan/releases/tag/v0.5.2) · [NuGet](https://www.nuget.org/packages/Floorplan.Tool/0.5.2) | The installed tool passes the shared proof and examples and stops at a failed import before proof or execution. CI matches vendored Core and .NET fixtures and validates emitted reports. [Coverage](https://github.com/bradwestness/Floorplan/blob/v0.5.2/docs/Spec-Format.md#verifiedmark-conformance-status) | Check visibility for public methods on a spec-bound type. Exercise the .NET native bindings, modeled faults, and `Expect Failure` through the verifier. |
-| Rust / Plimsoll | [`v0.4.0` GitHub release](https://github.com/bradwestness/plimsoll/releases/tag/v0.4.0) · [crates.io](https://crates.io/crates/cargo-plimsoll/0.4.0) | The installed Cargo subcommand passes the shared proofs and examples and rejects a wrong table row and a wrong byte in a file-backed case. CI covers structural checks, reports, Rust native tests, and proofs before concrete cases. [Case tests](https://github.com/bradwestness/plimsoll/blob/v0.4.0/crates/plimsoll-core/tests/case_fixtures.rs) | Exercise foreign receipts, portable pointer widths, mutable borrows, and panic-freedom across the remaining signatures. [Plimsoll roadmap](https://github.com/bradwestness/plimsoll/blob/v0.4.0/ROADMAP.md) |
-| Python / Antivenin | [`v0.1.3` GitHub release](https://github.com/bradwestness/antivenin/releases/tag/v0.1.3) · [PyPI](https://pypi.org/project/antivenin/0.1.3/) | The release audit passed 44 Core/report checks, 15 Python runtime vectors, and 24 Antivenin conformance specs. The public wheel passed the shared boundary and proved the alphanumeric filesystem case on Z3 4.13.3. [Audit](https://github.com/bradwestness/antivenin/blob/v0.1.3/CONFORMANCE.md) · [Filesystem fix](https://github.com/bradwestness/antivenin/pull/29) | Extend the shared runtime evidence for virtual host replay and foreign imports. |
-| Go / Storeypole | [`v0.1.2` GitHub release](https://github.com/bradwestness/storeypole/releases/tag/v0.1.2) · [Go module](https://pkg.go.dev/github.com/bradwestness/storeypole@v0.1.2/cmd/storeypole) | CI and the public Go module pass eight Go draft verdicts. The new pair checks that boxing a typed nil pointer preserves its dynamic type and refutes a collapsed error with input `0`. [Coverage and gaps](https://github.com/bradwestness/storeypole/blob/v0.1.2/CONFORMANCE.md) | Close the declared type and capability gaps, exercise the supported interop boundary, and agree on the profile's native Go subset before freezing it. Preserve normal Go packages and generated native tests. |
-| TypeScript and JavaScript / Portafilter | [`v0.1.2` GitHub release](https://github.com/bradwestness/portafilter/releases/tag/v0.1.2) · [JSR](https://jsr.io/@bradwestness/portafilter@0.1.2) | CI checks four JS/TS draft verdicts. The installed package proves and executes the common signed 64-bit boundary in both languages. Checked JavaScript accepts shebangs and reports type errors on the original source lines. [Coverage by Core section](https://github.com/bradwestness/portafilter/blob/v0.1.2/docs/core-conformance.md) | Complete required gate ordering, mutable state and collection proofs, portable integer simulations, and effectful sequences and native suites. Freeze the draft after both languages cover the specified behavior. Keep React, Vue, and bundler adapters independent of mandatory Core gates. |
+| Wasm / Terrane | [`v0.4.0`](https://github.com/bradwestness/terrane/releases/tag/v0.4.0) (`fd9b32e`) · GitHub Releases (`SHA256SUMS.txt` verified) | Installed Linux binary passes default, `--wide`, `--probe-gates` (structured `inputs` + `seed` witnesses, `dependencies` short-circuit), and live `wasm-to-typescript` federation with Portafilter `v0.2.0`. Stage-0 `cli.wasm` implements incoming `## Imports` (`--attestations` + sidecars), `## Implements`, H2 `## State Machine` (`- Verify:`), `## Topology` -> `dependencies`, `digests`, `## Tests` (`bool`/`unit`), inconclusive `## Expect Failure` rejection, and `.wit` aggregates. | Partial: `## Expect Failure` is enforced on `## Tests` specs rather than `## Behavior` specimens (`--probe-core`); bare-metal `terrane-native` fails closed on `## Imports`/`## Implements`; Core §6.3 string predicates and invocation-only fuel metering (`verifiedmark-wasm/0.3`, #57) remain open. |
+| .NET / Floorplan | [`v0.6.0`](https://github.com/bradwestness/Floorplan/releases/tag/v0.6.0) (`bbbfdcd`) · [NuGet `Floorplan.Tool 0.6.0`](https://www.nuget.org/packages/Floorplan.Tool/0.6.0) | Clean `dotnet tool install` passes default, `--wide`, all 4 `--probe-gates` (rejects unlisted `public` methods at `export`, emits replay `seed` on wrong examples, stops at failed imports), and all 4 `--probe-core` cases (checked overflow + `## Expect Failure`). CI passes 603/603 tests (`net10.0`/`net11.0`, >90% coverage), `## Tests`, `#### Case`/`@file`, `## Topology`, `## Sequence`, `blake3:`/`sha256:` receipts, and all 6 `.NET 0.3` visibility cases. | Partial: `byte[]` parameters require `- Only: alloc`; `## Invariants` applies to `readonly record struct` value types; cross-profile foreign imports validate receipts and permissions without importing foreign contract axioms or executable ABIs. |
+| Rust / Plimsoll | [`v0.5.0`](https://github.com/bradwestness/plimsoll/releases/tag/v0.5.0) (`751ad88`) · [crates.io `cargo-plimsoll 0.5.0`](https://crates.io/crates/cargo-plimsoll/0.5.0) | Clean `cargo install --locked cargo-plimsoll@0.5.0` passes default, `--wide`, all 4 `--probe-gates`, and all 4 `--probe-core` cases. CI passes 343 workspace tests covering `## Tests`, `## Expect Failure` (rejecting inconclusive Z3), `## Topology`, `## Sequence`, `digests` + cross-profile `--attestations`/sidecar receipts, hardened FSM obligations + `ptr_bits`, wrapping/checked/shift ops, `alloc` confinement, and `&mut` frame tests. [Conformance](https://github.com/bradwestness/plimsoll/blob/v0.5.0/CONFORMANCE.md) | Full Core 0.2 + Rust 0.2 coverage across all mandatory stages (`parse`–`simulate`). Optional `coverage` and `mutation` stages remain unimplemented. |
+| Python / Antivenin | [`v0.2.0`](https://github.com/bradwestness/antivenin/releases/tag/v0.2.0) (`34357ba`) · [PyPI `antivenin 0.2.0`](https://pypi.org/project/antivenin/0.2.0/) | Clean `uvx --from antivenin==0.2.0` passes default, `--wide`, all 4 `--probe-gates`, and all 4 `--probe-core` cases. CI passes 253 tests (Python 3.10 & 3.14 + Z3 4.13.3 filesystem proof), 44 Core/report structural checks, 15/15 Python verdicts, 24 Antivenin conformance specs, proof-only assume-guarantee foreign `## Imports` + `--attestations`, contract-only `## Interface` abstraction, and participant-aware `## Sequence` dispatch. [Conformance](https://github.com/bradwestness/antivenin/blob/v0.2.0/CONFORMANCE.md) | Partial for executable federation: cross-profile foreign calls are proof-only (no Python FFI/Wasm execution ABI); mutable dataclasses are outside `verifiedmark-python/0.1`; optional `coverage`/`mutation` enforcement gates remain unimplemented. |
+| Go / Storeypole | [`v0.2.0`](https://github.com/bradwestness/storeypole/releases/tag/v0.2.0) (`a029143`) · [Go module `v0.2.0`](https://pkg.go.dev/github.com/bradwestness/storeypole@v0.2.0/cmd/storeypole) | Clean `go install ...@v0.2.0` via Go proxy passes **10/10 frozen Go 0.1 verdicts**, default, `--wide`, all 4 `--probe-gates`, and checked overflow (`--probe-core`). Covers `digests`, `--attestations`, overflow-aware record invariants, non-constant typed-nil variables + custom `&E{}` errors + modular cross-package error boundary, cross-package method linking, `[]byte`/enum record fields, and `#### Case` `seed`/`stdout`. [Conformance](https://github.com/bradwestness/storeypole/blob/v0.2.0/CONFORMANCE.md) | Partial: `## Expect Failure` requires a `## Tests` document (`--probe-core`); Go `async`/`net` runtime bindings are deferred to `verifiedmark-go/0.2`; executable cross-profile ABI calls are not yet implemented. |
+| TypeScript & JS / Portafilter | [`v0.2.0`](https://github.com/bradwestness/portafilter/releases/tag/v0.2.0) (`d3bca1c`) · [JSR `@bradwestness/portafilter@0.2.0`](https://jsr.io/@bradwestness/portafilter@0.2.0) | Clean JSR CLI run passes **8/8 frozen TS & checked JS verdicts**, default, `--wide`, all 4 `--probe-gates` (including BigInt `#### Simulate` with seed `10`), all 4 `--probe-core` cases in **both TypeScript and checked JavaScript**, and live `wasm-to-typescript` federation with Terrane `v0.4.0`. Covers unified Core §12 gate ordering, checked JS JSDoc parity, effectful/BigInt `## Sequence` & `## Tests`, `digests`, and `blake3:`/`sha256:` receipts. [Conformance](https://github.com/bradwestness/portafilter/blob/v0.2.0/docs/core-conformance.md) | Partial: mutable records, `old(...)` mutation invariants, general collections, mixed-width integer arithmetic, `buf(...)` fuzz generators, and resource `budget` ceilings remain outside `verifiedmark-ts/0.1`. |
 
 ## Shared execution evidence
 
-The shared `inclusive-limit` pair proves a signed 64-bit predicate and runs
-three examples bracketing the boundary. The runner then changes `<=` to `<`
-in the native implementation. It requires a `proof` failure with the exact
-counterexample `value = 7` and validates both reports. The `--wide` variant checks the same
-guarantees at `9007199254740993`, including exact report serialization. The
-runner calls each tool's normal CLI. See the [corpus instructions](https://github.com/bradwestness/verifiedmark/blob/main/conformance/README.md#shared-execution).
+All rows below target frozen `verifiedmark-core/0.2` and `verifiedmark-report/0.2`
+using the pinned VerifiedMark `v0.2.4` corpus
+(`a025b2b819ebeb2fa2d747ce01bcbe3bc9378dea`). Every emitted JSON report was
+validated with `verifiedmark validate-report` (`verifiedmark==0.2.4`).
 
-All rows below use Core `verifiedmark-core/0.2` and report
-`verifiedmark-report/0.2`. The CI links identify the source runs checked in the
-audit. The installed column records independent runs against the tagged
-artifacts in the release table. Parser and schema checks cover the published
-corpora. The shared execution check covers one proof and example boundary.
-Core and report schema 0.2 were frozen at VerifiedMark
-`v0.2.0` (`3dcc2150369b735473c713cfd31edaed0d92d289`). The Python profile
-was frozen at `v0.2.1` (`ef0fb66ac2f5dcb33b581234308dc67863c8e2b4`).
-The coordinated CI checks use the shared fixture revision
-`v0.2.2` (`440f4bcf4ec22079a4be5d0c66dba755922cddc6`), including the
-Python, Go, and JS/TS verdict vectors. Storeypole 0.1.2 additionally uses
-`d0d0dbad4383f195e6b1af2a528d5d14f0034af2`, which adds two typed-nil verdicts
-to the Go draft corpus. The installed release audit uses the VerifiedMark
-`v0.2.3` corpus (`20db6043de1aefdc7eacabd89ac3fa7baa80df67`), including the
-wide boundary, visibility probes, and Wasm-to-TypeScript case.
+| Profile ID | Structural & profile vectors | Boundary & `--wide` (`2^53+1`) on installed CLI | `--probe-gates` on installed CLI | `--probe-core` on installed CLI | CI evidence |
+| --- | --- | --- | --- | --- | --- |
+| `verifiedmark-wasm/0.2` (frozen) | Frozen Core + Wasm fixtures | Pass | Pass (unlisted helper excluded, wrong example `scenario` + `inputs`/`seed`, simulate `seed=10`, missing import `dependencies`) | Checked overflow `proof` (`i64::MAX`); `## Expect Failure` enforced on `## Tests` only | [Terrane CI](https://github.com/bradwestness/terrane/actions/runs/50436871690) · [Release](https://github.com/bradwestness/terrane/actions/runs/50438489184) |
+| `verifiedmark-dotnet/0.2` (frozen) | Frozen Core + .NET fixtures | Pass | Pass (unlisted `public` rejected at `export`, wrong example `scenario` + `seed=1`, simulate `seed=10`, missing import `dependencies`) | Pass (checked overflow `proof`, matching/wrong/unexpected-pass `## Expect Failure`) | [Floorplan CI](https://github.com/bradwestness/Floorplan/actions/runs/50428673685) · [Release](https://github.com/bradwestness/Floorplan/actions/runs/50428677549) |
+| `verifiedmark-rust/0.2` (frozen) | Frozen Core + Rust fixtures | Pass | Pass (unlisted `pub` rejected at `export`, wrong example `scenario` + `seed=1`/`inputs`, simulate `seed=10`, missing import `dependencies`) | Pass (checked overflow `proof`, matching/wrong/unexpected-pass `## Expect Failure`) | [Plimsoll CI](https://github.com/bradwestness/plimsoll/actions/runs/50427212209) · [Release](https://github.com/bradwestness/plimsoll/actions/runs/50427214988) |
+| `verifiedmark-python/0.1` (frozen) | Frozen Core + 15/15 Python verdicts | Pass | Pass (private helper allowed & cross-module blocked, wrong example `scenario` + `inputs`, simulate `seed=10`, missing import `dependencies`) | Pass (checked overflow `proof`, matching/wrong/unexpected-pass `## Expect Failure`) | [Antivenin CI](https://github.com/bradwestness/antivenin/actions/runs/50427371073) · [Release](https://github.com/bradwestness/antivenin/actions/runs/50427395670) |
+| `verifiedmark-go/0.1` (frozen) | Frozen Core + 10/10 Go verdicts | Pass | Pass (unlisted export rejected at `export`, wrong example `scenario` + `seed=0`/`inputs`, simulate `seed=10`, missing import `dependencies`) | Checked overflow `proof` (`i64::MAX`); `## Expect Failure` requires `## Tests` | [Storeypole CI](https://github.com/bradwestness/storeypole/actions/runs/50426976256) · [Release](https://github.com/bradwestness/storeypole/actions/runs/50427130914) |
+| `verifiedmark-ts/0.1` (frozen) | Frozen Core + 8/8 TS & checked JS verdicts | Pass (TS + JS) | Pass (TS + JS: unlisted export `export`, wrong example `scenario`, BigInt simulate `seed=10`, missing import `dependencies`) | Pass (TS + JS: checked overflow `proof`, matching/wrong/unexpected-pass `## Expect Failure`) | [Portafilter CI](https://github.com/bradwestness/portafilter/actions/runs/50427229625) · [JSR Publish](https://github.com/bradwestness/portafilter/actions/runs/50427682966) |
 
-| Profile ID | Structural checks on source | Report checks | Boundary and wide cases on the installed CLI | CI evidence |
-| --- | --- | --- | --- | --- |
-| `verifiedmark-wasm/0.2` | Frozen Core and Wasm fixtures | Frozen report corpus and the emitted reports | Pass | [Terrane](https://github.com/bradwestness/terrane/actions/runs/50394699832) |
-| `verifiedmark-dotnet/0.2` | Frozen Core and .NET fixtures | Frozen reference and the emitted reports | Pass | [Floorplan](https://github.com/bradwestness/Floorplan/actions/runs/50392019843) |
-| `verifiedmark-rust/0.2` | Frozen Core and Rust fixtures | Frozen report fixtures and the emitted reports | Pass | [Plimsoll](https://github.com/bradwestness/plimsoll/actions/runs/50396463582) |
-| `verifiedmark-python/0.1` | Frozen Core and Python profile vectors | Frozen report fixtures and the emitted reports | Pass | [Antivenin](https://github.com/bradwestness/antivenin/actions/runs/50400093910) |
-| `verifiedmark-go/0.1` draft | Frozen Core and pinned Go draft vectors | Frozen reference and the emitted reports | Pass | [Storeypole](https://github.com/bradwestness/storeypole/actions/runs/50392100585) |
-| `verifiedmark-ts/0.1` draft | Frozen Core and pinned JS/TS draft vectors | Frozen reference and the emitted reports | TypeScript and checked JavaScript pass. | [Portafilter](https://github.com/bradwestness/portafilter/actions/runs/50393535493) |
+### Live Wasm-to-TypeScript federation evidence
 
-### Mandatory coverage still to establish across all six verifiers
+Running `scripts/check-shared-execution.py wasm-to-typescript` with the
+publicly installed **Terrane `v0.4.0`** Linux binary and **Portafilter
+`v0.2.0`** from JSR passes end-to-end:
 
-| Core area | Shared evidence or reproducible case to establish |
-| --- | --- |
-| §§2–3, 12 | Run the frozen structural corpus, then add an unlisted function and check that a verified caller cannot use it. Add a separate module with both a missing dependency and a false contract. Dependency resolution must stop that module at `dependencies`. |
-| §4 | Pair a pure spec with an implementation that calls a filesystem port. Separately give a child manifest a capability that its parent removes. Require rejection at the prescribed gate in each independent case. |
-| §§5–7 | Use `inclusive-limit` for signed comparisons and counterexamples. Add checked overflow at the signed boundary, a mutable record whose invariant breaks after a call, and an execution that exceeds a declared profile ceiling. |
-| §8 | Use the three `inclusive-limit` examples and `--probe-fuzz`. Exercise a replay divergence, an unexpected virtual HTTP method or body, and a mismatch on a concrete file-backed example. Check stage and replay inputs. |
-| §9 | Set up two sequence participants with the same export name, omit a reachable state transition, and claim a topology that leaves out an actual import. Each specimen should isolate the rule it exercises. |
-| §10 | Refute an implementation of an interface, substitute a dependency with the same spec text, and test stale policy on a foreign import. Use the draft federation rules for draft receipts and boundary mappings. |
-| §11 | Run one native suite with passing and failing checks. For a spec declaring `Expect Failure`, compare the matching gate, a different failed gate, and an unexpected success. |
+- Terrane `v0.4.0` proves the Wasm producer and compiles the import-free `.wasm`
+  module.
+- Portafilter `v0.2.0` proves and executes the TypeScript consumer above `2^53`
+  using the attested receipt, and rejects a missing receipt, mutated spec bytes,
+  and a substituted `.wasm` artifact of the same ABI at `dependencies`.
 
-Coverage, mutation testing, MCP, and ecosystem integrations remain optional.
-Budget checks require an applicable profile ceiling. Native bindings, type
-mappings, and host ports need profile-specific pairs as well. The verifier
-notes in the release table track these separately.
+[Federation fixture](https://github.com/bradwestness/verifiedmark/tree/v0.2.4/conformance/execution/wasm-to-typescript)
 
-### Profile-specific cases still to establish
+## Open Core 0.3 & Profile 0.3 design proposals
 
-Run these pairs through the installed verifier as part of any full claim.
-For a failing case, assert the gate and the required witness as well as the
-exit code.
+Candidate rules for the next specification cycle live under [`proposals/`](https://github.com/bradwestness/verifiedmark/tree/main/proposals)
+without mutating the frozen `0.2` specs or schemas:
 
-| Profile | Reproducible case or fixture to add |
-| --- | --- |
-| Wasm | Use a verified foreign producer as a Terrane dependency. Replace its artifact with another Wasm module with the same ABI. The current consumer rejects at `dependencies` even when the producer is valid. Exercise a `.wit` aggregate binding and a declared invocation budget. |
-| .NET | Add `public static bool Extra() => false;` to the class bound to the shared limit spec. The installed CLI accepts the unlisted method. The .NET 0.3 draft uses `Verify:` to select the transition for state-machine checking and `## Behavior` for the public contract, with three executable visibility variants. Exercise native fault replay and matching and mismatched `Expect Failure` through `dotnet fp verify`. [.NET 0.3 draft](https://github.com/bradwestness/verifiedmark/blob/5a418ff89513cf6689fa8d81b7bec8f6a518f200/proposals/dotnet-0.3-visibility.md) |
-| Rust | Exercise one mutable borrow with a deliberately broken frame condition and repeat the native integer boundary with 32-bit and 64-bit targets. Check that an inconclusive solver outcome cannot satisfy `## Expect Failure`. |
-| Go | Exercise the three return pairs `(n, nil)`, `(n, (*E)(nil))`, and `(n, &E{})` across a separately verified package boundary. Check that the caller can rely only on the imported verification contract. Exercise remaining host bindings using the profile's capability policy. |
-| TypeScript and JavaScript | Run the same signed 64-bit `Simulate` block through both suffixes. A false property at input `7` must report `simulate` with replay seed `10`. Run an effectful sequence with the same binding policy and assertions as its native suite. |
-
-### Concrete gate probes
-
-Run `scripts/check-shared-execution.py --probe-gates PROFILE COMMAND verify --json`
-to compare visibility, execution failures, and gate ordering. One case adds
-a function absent from `## Behavior`. A wrong table row expects `false`
-for input `7`. The simulation checks the same false assertion with replay
-seed `10`. The dependency case combines a missing foreign import with the
-off-by-one source.
-
-| Case | Observed release behavior | Gap to close |
-| --- | --- | --- |
-| Unlisted implementation function | Storeypole, Plimsoll, and Portafilter reject an additional native export at `export`. Antivenin accepts the private helper and rejects a verified caller at `dependencies`. Terrane accepts the helper and excludes it from a spec-bound Wasm build. Floorplan accepts an extra `public` method on the spec-bound class. | Enforce Floorplan's verified public API boundary. Keep the native helper behavior in the other profiles. |
-| Wrong example | All six report `scenario`. Terrane 0.3.0 adds a replay seed. Plimsoll 0.3.0 and later execute the row and report the input and seed. | Floorplan 0.5.2 omits the replay seed. Terrane's example reports include the arguments in the diagnostic text. Add them to the structured witness. |
-| False integer simulation | Terrane, Floorplan, Plimsoll, Antivenin, and Storeypole reported `simulate` with seed `10`. Portafilter rejected the portable BigInt contract's simulation block at `parse`. | Run checked JavaScript and TypeScript simulations with portable integers. The pure Number/boolean path already implements simulation. |
-| Failed import before proof | All six reported `dependencies`. Floorplan 0.5.1 also reported proof and scenario failures. Floorplan 0.5.2 reports only the dependency failure and runs zero proofs and examples for that spec. | Terrane reports that `## Imports` verification is unsupported when it is the consumer. The Wasm-to-TypeScript probe exercises a positive executable import and separates receipt and artifact failures. |
-
-### Executable Wasm to TypeScript import
-
-The shared federation case uses Terrane's CLI to prove the Wasm producer
-and compile its source. A test orchestrator supplies digests for the checked
-spec and emitted artifact. Portafilter proves the TypeScript consumer and
-executes its call with a signed integer above `2^53`. It rejects a missing
-receipt, changed spec bytes, and an artifact substitute at `dependencies`.
-This exercises one import-free ABI and the current Portafilter report
-extension. Effective-policy evidence and native mappings for the remaining
-profile pairs are still open. [Federation fixture](https://github.com/bradwestness/verifiedmark/tree/main/conformance/execution/wasm-to-typescript)
-
-### One-run fuzz endpoint behavior
-
-The initial audit on Terrane 0.2.0, Floorplan 0.5.0, Plimsoll 0.2.0,
-Antivenin 0.1.1, Storeypole 0.1.0, and Portafilter 0.1.0 found that all
-six accept a singleton generator. The
-`--probe-fuzz` mode then tests the range `6..=8` with properties that fail
-only at `6` or only at `8`. Terrane, Floorplan, and Plimsoll detect the lower
-endpoint and miss the upper one. Terrane reports the detected failure at
-`tool` with an SMT witness. Floorplan and Plimsoll use `scenario` with a fuzz
-seed and input. Antivenin and Storeypole detect both endpoints and report
-each failure at `scenario`. Portafilter rejects the varying range at `parse`.
-The Core 0.3 draft counts required endpoint calls within the declared total
-and rejects this varying one-run range. [Core 0.3 fuzz draft](https://github.com/bradwestness/verifiedmark/pull/77) · [VerifiedMark #43](https://github.com/bradwestness/verifiedmark/issues/43) · [Draft PR #72](https://github.com/bradwestness/verifiedmark/pull/72)
-
-With two declared runs, all six released tools detect each endpoint
-failure at `scenario` and include a replay seed and the concrete input (`6`
-or `8`). Five tools report two runs for the passing case. Terrane includes
-these invocations in its example count. The separate Core 0.3 draft fixtures
-check the new parse rule.
+- [Federation evidence (`proposals/federation-evidence.md`)](https://github.com/bradwestness/verifiedmark/blob/main/proposals/federation-evidence.md) — artifact identity (#42) and effective policy evidence (#50) for `verifiedmark-core/0.3` and `verifiedmark-report/0.3`.
+- [Deterministic execution (`proposals/deterministic-execution.md`)](https://github.com/bradwestness/verifiedmark/blob/main/proposals/deterministic-execution.md) — scoped HTTP counts (#67), modeled invocation failures (#68), simulation `let` bindings (#70), sequence participant bindings (#45), one-run fuzz counts (#43, drafted in [PR #77](https://github.com/bradwestness/verifiedmark/pull/77)), Wasm invocation fuel boundary (#57), and Terrane tool-policy separation (#58).
+- [.NET 0.3 visibility (`proposals/dotnet-0.3-visibility.md`)](https://github.com/bradwestness/verifiedmark/blob/main/proposals/dotnet-0.3-visibility.md) — already verified in Floorplan `v0.6.0` across all 6 acceptance variants.
 
 ## Coordinating tags
 
-1. Choose a Core tag and the corresponding profile revision for the release
-   candidate. Record the exact fixture revision in CI and make missing input
-   fail the configured corpus check.
-2. Run the mandatory Core and profile cases, validate CLI reports with the
-   reference validator, and reproduce at least one meaningful regression on
-   the candidate. Keep optional and tool-specific features in the tool's own
-   integration tests.
-3. Prepare tags in dependency order. Publish a frozen profile after its
-   candidate implementation and shared vectors demonstrate the specified
-   behavior. Run the verifier release against that tag, then smoke-test the
-   installed artifact in its native distribution channel. Update the tool's
-   conformance notes and the project listing with the same verified claims.
+1. Choose a frozen Core tag and matching profile revisions, pin the exact
+   fixture revision in CI, and fail when required inputs are missing.
+2. Run mandatory Core and profile cases, validate emitted CLI reports with the
+   reference validator, and exercise both positive and negative cases through
+   the tool's public CLI.
+3. Cut tags in dependency order (upstream spec/corpus first, then verifiers),
+   publish via each repository's normal release workflow, smoke-test the
+   installed public artifact in a clean environment, and record exact coverage
+   and remaining partial gaps here.
 
-Use the existing [versioning policy](https://github.com/bradwestness/verifiedmark/blob/main/VERSIONING.md)
-for freezes and schema changes. Independent patch releases may ship fixes
-with an accurate partial-coverage statement while the full-conformance work
-continues.
+Use the [versioning policy](https://github.com/bradwestness/verifiedmark/blob/main/VERSIONING.md)
+for freezes and schema changes.
