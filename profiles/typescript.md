@@ -1,6 +1,6 @@
 # VerifiedMark TypeScript Profile (`verifiedmark-ts/0.3`)
 
-- **Status:** Working Draft `v0.3` (Canonical Language Profile)
+- **Status:** Release `v0.3` (Canonical Language Profile)
 - **Profile ID:** `verifiedmark-ts/0.3`
 - **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
 - **Spec File Suffix:** `*.ts.v.md` / `*.js.v.md`

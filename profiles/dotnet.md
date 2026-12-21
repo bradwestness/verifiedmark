@@ -1,6 +1,6 @@
 # VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.4`)
 
-**Status:** Working Draft `v0.4` (Canonical Language Profile)  
+**Status:** Release `v0.4` (Canonical Language Profile)  
 **Profile ID:** `verifiedmark-dotnet/0.4`  
 **Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)

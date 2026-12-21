@@ -1,6 +1,6 @@
 # VerifiedMark Go Profile (`verifiedmark-go/0.3`)
 
-- **Status:** Working Draft `v0.3`
+- **Status:** Release `v0.3`
 - **Profile ID:** `verifiedmark-go/0.3`
 - **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
 - **Spec File Suffix:** `*.go.v.md`
