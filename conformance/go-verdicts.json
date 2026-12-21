@@ -1,6 +1,6 @@
 {
-  "profile": "verifiedmark-go/0.2",
-  "core": "verifiedmark-core/0.3",
+  "profile": "verifiedmark-go/0.3",
+  "core": "verifiedmark-core/0.4",
   "fixtures": {
     "profiles/go/01_value.go.v.md": {"passed": true, "stage": "ok"},
     "profiles/go/02_advance.go.v.md": {"passed": true, "stage": "ok"},

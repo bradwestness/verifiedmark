@@ -125,6 +125,8 @@ def verify(
     extra_export: bool = False,
     checked_overflow: bool = False,
     boundary: int = 7,
+    replace_perm: str | None = None,
+    stdio_table: bool = False,
 ) -> tuple[int, dict]:
     with TemporaryDirectory(prefix=f"verifiedmark-{profile}-") as directory:
         workspace = Path(directory)
@@ -132,8 +134,19 @@ def verify(
             workspace, profile, negative, boundary,
             extra_export=extra_export, checked_overflow=checked_overflow,
         )
-        if wrong_example or missing_import:
+        if wrong_example or missing_import or replace_perm or stdio_table:
             markdown = spec.read_text(encoding="utf-8")
+            if replace_perm:
+                markdown = markdown.replace("- Only: `pure`", replace_perm)
+            if stdio_table:
+                markdown = (
+                    markdown
+                    .replace("| value | returns |", "| value | stdin | returns | stderr |")
+                    .replace("| --- | --- |", "| --- | --- | --- | --- |")
+                    .replace("| 6 | true |", '| 6 | "" | true | "" |')
+                    .replace("| 7 | true |", '| 7 | "" | true | "" |')
+                    .replace("| 8 | false |", '| 8 | "" | false | "" |')
+                )
             if wrong_example:
                 markdown = markdown.replace("| 7 | true |", "| 7 | false |")
             if missing_import:
@@ -392,6 +405,93 @@ def probe_03(profile: str, command: list[str], profile_id: str, core_id: str, re
         print(f"PASS {profile} {label}")
 
 
+def probe_04(profile: str, command: list[str], profile_id: str, core_id: str, report_schema: str) -> None:
+    """Exercise Core 0.4 & Report 0.4 requirements through the verifier's public CLI."""
+    _, name, _ = PROFILES[profile]
+
+    # 1. Passing verification must emit verifiedmark-report/0.4 with valid evidence[].
+    code, base = verify(profile, command, profile_id)
+    require_verdict(code, base, (0, True, "ok"))
+    if base.get("schema_version") != report_schema:
+        raise ValueError(f"expected schema_version {report_schema!r}, got {base.get('schema_version')!r}")
+    ev = base.get("evidence")
+    if not isinstance(ev, list) or not ev:
+        raise ValueError(f"passing Core 0.4 report missing evidence[]: {base}")
+    entry = ev[0]
+    if entry.get("core") != core_id or entry.get("profile") != profile_id or entry.get("eligible") is not True:
+        raise ValueError(f"invalid evidence[0] header: {entry}")
+    if not entry.get("checked_inputs"):
+        raise ValueError(f"evidence[0].checked_inputs must record verified source files: {entry}")
+    print(f"PASS {profile} v0.4 report evidence[] ({entry['spec']}, overflow={entry['effective_policy']['overflow']})")
+
+    # 2. Core 0.4 rules: #94 proc capability, #93 stdin/stderr, #95 Case returns.<field>/after,
+    #    #96 Scenario proc/http response validation, #97 Expect Failure strict stage validation.
+    checks: tuple[tuple[str, tuple[int, bool, str], dict], ...] = (
+        (
+            "permissions proc accepted (#94)",
+            (0, True, "ok"),
+            {"replace_perm": "- Only: `proc`"},
+        ),
+        (
+            "table stdin/stderr columns pass (#93)",
+            (0, True, "ok"),
+            {"replace_perm": "- Only: `io`", "stdio_table": True},
+        ),
+        (
+            "case stdin/stderr pass (#93)",
+            (0, True, "ok"),
+            {
+                "replace_perm": "- Only: `io`",
+                "append": '\n#### Case: empty stdio\n- `value`: `7`\n- `stdin`: `""`\n- `returns`: `true`\n- `stderr`: `""`\n',
+            },
+        ),
+        (
+            "case mixed returns and returns.field rejected (#95)",
+            (1, False, "parse"),
+            {"append": "\n#### Case: mixed returns\n- `value`: `7`\n- `returns`: `true`\n- `returns.ok`: `true`\n"},
+        ),
+        (
+            "case after unknown param rejected (#95)",
+            (1, False, "parse"),
+            {"append": "\n#### Case: unknown after\n- `value`: `7`\n- `returns`: `true`\n- `after ghost`: `1`\n"},
+        ),
+        (
+            "scenario stdin/stderr pass (#93)",
+            (0, True, "ok"),
+            {
+                "replace_perm": "- Only: `io`",
+                "append": f'\n#### Scenario: empty stdio\n- Given `stdin = ""`\n- When `{name}(7)`\n- Then `returns == true`\n- Then `stderr == ""`\n',
+            },
+        ),
+        (
+            "scenario negative proc count rejected (#96)",
+            (1, False, "parse"),
+            {"append": f'\n#### Scenario: bad proc count\n- When `{name}(7)`\n- Then `proc "echo" was called -1 times`\n'},
+        ),
+        (
+            "scenario invalid http response status rejected (#96)",
+            (1, False, "parse"),
+            {"append": f"\n#### Scenario: bad http status\n- When `{name}(7)`\n- Then `http response status == 999`\n"},
+        ),
+        (
+            "expect failure invalid stage rejected (#97)",
+            (1, False, "parse"),
+            {"negative": True, "append": "\n## Expect Failure\n\n- Stage: `bogus`\n"},
+        ),
+        (
+            "expect failure valid proof stage passes (#97)",
+            (0, True, "ok"),
+            {"negative": True, "append": "\n## Expect Failure\n\n- Stage: `proof`\n"},
+        ),
+    )
+    for label, expected, options in checks:
+        exit_code, report = verify(profile, command, profile_id, **options)
+        require_verdict(exit_code, report, expected)
+        if report.get("schema_version") != report_schema:
+            raise ValueError(f"{label}: expected {report_schema}, got {report.get('schema_version')}")
+        print(f"PASS {profile} {label}")
+
+
 def print_probe(label: str, exit_code: int, report: dict) -> None:
     summary = report.get("summary", {})
     print(json.dumps({
@@ -412,6 +512,7 @@ def main() -> int:
     probe.add_argument("--probe-gates", action="store_true", help="observe execution and gate ordering")
     probe.add_argument("--probe-core", action="store_true", help="observe checked overflow and Expect Failure handling")
     probe.add_argument("--probe-03", action="store_true", help="verify Core 0.3 and Report 0.3 requirements")
+    probe.add_argument("--probe-04", action="store_true", help="verify Core 0.4 and Report 0.4 requirements")
     probe.add_argument("--wide", action="store_true", help="check exact i64 values above 2**53")
     parser.add_argument("profile", choices=(*PROFILES, "wasm-to-typescript"))
     parser.add_argument("command", nargs=argparse.REMAINDER, help="verifier command through its JSON flag")
@@ -420,7 +521,7 @@ def main() -> int:
         parser.error("supply a verifier command, such as storeypole verify --json")
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     if args.profile == "wasm-to-typescript":
-        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core or args.probe_03:
+        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core or args.probe_03 or args.probe_04:
             parser.error("supply two installed executables, terrane and portafilter")
         try:
             run_federation(*args.command, versions)
@@ -430,9 +531,11 @@ def main() -> int:
         return 0
     key = "typescript" if args.profile == "javascript" else args.profile
     profile_id = versions["profiles"][key]["id"]
-    if args.probe_03:
+    if args.probe_03 or args.probe_04:
+        flag = "--probe-04" if args.probe_04 else "--probe-03"
+        runner = probe_04 if args.probe_04 else probe_03
         try:
-            probe_03(
+            runner(
                 args.profile,
                 args.command,
                 profile_id,
@@ -440,7 +543,7 @@ def main() -> int:
                 versions["schemas"]["report"]["id"],
             )
         except (OSError, ValueError, subprocess.TimeoutExpired) as error:
-            print(f"FAIL {args.profile} --probe-03: {error}", file=sys.stderr)
+            print(f"FAIL {args.profile} {flag}: {error}", file=sys.stderr)
             return 1
         return 0
     if args.probe_fuzz or args.probe_gates or args.probe_core:

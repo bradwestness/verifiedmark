@@ -1,11 +1,11 @@
-# VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.3`)
+# VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.4`)
 
-**Status:** Release `v0.3` (Canonical Language Profile)  
-**Profile ID:** `verifiedmark-dotnet/0.3`  
-**Core Baseline:** `verifiedmark-core/0.3` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.4` (Canonical Language Profile)  
+**Profile ID:** `verifiedmark-dotnet/0.4`  
+**Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **.NET / C# Profile** (`verifiedmark-dotnet/0.3`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, spec-driven public visibility, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.3`.
+The **.NET / C# Profile** (`verifiedmark-dotnet/0.4`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, spec-driven public visibility, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.4`.
 
 Implementing toolchains (such as [Floorplan](https://github.com/bradwestness/Floorplan)) bind this profile to their concrete Roslyn analyzers, source generators, proof caches, and CLI runners.
 
@@ -41,7 +41,7 @@ Extends [Core portable types](../SPEC.md#51-core-portable-types) with:
 
 ### 2.1 `Nullable<T>` Verification Soundness Rules
 
-When verifying C# implementations operating on `Nullable<T>`, a conforming `verifiedmark-dotnet/0.3` verifier MUST uphold the following C# runtime semantics:
+When verifying C# implementations operating on `Nullable<T>`, a conforming `verifiedmark-dotnet/0.4` verifier MUST uphold the following C# runtime semantics:
 
 1. **Dereference Safety (`InvalidOperationException`):** Every read of `x.Value` and every explicit unwrapping cast `(T)x` MUST emit a path-sensitive proof obligation requiring `x.HasValue == true` along all reachable paths (even when `Overflow: unbounded` or no explicit contract clauses are present).
 2. **Short-Circuit & Lifted Operators:** Null-coalescing (`x ?? y`) MUST short-circuit evaluation of `y` under `not x.HasValue`. Lifted relational comparisons (`<`, `<=`, `>`, `>=`) MUST evaluate to `false` when either operand is `null` while still checking safety obligations on any non-null operand. Lifted `bool? &` and `bool? |` MUST follow ECMA-334 3-valued logic (`false & null == false`, `true | null == true`).
@@ -58,7 +58,7 @@ When verifying C# implementations operating on `Nullable<T>`, a conforming `veri
 
 ## 4. C# State Machine Verification & Spec-Driven Public Visibility
 
-In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-dotnet/0.3` supports exhaustive Z3 verification across four idiomatic C# transition signatures (including tuple and property-pattern `switch` expressions):
+In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-dotnet/0.4` supports exhaustive Z3 verification across four idiomatic C# transition signatures (including tuple and property-pattern `switch` expressions):
 
 - `(TState, TState) -> bool`
 - `(TState, TEvent) -> bool`
@@ -84,11 +84,11 @@ For capability-confined services and spec-bound slices (types bound to a `*.cs.v
 
 - Direct interface names (for example, `IAlbumCatalog`, `IOrderRepository`), Core capabilities (Core §4.2), the `.NET`-specific `tenant` token, and `System.TimeProvider` (mapped to `clock`).
 - Constructor, method, property, indexer, field, generic-wrapper, array, tuple, type-parameter-constraint, and inherited-interface capability dependencies.
-- Transitive spec-bound service dependencies and ambient BCL side-effect APIs (including `TimeProvider.System`, `new Random()`, method-group delegates, `File`/`Directory`, `HttpClient`, `Process`, and `Environment`).
+- Transitive spec-bound service dependencies and ambient BCL side-effect APIs (including `TimeProvider.System`, `new Random()`, method-group delegates, `File`/`Directory`, `HttpClient`, `System.Diagnostics.Process` mapped to Core `proc`, `Console.In`/`Console.Out`/`Console.Error` mapped to Core `io`, and `Environment`).
 
 ### 5.2 Endpoint Authentication & Tenant Isolation Directives
 
-Under `## Permissions`, `verifiedmark-dotnet/0.3` defines two optional ASP.NET Core security directives for slices exposed over HTTP (Minimal APIs and MVC controllers):
+Under `## Permissions`, `verifiedmark-dotnet/0.4` defines two optional ASP.NET Core security directives for slices exposed over HTTP (Minimal APIs and MVC controllers):
 
 | Directive | Accepted Values | Normative Semantics |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Unknown, empty, or duplicate `- Auth:` or `- Tenant:` directives MUST be rejecte
 
 ## 6. Deterministic Simulation & Fault-Injection Extensions (Extension Point 2.3)
 
-In addition to Core `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `stdout`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.3` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
+In addition to Core `#### Scenario:` and `#### Simulate` virtual host clauses (`db`, `fs`, `http`, `proc`, `stdin`, `stdout`, `stderr`, `clock`, `advance_clock(...)`, `seed`, and `#### Simulate` pre-state `- Given` bullets), `verifiedmark-dotnet/0.4` defines optional simulator-backed crash and fault-injection directives for deterministic .NET simulation engines (such as [Faultline](https://github.com/bradwestness/Faultline)):
 
 - **Crash/Restart Step (`#### Scenario:`):**
   - `- When \`crash\`` — simulates an abrupt host crash and restart between sequential `When` steps: discards buffered/unflushed virtual filesystem writes and ephemeral in-memory service state while preserving durable flushed (`fsync`) files, then re-instantiates the service against the surviving virtual host state.

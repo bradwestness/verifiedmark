@@ -1,11 +1,11 @@
-# VerifiedMark Rust Profile (`verifiedmark-rust/0.3`)
+# VerifiedMark Rust Profile (`verifiedmark-rust/0.4`)
 
-**Status:** Release `v0.3` (Canonical Language Profile)  
-**Profile ID:** `verifiedmark-rust/0.3`  
-**Core Baseline:** `verifiedmark-core/0.3` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.4` (Canonical Language Profile)  
+**Profile ID:** `verifiedmark-rust/0.4`  
+**Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **Rust Profile** (`verifiedmark-rust/0.3`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.3`.
+The **Rust Profile** (`verifiedmark-rust/0.4`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.4`.
 
 Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plimsoll)) bind this profile to concrete Cargo subcommands, `syn`/compiler analyzers, proc-macro test generators, Z3 proof caches, and MCP oracle servers.
 
@@ -45,7 +45,7 @@ Extends [Core portable types](../SPEC.md#51-core-portable-types) with:
 
 ### 2.1 Explicit Rust Arithmetic & Panic-Freedom Soundness Rules
 
-When verifying Rust implementations, a conforming `verifiedmark-rust/0.3` verifier MUST uphold Rust's exact runtime semantics:
+When verifying Rust implementations, a conforming `verifiedmark-rust/0.4` verifier MUST uphold Rust's exact runtime semantics:
 
 1. **Plain Operators vs. Explicit Methods:**
    - Plain `+`, `-`, `*`, and unary `-` panic in debug builds on overflow/underflow. Under `- Overflow: checked` (default), every reachable plain arithmetic op MUST emit a path-sensitive non-overflow obligation.
@@ -90,7 +90,7 @@ Extends Core capabilities (Core §4.2) with:
 | :--- | :--- |
 | `unsafe` | Permits `unsafe` blocks, `unsafe fn`, `unsafe impl`, raw pointer dereferences, and FFI (`extern`). **Forbidden by default** in all verified modules regardless of other capabilities. |
 | `env` | Process environment variables, CLI arguments, and working directory (`std::env::*`). |
-| `process` | Subprocess spawning and process termination (`std::process::*`). |
+| `process` | Rust profile alias for Core `proc` (`std::process::*` subprocess spawning and process termination); new specs SHOULD prefer Core `proc`. |
 | `threads` | OS thread spawning (`std::thread::*`). |
 
 ### 4.2 Static & Crate-Level Confinement Rules
@@ -132,7 +132,7 @@ A crate manifest (`_crate.rs.v.md`) **MAY** declare a `## Dependencies` section 
 
 ## 5. Rust State Machine Verification Signatures
 
-In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-rust/0.3` supports exhaustive verification across idiomatic Rust transition signatures:
+In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `verifiedmark-rust/0.4` supports exhaustive verification across idiomatic Rust transition signatures:
 
 - `(State, State) -> bool`
 - `(State, Event) -> bool`
@@ -149,4 +149,4 @@ In addition to Core §9.1 `## State Machine` / `#### State Machine` rules, `veri
   1. **Type-Qualified Binding Targets:** In `## Bindings`, the right-hand side **MAY** use `module::ConcreteType` (for example, ``- `discount_policy` = `policies::PercentDiscount` ``) when a module contains multiple `impl Trait for Type` blocks; ambiguous bare module targets **MUST** fail closed.
   2. **Method-Name Qualification:** `## Interface` headings **MAY** qualify method names as `Trait::method(...)` to disambiguate when a concrete type implements multiple traits sharing a method name.
   3. **Unused Parameter `_` Prefix:** A Rust `impl` parameter named `_name` (or `_`) **MAY** match spec parameter `name` for signature parity, provided parameter names are not swapped and the implementation body does not reference an unbound `_name` identifier.
-- **Native `cargo test` Integration & Modeled Scenario Faults:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful services) alongside canonical `verifiedmark-report/0.3` JSON reports. Inside `#### Scenario:`, `fails with "<fault>"` settles modeled string-payload panics (`panic!("<fault>")`) so subsequent host assertions and `When` steps can continue, while `Result::Err` remains a typed return value and non-string panics, unresolved virtual-host effects, violated preconditions, and inconclusive proofs **MUST NOT** satisfy `fails with`.
+- **Native `cargo test` Integration & Modeled Scenario Faults:** Conforming toolchains SHOULD generate deterministic Rust `#[test]` functions from inline GFM example tables, `#### Case`, `#### Fuzz`, `#### State Machine`, and `#### Scenario` blocks (using trait-injected virtual host capabilities for stateful services) alongside canonical `verifiedmark-report/0.4` JSON reports. Inside `#### Scenario:`, `fails with "<fault>"` settles modeled string-payload panics (`panic!("<fault>")`) so subsequent host assertions and `When` steps can continue, while `Result::Err` remains a typed return value and non-string panics, unresolved virtual-host effects, violated preconditions, and inconclusive proofs **MUST NOT** satisfy `fails with`.

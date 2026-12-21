@@ -39,7 +39,7 @@
       <a class="folio-brand" href="./">
         <img src="assets/seal.svg" alt="" width="24" height="24" aria-hidden="true" />
         <span class="folio-title">VerifiedMark</span>
-        <span class="folio-doc-id">VM-CORE-0.3</span>
+        <span class="folio-doc-id">VM-CORE-0.4</span>
       </a>
       <nav class="folio-nav" aria-label="Primary">
         <a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">SPEC.md</a>
@@ -62,7 +62,7 @@
         <div class="seal-wrap">
           <img class="seal-img" src="assets/seal.svg" alt="VerifiedMark — Crimson Wax Seal of Verification" width="118" height="118" />
         </div>
-        <p class="paper-kicker">Open Technical Standard · Release v0.3</p>
+        <p class="paper-kicker">Open Technical Standard · Working Draft v0.4</p>
         <h1>VerifiedMark: Mechanically Verifiable Specifications in Markdown</h1>
         <p class="paper-subtitle">
           A language-agnostic foundation for trustworthy Spec-Driven Development, uniting GitHub Flavored Markdown with SMT formal verification, capability confinement, and canonical ecosystem profiles.
@@ -70,7 +70,7 @@
         <div class="paper-meta">
           <span><strong>Editor:</strong> Brad Westness</span>
           <span aria-hidden="true">&middot;</span>
-          <span><strong>Identifier:</strong> <code>verifiedmark-core/0.3</code></span>
+          <span><strong>Identifier:</strong> <code>verifiedmark-core/0.4</code></span>
           <span aria-hidden="true">&middot;</span>
           <span><strong>License:</strong> MIT</span>
         </div>
@@ -97,7 +97,7 @@
       <section class="abstract" aria-labelledby="abstract-heading">
         <h2 id="abstract-heading" class="abstract-label">Abstract</h2>
         <p>
-          Contemporary Spec-Driven Development (SDD) workflows encourage engineers to draft Markdown specifications prior to invoking AI coding agents, yet leave those specifications as non-binding prose that silently drifts from implementation code. Conversely, traditional formal methods languages offer mathematical rigor but demand specialized syntax inaccessible during ordinary pull-request review. <strong>VerifiedMark</strong> bridges this divide by defining a strict, GitHub Flavored Markdown specification standard whose capability boundaries, preconditions, postconditions, structural invariants, state diagrams, and acceptance tables are mechanically verified against implementations via static analysis, SMT theorem proving, and deterministic execution. A compact, runtime-agnostic <em>Core Specification</em> (<code>verifiedmark-core/0.3</code>) pairs with six canonical, tool-agnostic <em>Ecosystem Profiles</em> (WebAssembly, .NET, Rust, Python, Go, and TypeScript/JavaScript) so diverse verifiers can share one trustworthy specification language without sacrificing native idioms.
+          Contemporary Spec-Driven Development (SDD) workflows encourage engineers to draft Markdown specifications prior to invoking AI coding agents, yet leave those specifications as non-binding prose that silently drifts from implementation code. Conversely, traditional formal methods languages offer mathematical rigor but demand specialized syntax inaccessible during ordinary pull-request review. <strong>VerifiedMark</strong> bridges this divide by defining a strict, GitHub Flavored Markdown specification standard whose capability boundaries, preconditions, postconditions, structural invariants, state diagrams, and acceptance tables are mechanically verified against implementations via static analysis, SMT theorem proving, and deterministic execution. A compact, runtime-agnostic <em>Core Specification</em> (<code>verifiedmark-core/0.4</code>) pairs with six canonical, tool-agnostic <em>Ecosystem Profiles</em> (WebAssembly, .NET, Rust, Python, Go, and TypeScript/JavaScript) so diverse verifiers can share one trustworthy specification language without sacrificing native idioms.
         </p>
       </section>
 
@@ -106,7 +106,7 @@
         <ol class="toc-grid">
           <li><a href="#sec-intro"><span class="toc-sec">§ 1</span> Introduction &amp; Motivation</a></li>
           <li><a href="#sec-invariants"><span class="toc-sec">§ 2</span> Non-Negotiable Trust Invariants</a></li>
-          <li><a href="#sec-core"><span class="toc-sec">§ 3</span> Core Specification (v0.3)</a></li>
+          <li><a href="#sec-core"><span class="toc-sec">§ 3</span> Core Specification (v0.4)</a></li>
           <li><a href="#sec-architecture"><span class="toc-sec">§ 4</span> Two-Layer Profile Architecture</a></li>
           <li><a href="#sec-pipeline"><span class="toc-sec">§ 5</span> Verification Oracle &amp; Diagnostics</a></li>
           <li><a href="#sec-profiles"><span class="toc-sec">§ 6</span> Canonical Ecosystem Profiles</a></li>
@@ -193,7 +193,7 @@
 
       <!-- § 3 -->
       <section id="sec-core" class="wp-section">
-        <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.3</code>)</span></h2>
+        <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.4</code>)</span></h2>
         <p>
           The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes the <code>*.v.md</code> file suffix (and profile-qualified <code>*.&lt;ext&gt;.v.md</code> such as <code>*.trn.v.md</code>, <code>*.cs.v.md</code>, <code>*.rs.v.md</code>, <code>*.py.v.md</code>, <code>*.go.v.md</code>, <code>*.ts.v.md</code>, and <code>*.js.v.md</code> so universal <code>**/*.v.md</code> globs never collide with prose Markdown) and a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Implements</code>, <code>## Imports</code>, <code>## Bindings</code>, <code>## Behavior</code>, <code>## Interface</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
         </p>
@@ -201,7 +201,7 @@
         <figure class="listing">
           <figcaption class="listing-cap">
             <span class="listing-label">Listing 1</span>
-            A complete, portable VerifiedMark Core v0.3 specification combining capability confinement, checked overflow, BDD contracts, and inline acceptance examples.
+            A complete, portable VerifiedMark Core v0.4 specification combining capability confinement, checked overflow, BDD contracts, and inline acceptance examples.
           </figcaption>
           <pre><code># Orders/RefundRules
 
@@ -240,7 +240,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
 
         <figure class="wp-figure">
           <div class="wp-figure-plate">
-            <svg class="wp-svg" viewBox="0 0 760 472" role="img" aria-label="Fig. 1: Layered architecture of VerifiedMark showing all six implementing toolchains on the left, all six canonical ecosystem profiles in the middle, and VerifiedMark Core v0.3 on the right">
+            <svg class="wp-svg" viewBox="0 0 760 472" role="img" aria-label="Fig. 1: Layered architecture of VerifiedMark showing all six implementing toolchains on the left, all six canonical ecosystem profiles in the middle, and VerifiedMark Core v0.4 on the right">
               <defs>
                 <marker id="wp-arr-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--ink-muted)" />
@@ -264,7 +264,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <line x1="240" y1="89" x2="271" y2="89" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
               <rect x="274" y="60" width="220" height="58" rx="3" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="1.25" />
               <text x="384" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--sage)">profiles/wasm.md</text>
-              <text x="384" y="94" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-wasm/0.3</text>
+              <text x="384" y="94" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-wasm/0.4</text>
               <text x="384" y="109" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">Fuel · Memory · Deps · WIT</text>
               <line x1="494" y1="89" x2="525" y2="89" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
 
@@ -276,7 +276,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <line x1="240" y1="155" x2="271" y2="155" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
               <rect x="274" y="126" width="220" height="58" rx="3" fill="var(--slate-soft)" stroke="var(--slate)" stroke-width="1.25" />
               <text x="384" y="144" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--slate)">profiles/dotnet.md</text>
-              <text x="384" y="160" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-dotnet/0.3</text>
+              <text x="384" y="160" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-dotnet/0.4</text>
               <text x="384" y="175" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">decimal · Nullable · Auth</text>
               <line x1="494" y1="155" x2="525" y2="155" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
 
@@ -288,7 +288,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <line x1="240" y1="221" x2="271" y2="221" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
               <rect x="274" y="192" width="220" height="58" rx="3" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.25" />
               <text x="384" y="210" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--ochre)">profiles/rust.md</text>
-              <text x="384" y="226" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-rust/0.3</text>
+              <text x="384" y="226" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-rust/0.4</text>
               <text x="384" y="241" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">Panic · &amp;mut · Cargo Deps</text>
               <line x1="494" y1="221" x2="525" y2="221" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
 
@@ -300,7 +300,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <line x1="240" y1="287" x2="271" y2="287" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
               <rect x="274" y="258" width="220" height="58" rx="3" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="1.25" />
               <text x="384" y="276" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--sage)">profiles/python.md</text>
-              <text x="384" y="292" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-python/0.2</text>
+              <text x="384" y="292" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-python/0.3</text>
               <text x="384" y="307" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">Typing · dataclasses · Ports</text>
               <line x1="494" y1="287" x2="525" y2="287" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
 
@@ -312,7 +312,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <line x1="240" y1="353" x2="271" y2="353" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
               <rect x="274" y="324" width="220" height="58" rx="3" fill="var(--slate-soft)" stroke="var(--slate)" stroke-width="1.25" />
               <text x="384" y="342" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--slate)">profiles/go.md</text>
-              <text x="384" y="358" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-go/0.2</text>
+              <text x="384" y="358" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-go/0.3</text>
               <text x="384" y="373" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">(T, error) · mut · Budgets</text>
               <line x1="494" y1="353" x2="525" y2="353" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
 
@@ -324,15 +324,15 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <line x1="240" y1="419" x2="271" y2="419" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
               <rect x="274" y="390" width="220" height="58" rx="3" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.25" />
               <text x="384" y="408" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--ochre)">profiles/typescript.md</text>
-              <text x="384" y="424" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-ts/0.2</text>
+              <text x="384" y="424" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-ts/0.3</text>
               <text x="384" y="439" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">BigInt · bytes · Fetch/Host</text>
               <line x1="494" y1="419" x2="525" y2="419" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)" />
 
-              <!-- Right Spine: VerifiedMark Core v0.3 -->
+              <!-- Right Spine: VerifiedMark Core v0.4 -->
               <rect x="528" y="60" width="212" height="388" rx="3" fill="var(--wax-soft)" stroke="var(--wax)" stroke-width="1.5" />
               <text x="634" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="15.5" font-weight="600" fill="var(--wax)">VerifiedMark Core</text>
               <text x="634" y="116" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="var(--ink)">SPEC.md</text>
-              <text x="634" y="133" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--wax)">verifiedmark-core/0.3</text>
+              <text x="634" y="133" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--wax)">verifiedmark-core/0.4</text>
               <line x1="556" y1="152" x2="712" y2="152" stroke="var(--wax)" stroke-opacity="0.35" stroke-width="1" />
               <text x="634" y="182" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">GFM Grammar &amp; Suffixes</text>
               <text x="634" y="214" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Permissions &amp; Ceilings</text>
@@ -342,7 +342,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
               <text x="634" y="342" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Tables · Fuzz · Simulate</text>
               <text x="634" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Imports &amp; Bindings</text>
               <text x="634" y="406" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Anti-Cheat Report Oracle</text>
-              <text x="634" y="432" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">verifiedmark-report/0.3</text>
+              <text x="634" y="432" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">verifiedmark-report/0.4</text>
             </svg>
           </div>
           <figcaption class="wp-figcaption">
@@ -365,7 +365,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
             Normative JSON diagnostic and counterexample witness emitted upon SMT proof refutation.
           </figcaption>
           <pre><code>{
-  "schema_version": "verifiedmark-report/0.3",
+  "schema_version": "verifiedmark-report/0.4",
   "passed": false,
   "stage": "proof",
   "message": "can_refund violated postcondition.",
@@ -389,14 +389,14 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
       <section id="sec-profiles" class="wp-section">
         <h2><span class="wp-sec-num">§ 6</span> Canonical Ecosystem Profiles</h2>
         <p>
-          All six canonical ecosystem profiles target frozen VerifiedMark Core <code>v0.3</code> and <code>verifiedmark-report/0.3</code>. See the <a href="#sec-verifiers">ecosystem verifiers</a> for implementations.
+          All six canonical ecosystem profiles target VerifiedMark Core <code>v0.4</code> (Working Draft) and <code>verifiedmark-report/0.4</code>. See the <a href="#sec-verifiers">ecosystem verifiers</a> for implementations.
         </p>
 
         <div class="profile-grid">
           <div class="profile-card">
             <div class="profile-card-head">
               <h3>WebAssembly Profile</h3>
-              <span class="profile-badge">verifiedmark-wasm/0.3</span>
+              <span class="profile-badge">verifiedmark-wasm/0.4</span>
             </div>
             <p>
               Extends Core with indexed <code>buf</code> &amp; cross-package <code>ns::Type</code> types, Wasm <code>## Limits</code> (<code>Profile</code>, <code>Wasm size</code>, <code>Memory</code>, <code>Fuel</code>), BLAKE3-pinned &amp; capability-attenuated <code>## Dependencies</code>, <code>## Includes</code>, <code>## Entrypoint</code>, <code>## Routes</code>, and <code>.wit</code><sup class="cite"><a href="#ref-wit">[6]</a></sup> world export.
@@ -411,7 +411,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           <div class="profile-card">
             <div class="profile-card-head">
               <h3>.NET / C# Profile</h3>
-              <span class="profile-badge">verifiedmark-dotnet/0.3</span>
+              <span class="profile-badge">verifiedmark-dotnet/0.4</span>
             </div>
             <p>
               Extends Core with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> + <code>decimal.Round</code> via exact Z3 <code>Real</code>, ordinal <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>, and <code>Nullable&lt;T&gt;</code> with path-sensitive dereference safety), per-slice capability &amp; ASP.NET Core <code>Auth</code>/<code>Tenant</code> directives, Faultline chaos extensions, and <code>*.g.cs</code> analyzer coverage rules.
@@ -426,7 +426,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           <div class="profile-card">
             <div class="profile-card-head">
               <h3>Rust Profile</h3>
-              <span class="profile-badge">verifiedmark-rust/0.3</span>
+              <span class="profile-badge">verifiedmark-rust/0.4</span>
             </div>
             <p>
               Extends Core for idiomatic stable Rust with fixed-width signed/unsigned integers, <code>Option&lt;T&gt;</code> / <code>Result&lt;T, E&gt;</code> / payload <code>enum</code>s, explicit checked/saturating/wrapping arithmetic, panic-freedom (<code>- Panic: forbid</code>), <code>&amp;mut</code> borrow invariants with <code>old(...)</code>, deterministic capability confinement forbidding <code>unsafe</code> and ambient <code>RandomState</code> <code>HashMap</code> under <code>pure</code>, and paired <code>&lt;name&gt;.rs</code> modules.
@@ -440,7 +440,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           <div class="profile-card">
             <div class="profile-card-head">
               <h3>Python Profile</h3>
-              <span class="profile-badge">verifiedmark-python/0.2</span>
+              <span class="profile-badge">verifiedmark-python/0.3</span>
             </div>
             <p>
               Extends Core for ordinary typed Python modules with <code>Annotated[int, "i64"|"i32"]</code> fixed-width bounds, frozen <code>@dataclass</code> structural invariants, short-circuit optional narrowing, explicitly injected keyword-only capability ports (<code>db</code>, <code>fs</code>, <code>http</code>, <code>clock</code>, <code>rng</code>, <code>io</code>), bounded byte decoding, and deterministic virtual-host scenarios and <code>pytest</code> integration.
@@ -454,7 +454,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           <div class="profile-card">
             <div class="profile-card-head">
               <h3>Go Profile</h3>
-              <span class="profile-badge">verifiedmark-go/0.2</span>
+              <span class="profile-badge">verifiedmark-go/0.3</span>
             </div>
             <p>
               Extends Core for ordinary Go packages with exact fixed-width <code>int32</code>/<code>int64</code> type identity, trailing <code>(T, error)</code> returns preserving boxed typed-nil pointers and custom error structs, mutable pointer receivers with alias tracking, <code>Instructions</code> budgets, modeled Go capability bindings (<code>alloc</code>, <code>clock</code>, <code>rng</code>, <code>io</code>, <code>fs</code>, <code>db</code>, <code>http</code>), and generated native <code>*_storeypole_test.go</code> suites.
@@ -468,7 +468,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           <div class="profile-card">
             <div class="profile-card-head">
               <h3>TypeScript Profile</h3>
-              <span class="profile-badge">verifiedmark-ts/0.2</span>
+              <span class="profile-badge">verifiedmark-ts/0.3</span>
             </div>
             <p>
               Extends Core for TypeScript (<code>*.ts.v.md</code>) and <code>checkJs</code> JavaScript (<code>*.js.v.md</code>) ES modules with portable signed 64-bit/32-bit <code>BigInt</code> arithmetic, <code>Uint8Array</code> byte proofs, immutable <code>readonly</code> records and <code>Option&lt;Record&gt;</code> returns, UTF-16 string predicates, virtual <code>Fetch</code>/<code>Clock</code>/<code>Host</code> ports, signed 64-bit simulations, and executable <code>.wasm</code> federation receipts.
@@ -488,7 +488,7 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
 
         <h3 id="sec-reference">7.1 Python Reference Implementation (<code>verifiedmark</code>)</h3>
         <p>
-          To provide an authoritative, executable baseline for tool authors and CI pipelines without tying Core to any specific SMT solver or host runtime, this repository publishes a <strong>zero-dependency, pure-stdlib Python (<code>&gt;= 3.10</code>) reference implementation</strong> on <a href="https://pypi.org/project/verifiedmark/">PyPI</a> (source under <a href="https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark"><code>src/verifiedmark/</code></a>). It implements the full <code>verifiedmark-core/0.3</code> parser (plus backward compatibility for frozen <code>0.2</code> reports), structural linter, canonical AST serializer, and report schema validator, automatically discovering <code>*.v.md</code> files and inferring profiles from <code>*.&lt;ext&gt;.v.md</code> suffixes while ignoring ordinary prose Markdown files.
+          To provide an authoritative, executable baseline for tool authors and CI pipelines without tying Core to any specific SMT solver or host runtime, this repository publishes a <strong>zero-dependency, pure-stdlib Python (<code>&gt;= 3.10</code>) reference implementation</strong> on <a href="https://pypi.org/project/verifiedmark/">PyPI</a> (source under <a href="https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark"><code>src/verifiedmark/</code></a>). It implements the full <code>verifiedmark-core/0.4</code> parser (plus backward compatibility for frozen <code>0.2</code> and <code>0.3</code> reports), structural linter, canonical AST serializer, and report schema validator, automatically discovering <code>*.v.md</code> files and inferring profiles from <code>*.&lt;ext&gt;.v.md</code> suffixes while ignoring ordinary prose Markdown files.
         </p>
 
         <figure class="listing">
@@ -499,16 +499,16 @@ Returns `true` iff `amount_cents` is positive and fits within remaining funds.
           <pre><code># Lint *.v.md specs directly from PyPI (auto-detects profile, ignores README.md)
 uvx verifiedmark check conformance/valid conformance/profiles --json
 
-# Parse a specification into canonical verifiedmark-ast/0.3 JSON
+# Parse a specification into canonical verifiedmark-ast/0.4 JSON
 uvx verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
 
-# Validate a verifier's JSON report against verifiedmark-report/0.2 or 0.3
+# Validate a verifier's JSON report against verifiedmark-report/0.2, 0.3, or 0.4
 uvx verifiedmark validate-report conformance/reports/valid_counterexample.json</code></pre>
         </figure>
 
         <h3>7.2 JSON Schemas &amp; Conformance Corpus</h3>
         <p>
-          Alongside the reference parser, the repository publishes canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.3.schema.json"><code>verify-report.v0.3</code></a>, <a href="/schemas/ast.v0.3.schema.json"><code>ast.v0.3</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.3.schema.json"><code>oracle-mcp.v0.3</code></a>, alongside immutable published <code>v0.1</code> and <code>v0.2</code> schemas) and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
+          Alongside the reference parser, the repository publishes canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.4.schema.json"><code>verify-report.v0.4</code></a>, <a href="/schemas/ast.v0.4.schema.json"><code>ast.v0.4</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.4.schema.json"><code>oracle-mcp.v0.4</code></a>, alongside immutable published <code>v0.1</code>, <code>v0.2</code>, and <code>v0.3</code> schemas) and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
         </p>
         <h3 id="sec-verifiers">7.3 Ecosystem Verifiers</h3>
         <p>The <a href="https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations">reference release matrix</a> lists released tools, exact fixture revisions, and verified coverage. The <a href="https://github.com/bradwestness/verifiedmark/tree/v0.3.0/conformance#shared-execution">shared execution corpus</a> runs the same contract through each verifier and checks its report.</p>

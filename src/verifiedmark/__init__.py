@@ -1,4 +1,4 @@
-"""VerifiedMark Core v0.3 zero-dependency reference parser, linter, and report validator."""
+"""VerifiedMark Core v0.4 zero-dependency reference parser, linter, and report validator."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ from verifiedmark.report import (
     validate_report,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "AST_SCHEMA_VERSION",

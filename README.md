@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://verifiedmark.westness.cc/">Whitepaper</a> ·
-  <a href="SPEC.md">Core Specification (v0.3)</a> ·
+  <a href="SPEC.md">Core Specification (v0.4 Draft)</a> ·
   <a href="EXTENSIONS.md">Extension Guide</a> ·
   <a href="ORACLE.md">Oracle &amp; JSON Schema</a> ·
   <a href="VERSIONING.md">Versioning</a> ·
@@ -26,7 +26,7 @@ Modern AI-assisted Spec-Driven Development (SDD) tools let humans write requirem
 
 **VerifiedMark** turns plain GitHub Flavored Markdown into a **mechanically enforced boundary**:
 
-- **Zero ambient authority (`## Permissions`):** Declare allowed capabilities (`Only: pure`, `alloc`, `io`, `fs`, `http`, `db`, `net`) enforced statically across every function and dependency.
+- **Zero ambient authority (`## Permissions`):** Declare allowed capabilities (`Only: pure`, `alloc`, `io`, `fs`, `http`, `db`, `net`, `proc`) enforced statically across every function and dependency.
 - **Anti-cheat formal contracts (`Given` / `When` / `Returns` & `## Invariants`):** Write readable behavioral contracts and struct invariants that an SMT theorem prover (such as Z3) proves across *all* inputs—overlaying the spec directly onto the implementation so agents can never cheat by weakening assertions.
 - **Closed-world executable diagrams:** Standard GitHub-rendered Mermaid `stateDiagram-v2`, `sequenceDiagram`, and `flowchart` blocks are verified exhaustively against the implementation.
 - **Concrete examples, fuzzing & chaos simulation:** Inline GFM tables, `#### Fuzz` properties, `#### Simulate` multi-seed sweeps, and `## Expect Failure` negative test suites live right beside the contracts.
@@ -34,7 +34,7 @@ Modern AI-assisted Spec-Driven Development (SDD) tools let humans write requirem
 
 ---
 
-## Example (VerifiedMark Core v0.3)
+## Example (VerifiedMark Core v0.4)
 
 ````markdown
 # Orders/RefundRules
@@ -74,12 +74,12 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 
 | Ecosystem Profile | Profile ID | Spec Suffix | Implementing Tool(s) |
 | :--- | :--- | :--- | :--- |
-| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.3` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
-| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.3` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
-| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.3` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
-| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.2` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
-| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.2` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
-| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.2` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
+| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.4` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
+| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.4` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
+| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.4` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
+| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.3` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
+| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.3` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
+| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.3` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 
@@ -111,10 +111,10 @@ To run the reference implementation against the fixtures in this checkout:
 # Lint specifications (auto-detects profile from *.ext.v.md, ignores README.md)
 PYTHONPATH=src python3 -m verifiedmark check conformance/valid conformance/profiles --json
 
-# Parse a specification into canonical verifiedmark-ast/0.3 JSON
+# Parse a specification into canonical verifiedmark-ast/0.4 JSON
 PYTHONPATH=src python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
 
-# Validate a CLI/MCP verification report against verifiedmark-report/0.2 or 0.3
+# Validate a CLI/MCP verification report against verifiedmark-report/0.2, 0.3, or 0.4
 PYTHONPATH=src python3 -m verifiedmark validate-report conformance/reports/valid_counterexample.json
 
 # Run the full conformance validator & unit test suite

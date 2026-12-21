@@ -1,6 +1,6 @@
 {
-  "profile": "verifiedmark-python/0.2",
-  "core": "verifiedmark-core/0.3",
+  "profile": "verifiedmark-python/0.3",
+  "core": "verifiedmark-core/0.4",
   "fixtures": {
     "profiles/python/01_optional_helpers.py.v.md": {
       "stage": "ok",

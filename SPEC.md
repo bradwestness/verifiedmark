@@ -1,7 +1,7 @@
-# VerifiedMark Core Specification (`v0.3`)
+# VerifiedMark Core Specification (`v0.4`)
 
-**Status:** Release `v0.3` (Normative Specification)  
-**Identifier:** `verifiedmark-core/0.3`  
+**Status:** Working Draft `v0.4` (Normative Specification)  
+**Identifier:** `verifiedmark-core/0.4`  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 **VerifiedMark** is an open, language- and runtime-agnostic specification for **mechanically verifiable software specifications written in Markdown**. It is designed for trustworthy Spec-Driven Development (SDD): human authors write and review concise GitHub Flavored Markdown documents declaring capabilities, contracts, invariants, state machines, and scenarios, while static analyzers, SMT theorem provers (such as Z3), and deterministic test runners prove that an implementation satisfies the specification automatically.
@@ -102,7 +102,8 @@ A document **MUST NOT** declare duplicate `- Only:` directives, mix `- Only:` wi
 | `clock` | Wall or monotonic clock access (virtualizable for deterministic testing). |
 | `rng` | Seeded randomness. |
 | `async` | Structured concurrency and task coordination. |
-| `fs` | Path-confined filesystem access. |
+| `fs` | Path-confined filesystem access (files and directories; does **not** grant subprocess execution). |
+| `proc` | Confined subprocess spawning, piped child stdio, waiting, and signaling (separate from `fs`). |
 | `http` | Outbound HTTP client or HTTP server capability. |
 | `db` | Confined storage / database access. |
 | `net` | Address-confined network sockets. |
@@ -165,7 +166,8 @@ Declares structural invariants bound to named struct/record types:
 2. Every non-constant, non-enum-member identifier inside an invariant expression **MUST** resolve to a declared field of the named type; unknown or miscased field names and empty target types **MUST** fail verification (preventing vacuous proofs).
 3. For **every function** in the module—exported functions, non-exported internal helpers, and downstream consumers importing the type—every input parameter of type `T` automatically assumes `T`'s invariant(s) on entry, and every return value or mutated (`mut`) parameter of type `T` automatically requires `T`'s invariant(s) to be proved on exit.
 4. **Wrapped-Return Invariants:** When the active Profile supports modeling an optional or fallible wrapper containing `T` (`Option<T>` / `T?` or `Result<T, E>`), the verifier **MUST** require `T`'s invariant(s) on exit guarded by presence/success (`result is Some implies inv(unwrap(result))` / `result.HasValue implies inv(result.Value)` and `result is Ok implies inv(unwrap(result))`). Symmetrically, modular callers **MAY** assume `T`'s invariant(s) on the `Some` / non-null / `Ok` branch. Unmodeled wrapper types **MUST** fail closed.
-5. Referencing an unknown or ambiguous type name in `## Invariants` **MUST** fail verification.
+5. **Loop & Cross-Module Preservation:** When a function mutates a local variable of type `T` inside a loop, verifiers **MUST** preserve `T`'s invariant(s) across loop iterations. When a type `T` is imported across modules or Profiles (`## Imports`), its `## Invariants` travel with `T` across the module boundary.
+6. Referencing an unknown or ambiguous type name in `## Invariants` **MUST** fail verification.
 
 ---
 
@@ -291,7 +293,7 @@ A GFM pipe table directly beneath `### \`fn(...)\`` defines concrete acceptance 
 | 500 | 1 | 120 | 120 |
 ```
 
-- Headers **MUST** name the function parameters plus `returns` (for non-`unit` functions), and **MAY** include `seed` (deterministic RNG/clock seed) and `stdout` (exact UTF-8 output).
+- Headers **MUST** name the function parameters plus `returns` (for non-`unit` functions), and **MAY** include `seed` (deterministic RNG/clock seed), `stdin` (UTF-8 or raw bytes seeding the virtual standard input buffer before invocation; defaults to `""` when omitted), `stdout` (exact captured UTF-8 standard output), and `stderr` (exact captured UTF-8 standard error; not asserted when omitted).
 - **Typed Cell Values:**
   - Integers: decimal or `0x`/`-0x` hex (optional `_` / `,` separators).
   - Decimals / floats: standard decimal notation (`19.99`, `-0.5`).
@@ -315,14 +317,20 @@ unchanged.
 ```text
 <script>alert("x")</script>
 ```
+- `stdin`: `"Ada\n"`
 - `returns`: `@file("fixtures/escaped.html")`
+- `stderr`: `""`
 ````
+
+- **Optional Virtual Stdio Bindings:** `#### Case` **MAY** declare `- \`stdin\`:` (seeding virtual `stdin` before invocation), `- \`stdout\`:`, and `- \`stderr\`:` (including fenced code blocks and `@file(...)` fixtures).
+- **Struct-Field Return Assertions:** Instead of matching an entire returned record with `- \`returns\`:`, a `#### Case` **MAY** declare one or more dotted field assertions (`- \`returns.<field>\`: <val>` or nested `- \`returns.<f1>.<f2>\`: <val>`). Mixing bare `returns` with `returns.<field>` in the same `#### Case` **MUST** be rejected at `parse`.
+- **Post-Call Mutated-Parameter Assertions:** For functions with mutable parameters, a `#### Case` **MAY** assert post-call parameter state via `- \`after <param>\`: <val>` or `- \`after <param>.<field>\`: <val>`. `<param>` **MUST** name a declared parameter of the function; referencing an unknown parameter or malformed field path **MUST** be rejected at `parse`.
 
 `@file("<rel-path>")` loads raw bytes relative to the specification directory. Every `@file(...)` occurrence (including inside backtick-wrapped table cells and lines with multiple references) **MUST** satisfy the **spec-local Safe Relative Path** rule in Section 2.
 
 ### 8.3 Stateful Host Scenarios (`#### Scenario: <label>`)
 
-For functions with host capabilities (`db`, `fs`, `http`, `io`, `rng`, `clock`), `#### Scenario: <label>` declares deterministic pre-state setup, invocation arguments, and post-state assertions executed against virtualized host engines (zero mock glue code):
+For functions with host capabilities (`db`, `fs`, `proc`, `http`, `io`, `rng`, `clock`), `#### Scenario: <label>` declares deterministic pre-state setup, invocation arguments, and post-state assertions executed against virtualized host engines (zero mock glue code):
 
 ```markdown
 #### Scenario: paying an unpaid order persists paid=true and rejects double-pay
@@ -343,8 +351,13 @@ Normative Core scenario clauses:
   - `db["<key>"] is absent` — explicitly asserts the key begins absent.
   - `fs["<path>"] = <bytes>` — seeds virtual filesystem path before execution.
   - `fs["<path>"] is absent` — explicitly asserts the filesystem path begins absent.
+  - `fs dir "<path>" exists` — seeds an empty virtual directory at a spec-local Safe Relative Path before execution.
+  - `stdin = <bytes>` — seeds the virtual `stdin` buffer before execution (may be re-seeded between sequential `- When` steps).
+  - `proc "<cmd>" ["<arg1>", ...] -> exit <int> [stdout <bytes>] [stderr <bytes>]` — registers a deterministic virtual subprocess transcript (the `[args]` list, `stdout`, and `stderr` clauses are optional; exit code **MUST** be an integer).
+  - `proc "<cmd>" ["<arg1>", ...] -> not_found` / `-> timeout` — registers a deterministic virtual subprocess launch or timeout failure.
   - `http <METHOD> "<url>" -> <status> <bytes>` — registers a deterministic virtual HTTP response.
   - `http <METHOD> "<url>" -> timeout` — registers a deterministic virtual HTTP timeout failure.
+  - `http request <METHOD> "<target>" [headers {"K": "V", ...}] [body <bytes>]` — seeds an inbound virtual HTTP server request context for server-side handler/middleware scenarios.
   - `clock = "<rfc3339-utc>"` — sets the deterministic starting virtual UTC timestamp (e.g., `clock = "2026-01-01T00:00:00Z"`).
   - `seed = <int>` — optional deterministic RNG/clock seed.
 - **Invocation (`- When ...`):**
@@ -355,8 +368,16 @@ Normative Core scenario clauses:
   - `returns contains <bytes>` — byte-slice containment check on `bytes`/`text` returns.
   - `stdout == <bytes>` — exact captured UTF-8 stdout equality for the most recent `When` call.
   - `stdout contains <bytes>` — byte-slice / UTF-8 substring containment check on captured stdout for the most recent `When` call.
+  - `stderr == <bytes>` — exact captured UTF-8 stderr equality for the most recent `When` call.
+  - `stderr contains <bytes>` — byte-slice / UTF-8 substring containment check on captured stderr for the most recent `When` call.
   - `db["<key>"] == <bytes>` / `db["<key>"] is absent` — post-invocation KV/database state.
   - `fs["<path>"] == <bytes>` / `fs["<path>"] is absent` — post-invocation filesystem state.
+  - `fs dir "<path>" exists` / `fs dir "<path>" is absent` / `fs dir "<path>" contains "<name>"` — post-invocation virtual directory state (`<path>` **MUST** be a spec-local Safe Relative Path).
+  - `proc "<cmd>" was called` / `was not called` / `was called with ["<arg1>", ...]` — asserts virtual subprocess invocations.
+  - `proc "<cmd>" was called <N> times` / `was called <N> times in last call` — asserts exact non-negative integer count (`N >= 0`) of matching virtual subprocess invocations (negative or non-integer `N` **MUST** be rejected at `parse`).
+  - `http response status == <int>` — asserts the inbound HTTP server response status code (`100 <= status <= 599`; out-of-range or non-integer status **MUST** be rejected at `parse`).
+  - `http response header "<name>" == <bytes>` / `http response header "<name>" contains <bytes>` — asserts a response header value (`<name>` **MUST** be non-empty).
+  - `http response body == <bytes>` / `http response body contains <bytes>` — asserts the HTTP response body.
   - `http <METHOD> "<url>" was called` — asserts at least one matching outbound virtual HTTP request was dispatched.
   - `http <METHOD> "<url>" was called with <bytes>` — asserts a matching outbound virtual HTTP request was dispatched with exact request body `<bytes>`.
   - `http <METHOD> "<url>" was called <N> times` — asserts exact count (`N >= 0`) of matching outbound virtual HTTP requests dispatched across the scenario so far (counting every dispatched attempt, including attempts that received a fixture timeout).
@@ -527,7 +548,7 @@ Test specifications live in dedicated test files separate from production specs:
 - Contains: `html_finish`
 ```
 
-`Stage` **MUST** name one of the canonical pipeline stages defined in Section 12.
+`Stage` **MUST** name one of the canonical pipeline stages defined in Section 12; an unrecognized stage name **MUST** be rejected at `parse`.
 
 *Note:* A matching stage identifies where the expected defect was found.
 A solver timeout, an `unknown` result, or runner resource exhaustion leaves

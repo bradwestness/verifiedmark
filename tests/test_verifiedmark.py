@@ -183,7 +183,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             err=io.StringIO(),
         )
         self.assertEqual(wasm_code, 0)
-        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.3")
+        self.assertEqual(json.loads(wasm_out.getvalue())["profile"], "verifiedmark-wasm/0.4")
 
         python_out = io.StringIO()
         self.assertEqual(
@@ -196,7 +196,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             ),
             0,
         )
-        self.assertEqual(json.loads(python_out.getvalue())["profile"], "verifiedmark-python/0.2")
+        self.assertEqual(json.loads(python_out.getvalue())["profile"], "verifiedmark-python/0.3")
 
         typescript_out = io.StringIO()
         self.assertEqual(
@@ -209,7 +209,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             ),
             0,
         )
-        self.assertEqual(json.loads(typescript_out.getvalue())["profile"], "verifiedmark-ts/0.2")
+        self.assertEqual(json.loads(typescript_out.getvalue())["profile"], "verifiedmark-ts/0.3")
 
         # Scanning docs/ ignores plain *.md documentation files.
         docs_out = io.StringIO()
@@ -224,7 +224,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         code = run_parse(str(fixture), profile="auto", out=out, err=err)
         self.assertEqual(code, 0, err.getvalue())
         payload = json.loads(out.getvalue())
-        self.assertEqual(payload["profile"], "verifiedmark-go/0.2")
+        self.assertEqual(payload["profile"], "verifiedmark-go/0.3")
         self.assertEqual(payload["spec"]["limits"]["overflow"], "checked")
 
     def test_cli_parse_emits_ast_json_and_handles_stdin(self) -> None:
@@ -236,7 +236,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["schema_version"], AST_SCHEMA_VERSION)
         self.assertTrue(payload["passed"])
-        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.3")
+        self.assertEqual(payload["profile"], "verifiedmark-dotnet/0.4")
         self.assertEqual(payload["spec"]["name"], "Inventory/CapRules")
         self.assertEqual(payload["spec"]["limits"]["overflow"], "bv")
 
@@ -248,7 +248,7 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             err=io.StringIO(),
         )
         self.assertEqual(file_code, 0)
-        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.3")
+        self.assertEqual(json.loads(file_out.getvalue())["profile"], "verifiedmark-wasm/0.4")
 
     def test_cli_validate_report(self) -> None:
         out = io.StringIO()
@@ -433,13 +433,45 @@ class VerifiedMarkCliAndReportTests(unittest.TestCase):
             ).passed
         )
 
-        # Simulate `let` bindings must precede property bullets so ast.v0.3 preserves order unambiguously.
+        # Simulate `let` bindings must precede property bullets so ast.v0.3/0.4 preserves order unambiguously.
         self.assertFalse(
             parse_document(
                 "# Sim/LateLet\n## Behavior\n### `roll() -> i64`\n#### Simulate (2 seeds)\n"
                 "- `roll() >= 0`\n- `let v = roll()`\n- `v >= 0`\n"
             ).passed
         )
+
+    def test_v04_proc_stdio_case_fields_scenarios_and_expect_failure(self) -> None:
+        doc = parse_spec(
+            (ROOT / "conformance/valid/13_core_v04_proc_stdio_cases_scenarios.v.md").read_text(encoding="utf-8"),
+            profile="core",
+        )
+        self.assertIn("proc", doc.permissions.capabilities)
+        self.assertEqual(len(doc.functions), 3)
+        assert doc.functions[0].examples is not None
+        self.assertEqual(doc.functions[0].examples.headers, ["args", "stdin", "returns", "stdout", "stderr"])
+        self.assertIn("returns.ok", doc.functions[1].cases[0].bindings)
+        self.assertIn("after breaker.state", doc.functions[1].cases[0].bindings)
+
+        v04_report = json.loads(
+            (ROOT / "conformance/reports/valid_v04_federation_evidence.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(validate_report(v04_report), [])
+
+        for fixture in (
+            "30_expect_failure_invalid_stage.v.md",
+            "31_case_mixed_returns_and_field.v.md",
+            "32_case_after_unknown_param.v.md",
+            "33_scenario_bad_proc_count.v.md",
+            "34_scenario_bad_http_response_status.v.md",
+        ):
+            with self.subTest(fixture=fixture):
+                res = parse_document(
+                    (ROOT / "conformance/invalid" / fixture).read_text(encoding="utf-8"),
+                    spec_path=fixture,
+                    profile="core",
+                )
+                self.assertFalse(res.passed, fixture)
 
 
 if __name__ == "__main__":
