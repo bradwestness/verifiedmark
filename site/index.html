@@ -79,6 +79,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
             <span>Read Core SPEC.md</span>
           </a>
+          <a class="btn btn-paper" href="#overview-video">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span>Watch Overview</span>
+          </a>
           <a class="btn btn-paper" href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
             <span>Profiles &amp; Extensions</span>
@@ -100,6 +104,29 @@
           Contemporary Spec-Driven Development (SDD) workflows encourage engineers to draft Markdown specifications prior to invoking AI coding agents, yet leave those specifications as non-binding prose that silently drifts from implementation code. Conversely, traditional formal methods languages offer mathematical rigor but demand specialized syntax inaccessible during ordinary pull-request review. <strong>VerifiedMark</strong> bridges this divide by defining a strict, GitHub Flavored Markdown specification standard whose capability boundaries, preconditions, postconditions, structural invariants, state diagrams, and acceptance tables are mechanically verified against implementations via static analysis, SMT theorem proving, and deterministic execution. A compact, runtime-agnostic <em>Core Specification</em> (<code>verifiedmark-core/0.4</code>) pairs with six canonical, tool-agnostic <em>Ecosystem Profiles</em> (WebAssembly, .NET, Rust, Python, Go, and TypeScript/JavaScript) so diverse verifiers can share one trustworthy specification language without sacrificing native idioms.
         </p>
       </section>
+
+      <figure id="overview-video" class="video-plate" aria-labelledby="video-caption">
+        <div class="video-plate-head">
+          <span class="video-plate-tag">Overview Film &middot; 2 Min</span>
+          <a class="video-plate-link" href="https://www.youtube.com/watch?v=CkLXpu-cHnE" target="_blank" rel="noopener noreferrer">
+            <span>Watch on YouTube</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
+        </div>
+        <div class="video-plate-frame">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/CkLXpu-cHnE?rel=0"
+            title="VerifiedMark: Mechanically Verified Markdown Specs for AI Coding Agents"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <figcaption id="video-caption" class="video-plate-caption">
+          <strong>Overview.</strong> How VerifiedMark turns GitHub Flavored Markdown into a Z3-proved verification oracle with a tight deterministic inner loop across six native language ecosystems.
+        </figcaption>
+      </figure>
 
       <nav class="toc-box" aria-label="Contents">
         <div class="toc-title">Contents</div>

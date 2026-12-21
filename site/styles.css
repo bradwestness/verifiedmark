@@ -793,6 +793,75 @@ sup.cite a {
 }
 
 /* ==========================================================================
+   Embedded Overview Video Plate
+   ========================================================================== */
+
+.video-plate {
+  margin: 1.75rem 0 2rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet-tint);
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(30, 26, 22, 0.06);
+}
+
+.video-plate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.video-plate-tag {
+  color: var(--wax);
+  font-weight: 600;
+}
+
+.video-plate-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.video-plate-link:hover {
+  color: var(--wax);
+  text-decoration: underline;
+}
+
+.video-plate-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #14110e;
+}
+
+.video-plate-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.video-plate-caption {
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
    Responsive Adjustments
    ========================================================================== */
 
