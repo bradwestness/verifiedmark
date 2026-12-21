@@ -1,4 +1,4 @@
-"""Typed AST models for VerifiedMark Core v0.3 specifications."""
+"""Typed AST models for VerifiedMark Core v0.4 specifications."""
 
 from __future__ import annotations
 

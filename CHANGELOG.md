@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **VerifiedMark `0.4` Working Draft (`verifiedmark-core/0.4`, `verifiedmark-report/0.4`, `verifiedmark-ast/0.4`, `verifiedmark-oracle-mcp/0.4`, `verifiedmark-wasm/0.4`, `verifiedmark-dotnet/0.4`, `verifiedmark-rust/0.4`, `verifiedmark-python/0.3`, `verifiedmark-go/0.3`, `verifiedmark-ts/0.3`):**
+  - **Dedicated `proc` Capability (`SPEC.md` §4.2, `profiles/*.md`, #94):** Added `proc` as a canonical Core capability for subprocess spawning and control, distinct from `fs`, with native bindings documented across all six canonical ecosystem profiles.
+  - **Portable `stdin` & `stderr` Assertions (`SPEC.md` §8.1–§8.3, #93):** Added optional `stdin` and `stderr` columns/bindings in inline example tables and `#### Case`, plus `Given stdin = <bytes>` and `Then stderr ==/contains <bytes>` in `#### Scenario:`.
+  - **Rich `#### Case` Field & Post-Call Mutation Assertions (`SPEC.md` §8.2, #95):** Standardized `returns.<field>` structural assertions (mutually exclusive with bare `returns`) and `after <param>[.<field>]` post-call `mut` parameter assertions.
+  - **Extended `#### Scenario:` Virtual Host Fixtures (`SPEC.md` §8.3, #96):** Added `fs dir "<path>"` directory setup/assertions, `proc "<cmd>"` subprocess transcript stubbing and call-count assertions, and inbound `http request` / `http response` assertions.
+  - **Tightened `## Invariants` & `## Expect Failure` Stage Validation (`SPEC.md` §5.3, §11, #97):** Clarified loop/cross-module preservation rules for `## Invariants` and enforced strict parse-time validation of `## Expect Failure` `- Stage:` values against canonical Core stages.
+  - **Append-Only `v0.4` JSON Schemas, Conformance Fixtures & `--probe-04` (`schemas/*.v0.4.schema.json`, `conformance/`, `scripts/check-shared-execution.py`):** Added immutable `v0.4` schemas (leaving `v0.1`–`v0.3` schemas untouched), backward-compatible `0.2`/`0.3`/`0.4` report validation, new valid/invalid Core (`13`, `30`–`34`) and `v0.4` report fixtures, and `--probe-04` shared CLI verification checks.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

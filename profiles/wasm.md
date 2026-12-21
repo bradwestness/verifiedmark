@@ -1,11 +1,11 @@
-# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.3`)
+# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.4`)
 
-**Status:** Release `v0.3` (Canonical Runtime Profile)  
-**Profile ID:** `verifiedmark-wasm/0.3`  
-**Core Baseline:** `verifiedmark-core/0.3` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.4` (Canonical Runtime Profile)  
+**Profile ID:** `verifiedmark-wasm/0.4`  
+**Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **WebAssembly Profile** (`verifiedmark-wasm/0.3`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
+The **WebAssembly Profile** (`verifiedmark-wasm/0.4`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
 
 Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terrane)) bind this profile to their concrete spec suffix (e.g., `*.trn.v.md` or `*.wasm.v.md`), compiler pipeline, and host runtime.
 
@@ -17,7 +17,7 @@ Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terra
 | :--- | :--- |
 | **Recommended File Suffix** | `*.wasm.v.md` (or language-specific `*.<ext>.v.md` such as `*.trn.v.md`) |
 | **Manifest Convention** | Directory manifest (`_plate.<ext>.v.md` or `_manifest.<ext>.v.md`) |
-| **Import Confinement** | Disallowed host capabilities outside `## Permissions` MUST NOT be linked into the emitted `.wasm` import table. |
+| **Import Confinement** | Disallowed host capabilities outside `## Permissions` (including Core `proc` subprocess host imports, `fs`, `io`, `http`, `net`, `db`, `clock`, `rng`) MUST NOT be linked into the emitted `.wasm` import table. |
 
 All non-negotiable invariants from [`EXTENSIONS.md`](../EXTENSIONS.md) apply strictly.
 

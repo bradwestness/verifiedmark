@@ -1,13 +1,13 @@
-# VerifiedMark Go Profile (`verifiedmark-go/0.2`)
+# VerifiedMark Go Profile (`verifiedmark-go/0.3`)
 
-- **Status:** Release `v0.2`
-- **Profile ID:** `verifiedmark-go/0.2`
-- **Core Baseline:** `verifiedmark-core/0.3` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.3`
+- **Profile ID:** `verifiedmark-go/0.3`
+- **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
 - **Spec File Suffix:** `*.go.v.md`
 - **Manifest File:** `_*.go.v.md` (optional, at most one per directory)
 - **Implementation Artifact:** Adjacent `<name>.go` or `<name>_test.go`
 
-[Storeypole](https://github.com/bradwestness/storeypole) implements this profile on `verifiedmark-core/0.3`. Its [conformance matrix](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) describes verification evidence and coverage.
+[Storeypole](https://github.com/bradwestness/storeypole) implements this profile on `verifiedmark-core/0.4`. Its [conformance matrix](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) describes verification evidence and coverage.
 
 ## 1. Source and signatures
 
@@ -57,19 +57,20 @@ A Go module MAY place at most one `_*.go.v.md` directory manifest in any directo
 
 Go source uses Core's capability names and monotonic policy rules. Verification MUST inspect every paired Go file and reachable helper, rejecting `cgo`, `//go:linkname`, `//go:cgo_*`, `//go:wasmimport`, package `init` functions, package variable initializers, mutable globals, and any unmodeled call or effect. Host operations used by deterministic scenarios MUST be mediated by the scenario's virtual host.
 
-| Capability | Modeled Go operations (`verifiedmark-go/0.2`) |
+| Capability | Modeled Go operations (`verifiedmark-go/0.3`) |
 | --- | --- |
 | `alloc` | `errors.New` with literal text, heap allocation or boxing of non-zero-sized custom error structs, `string`/`[]byte` conversions, `strings.NewReader`, `io.ReadAll`, `encoding/hex.EncodeToString`, and allocating `fs`/`db` calls |
 | `clock` | `time.Now().Unix()` against the virtual clock |
 | `rng` | `math/rand/v2.Int64` and `math/rand/v2.Int64N` against the seeded generator |
-| `io` | `os.Stdout.WriteString` against captured virtual stdout |
+| `io` | `os.Stdout.WriteString`, `os.Stderr.WriteString`, and `io.ReadAll(os.Stdin)` against captured virtual stdio |
 | `fs` | `os.OpenRoot(".")` and `(*os.Root).ReadFile`, `WriteFile`, and `Close` against the virtual filesystem |
 | `db` | `os.OpenRoot("db")` with hex-encoded keys and `(*os.Root).ReadFile`, `WriteFile`, and `Close` against the virtual key-value store |
 | `http` | `net/http.Get`, `net/http.Head`, and `net/http.Post` with `strings.NewReader` bodies, `Response.StatusCode`, `Response.Body.Close()`, and `io.ReadAll(Response.Body)` against virtual HTTP fixtures |
 | `net` | `net.Dial("tcp", addr)`, `net.Conn.Write`, `io.WriteString`, `io.ReadAll`, and `net.Conn.Close` against confined virtual TCP fixtures |
+| `proc` | `os/exec.Command` / `os.StartProcess` against confined virtual subprocess fixtures |
 | `async` | Deterministic single-threaded `context` (`Background`, `TODO`, `WithCancel`, `WithTimeout`, `WithDeadline`, `Err`) and `sync.WaitGroup` (`Add`, `Done`, `Wait`, `Go`) |
 
-Imports, `## Topology`, `## Implements`, and `## Bindings` follow Core's workspace confinement and refinement rules. `## Expect Failure` applies to both `## Tests` suites and `## Behavior` negative specimens (which cannot be imported or bound). In `#### Scenario:`, `fails with "<fault>"` settles modeled constant-string Go panics (`panic("<fault>")`) so subsequent host assertions and `When` steps continue while ordinary `(T, error)` returns remain typed values and unexpected panics, unresolved effects, violated preconditions, and budget exhaustion **MUST NOT** satisfy `fails with`. Cross-package calls to imported Go functions and methods (including `mut` pointer receivers and `module::Type` bindings) MUST be verified modularly against the imported contract, checking preconditions at the call site and assuming only the imported postconditions and invariants. Cross-profile foreign imports validate structured `verifiedmark-report/0.3` `evidence[]` receipts (`passed == true`, `eligible == true`, matching `spec_digest`, `checked_inputs`, and compatible `effective_policy`); executable `.wasm` imports additionally validate import-free WebAssembly 1.0 binaries against `evidence[].artifact.digest` and `artifact.abi` (`wasm-core-v1`) over portable `bool`/`i32`/`i64`/`unit` exports. Passing Go verification reports emit `verifiedmark-report/0.3` with `digests` and `evidence[]` per `ORACLE.md` §1.3.
+Imports, `## Topology`, `## Implements`, and `## Bindings` follow Core's workspace confinement and refinement rules. `## Expect Failure` applies to both `## Tests` suites and `## Behavior` negative specimens (which cannot be imported or bound). In `#### Scenario:`, `fails with "<fault>"` settles modeled constant-string Go panics (`panic("<fault>")`) so subsequent host assertions and `When` steps continue while ordinary `(T, error)` returns remain typed values and unexpected panics, unresolved effects, violated preconditions, and budget exhaustion **MUST NOT** satisfy `fails with`. Cross-package calls to imported Go functions and methods (including `mut` pointer receivers and `module::Type` bindings) MUST be verified modularly against the imported contract, checking preconditions at the call site and assuming only the imported postconditions and invariants. Cross-profile foreign imports validate structured `verifiedmark-report/0.4` (or `0.3`) `evidence[]` receipts (`passed == true`, `eligible == true`, matching `spec_digest`, `checked_inputs`, and compatible `effective_policy`); executable `.wasm` imports additionally validate import-free WebAssembly 1.0 binaries against `evidence[].artifact.digest` and `artifact.abi` (`wasm-core-v1`) over portable `bool`/`i32`/`i64`/`unit` exports. Passing Go verification reports emit `verifiedmark-report/0.4` with `digests` and `evidence[]` per `ORACLE.md` §1.3.
 
 ## 5. Conformance vectors
 

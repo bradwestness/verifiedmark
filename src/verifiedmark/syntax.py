@@ -1,4 +1,4 @@
-"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.3."""
+"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.4."""
 
 from __future__ import annotations
 
@@ -35,6 +35,16 @@ SIM_LET_RE = re.compile(r"^let\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$")
 HTTP_CALLED_COUNT_RE = re.compile(
     r'^http\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(?:"[^"]+"|\'[^\']+\')\s+was\s+called\s+(\S+)\s+times(?:\s+in\s+last\s+call)?$'
 )
+PROC_CALLED_COUNT_RE = re.compile(
+    r'^proc\s+(?:"[^"]+"|\'[^\']+\')\s+was\s+called\s+(\S+)\s+times(?:\s+in\s+last\s+call)?$'
+)
+PROC_GIVEN_EXIT_RE = re.compile(
+    r'^proc\s+(?:"[^"]+"|\'[^\']+\')(?:\s+\[[^\]]*\])?\s*->\s*(?:(not_found|timeout)|exit\s+(\S+)(?:\s+.*)?)$'
+)
+HTTP_RESP_STATUS_RE = re.compile(r"^http\s+response\s+status\s*==\s*(\S+)$")
+HTTP_RESP_HEADER_RE = re.compile(r'^http\s+response\s+header\s+(?:"([^"]*)"|\'([^\']*)\')\s+(?:==|contains)\s+.+$')
+FS_DIR_RE = re.compile(r'^fs\s+dir\s+(?:"([^"]*)"|\'([^\']*)\')\s+(?:exists|is\s+absent|contains\s+.+)$')
+DOTTED_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
 FAILS_WITH_RE = re.compile(r'^fails\s+with\s+(?:"([^"]+)"|\'([^\']+)\')$')
 SEQ_PARTICIPANT_RE = re.compile(r"^(?:participant|actor)\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+as\s+(.+))?$")
 
@@ -380,8 +390,60 @@ def parse_simulate_let(expr: str, line: int) -> tuple[SpecSimulateBinding | None
     return SpecSimulateBinding(name=name, expression=rhs, line=line), None
 
 
+def validate_case_binding(key: str, param_names: set[str], existing_keys: set[str]) -> str | None:
+    """Validate Core 0.4 #### Case binding keys (`returns.<field>`, `after <param>[.<field>]`)."""
+    if key == "returns":
+        if any(k.startswith("returns.") for k in existing_keys):
+            return "cannot mix bare 'returns' with field-level 'returns.<field>' assertions in the same #### Case"
+        return None
+    if key.startswith("returns."):
+        if "returns" in existing_keys:
+            return "cannot mix bare 'returns' with field-level 'returns.<field>' assertions in the same #### Case"
+        field_path = key[len("returns.") :]
+        if not DOTTED_IDENT_RE.match(field_path):
+            return f"malformed return field assertion '{key}'; expected 'returns.<field>[.<subfield>]*'"
+        return None
+    if key.startswith("after ") or key == "after":
+        target = key[len("after ") :].strip() if key.startswith("after ") else ""
+        if not DOTTED_IDENT_RE.match(target):
+            return f"malformed post-call assertion '{key}'; expected 'after <param>[.<field>]*'"
+        root = target.split(".", 1)[0]
+        if root not in param_names:
+            return f"post-call assertion '{key}' references unknown parameter '{root}'"
+        return None
+    return None
+
+
+def validate_scenario_given_clause(expr: str) -> str | None:
+    """Validate Core 0.4 scenario `- Given` proc, fs dir, and http request setup clauses."""
+    stripped = expr.strip()
+    if stripped.startswith("proc "):
+        m = PROC_GIVEN_EXIT_RE.match(stripped)
+        if not m:
+            return (
+                f"malformed proc fixture '{stripped}'; "
+                "expected 'proc \"<cmd>\" [<args>] -> exit <int> [stdout ...] [stderr ...]' or '-> not_found|timeout'"
+            )
+        exit_tok = m.group(2)
+        if exit_tok is not None:
+            try:
+                int(exit_tok)
+            except ValueError:
+                return f"malformed proc exit code '{exit_tok}' in '{stripped}'; expected integer"
+        return None
+    if stripped.startswith("fs dir "):
+        m = FS_DIR_RE.match(stripped)
+        if not m:
+            return f"malformed fs dir fixture '{stripped}'; expected 'fs dir \"<path>\" exists'"
+        rel = m.group(1) if m.group(1) is not None else m.group(2)
+        if not is_safe_relative_path(rel):
+            return f"unsafe fs dir path '{rel}' in '{stripped}'"
+        return None
+    return None
+
+
 def validate_scenario_then_clause(expr: str) -> str | None:
-    """Validate Core 0.3 scenario `- Then` HTTP count and `fails with` assertions."""
+    """Validate Core 0.4 scenario `- Then` HTTP, proc, fs dir, and `fails with` assertions."""
     stripped = expr.strip()
     if stripped.startswith("fails with") or stripped == "fails":
         if not FAILS_WITH_RE.match(stripped):
@@ -394,6 +456,45 @@ def validate_scenario_then_clause(expr: str) -> str | None:
                 f"malformed HTTP request-count assertion '{stripped}'; "
                 "expected 'http <METHOD> \"<url>\" was called <N> times [in last call]' with non-negative integer N"
             )
+        return None
+    if stripped.startswith("proc ") and " times" in stripped:
+        m = PROC_CALLED_COUNT_RE.match(stripped)
+        if not m or not m.group(1).isdigit():
+            return (
+                f"malformed proc call-count assertion '{stripped}'; "
+                "expected 'proc \"<cmd>\" was called <N> times [in last call]' with non-negative integer N"
+            )
+        return None
+    if stripped.startswith("http response status"):
+        m = HTTP_RESP_STATUS_RE.match(stripped)
+        if not m or not m.group(1).isdigit() or not (100 <= int(m.group(1)) <= 599):
+            return (
+                f"malformed HTTP response status assertion '{stripped}'; "
+                "expected 'http response status == <status>' with integer 100..=599"
+            )
+        return None
+    if stripped.startswith("http response header"):
+        m = HTTP_RESP_HEADER_RE.match(stripped)
+        if not m:
+            return (
+                f"malformed HTTP response header assertion '{stripped}'; "
+                "expected 'http response header \"<name>\" ==|contains <bytes>'"
+            )
+        hname = m.group(1) if m.group(1) is not None else m.group(2)
+        if not hname.strip():
+            return f"HTTP response header name must be non-empty in '{stripped}'"
+        return None
+    if stripped.startswith("fs dir "):
+        m = FS_DIR_RE.match(stripped)
+        if not m:
+            return (
+                f"malformed fs dir assertion '{stripped}'; "
+                "expected 'fs dir \"<path>\" exists | is absent | contains \"<name>\"'"
+            )
+        rel = m.group(1) if m.group(1) is not None else m.group(2)
+        if not is_safe_relative_path(rel):
+            return f"unsafe fs dir path '{rel}' in '{stripped}'"
+        return None
     return None
 
 

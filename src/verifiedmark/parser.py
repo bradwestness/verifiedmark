@@ -1,4 +1,4 @@
-"""Zero-dependency reference parser for VerifiedMark Core v0.3."""
+"""Zero-dependency reference parser for VerifiedMark Core v0.4."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from verifiedmark.model import (
     SpecStateMachine,
 )
 from verifiedmark.python_profile import parse_python_signature
+from verifiedmark.report import VALID_STAGES
 from verifiedmark.syntax import (
     SIM_SEED_CLAUSE_RE,
     TABLE_SEP_RE,
@@ -47,6 +48,8 @@ from verifiedmark.syntax import (
     parse_simulate_let,
     split_table_row,
     unwrap_backticks,
+    validate_case_binding,
+    validate_scenario_given_clause,
     validate_scenario_then_clause,
 )
 
@@ -79,7 +82,7 @@ PROFILE_EXTRA_H2: dict[str, frozenset[str]] = {
 }
 
 CORE_CAPABILITIES = frozenset(
-    {"pure", "alloc", "io", "clock", "rng", "async", "fs", "http", "db", "net"}
+    {"pure", "alloc", "io", "clock", "rng", "async", "fs", "proc", "http", "db", "net"}
 )
 
 REMOVED_CAPABILITY_ALIASES = frozenset(
@@ -108,13 +111,13 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
 }
 
 PROFILE_IDS: dict[str, str] = {
-    "core": "verifiedmark-core/0.3",
-    "wasm": "verifiedmark-wasm/0.3",
-    "dotnet": "verifiedmark-dotnet/0.3",
-    "rust": "verifiedmark-rust/0.3",
-    "python": "verifiedmark-python/0.2",
-    "go": "verifiedmark-go/0.2",
-    "typescript": "verifiedmark-ts/0.2",
+    "core": "verifiedmark-core/0.4",
+    "wasm": "verifiedmark-wasm/0.4",
+    "dotnet": "verifiedmark-dotnet/0.4",
+    "rust": "verifiedmark-rust/0.4",
+    "python": "verifiedmark-python/0.3",
+    "go": "verifiedmark-go/0.3",
+    "typescript": "verifiedmark-ts/0.3",
 }
 
 CORE_03_PROFILES = frozenset(PROFILE_IDS.keys())
@@ -668,6 +671,11 @@ class _SpecParser:
             if stripped.startswith("- ") and ":" in stripped:
                 raw_k, raw_v = stripped[2:].split(":", 1)
                 key = unwrap_backticks(raw_k) or raw_k.strip()
+                param_names = {p.name for p in self._cur_fn.parameters}
+                case_err = validate_case_binding(key, param_names, set(self._cur_case.bindings.keys()))
+                if case_err:
+                    self._err(case_err, line=idx, target=self._cur_fn.name)
+                    return
                 val = raw_v.strip()
                 if val:
                     self._cur_case.bindings[key] = unwrap_backticks(val) or val
@@ -699,7 +707,12 @@ class _SpecParser:
                 for prefix, kind in (("Given ", "given"), ("When ", "when"), ("Then ", "then")):
                     if body.startswith(prefix):
                         expr = unwrap_backticks(body[len(prefix) :]) or body[len(prefix) :].strip()
-                        if kind == "then":
+                        if kind == "given":
+                            given_err = validate_scenario_given_clause(expr)
+                            if given_err:
+                                self._err(given_err, line=idx, target=self._cur_fn.name)
+                                return
+                        elif kind == "then":
                             then_err = validate_scenario_then_clause(expr)
                             if then_err:
                                 self._err(then_err, line=idx, target=self._cur_fn.name)
@@ -864,6 +877,11 @@ class _SpecParser:
             self._err("'## Implements' is not allowed on '## Interface' or '## Tests' documents", line=self._implements_line)
         if self._has_expect_section and self._expect_stage is None:
             self._err("'## Expect Failure' requires a '- Stage: `<stage>`' directive")
+        elif self._expect_stage is not None and self._expect_stage not in VALID_STAGES:
+            self._err(
+                f"invalid '## Expect Failure' stage '{self._expect_stage}'; "
+                f"expected one of: {', '.join(sorted(VALID_STAGES))}"
+            )
         for fuzz, line, target in self._single_run_fuzz:
             if fuzz_has_distinct_endpoints(fuzz, self._constants):
                 self._err("a varying Fuzz range requires at least two runs", line=line, target=target)

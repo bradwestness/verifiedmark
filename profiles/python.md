@@ -1,8 +1,8 @@
-# VerifiedMark Python Profile (`verifiedmark-python/0.2`)
+# VerifiedMark Python Profile (`verifiedmark-python/0.3`)
 
-- **Status:** Release `v0.2` (Canonical Language Profile)
-- **Profile ID:** `verifiedmark-python/0.2`
-- **Core Baseline:** `verifiedmark-core/0.3` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.3` (Canonical Language Profile)
+- **Profile ID:** `verifiedmark-python/0.3`
+- **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
 - **Extension Rules:** [Profile and extension guide](../EXTENSIONS.md)
 
 [Antivenin](https://github.com/bradwestness/antivenin) implements this profile
@@ -132,6 +132,9 @@ controlled implementations.
 | `http` | `http_request: Callable[[str, str, bytes], bytes \| None]` | Sends a method, URL, and body. A timeout returns `None`. |
 | `http` | `http_status: Callable[[], int \| None]` | Reads the status of the last HTTP response. |
 | `io` | `write_stdout: Callable[[bytes], None]` | Appends bytes to captured standard output. |
+| `io` | `read_stdin: Callable[[], bytes]` | Reads bytes from virtual standard input. |
+| `io` | `write_stderr: Callable[[bytes], None]` | Appends bytes to captured standard error. |
+| `proc` | `proc_run: Callable[[str, list[str], bytes], tuple[int, bytes, bytes]]` | Invokes a confined virtual subprocess returning `(exit_code, stdout, stderr)`. Ambient `subprocess.*`, `os.system`, and `os.popen` require `proc`. |
 
 A port's capability MUST be allowed by the effective spec permissions.
 Verifiers MUST resolve a call to its declared port and check its invocation
@@ -175,4 +178,4 @@ or a qualified dataclass, using `module::ConcreteType`, with `## Bindings`.
 A checked source import uses a normal Python import of the selected module, optionally
 under the alias from `## Imports`. The verifier checks the same source snapshot
 and requires the interface preconditions at each call. Record imports use a
-regular `from module import Type` declaration backed by a verified module import. Cross-profile spec imports validate structured `verifiedmark-report/0.3` `evidence[]` receipts (requiring `passed == true`, `eligible == true`, matching `spec_digest`, `checked_inputs`, and compatible `effective_policy`). Executable `.wasm` imports additionally validate an import-free WebAssembly 1.0 artifact against `evidence[].artifact.digest` and `artifact.abi` over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, ineligible, policy-mismatched, stale, or substituted artifacts. Optional `coverage` and `mutation` enforcement thresholds (`ORACLE.md` §1.3) emit canonical `summary.branch_coverage` and `summary.mutation_completeness` metrics.
+regular `from module import Type` declaration backed by a verified module import. Cross-profile spec imports validate structured `verifiedmark-report/0.4` (or `0.3`) `evidence[]` receipts (requiring `passed == true`, `eligible == true`, matching `spec_digest`, `checked_inputs`, and compatible `effective_policy`). Executable `.wasm` imports additionally validate an import-free WebAssembly 1.0 artifact against `evidence[].artifact.digest` and `artifact.abi` over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, ineligible, policy-mismatched, stale, or substituted artifacts. Optional `coverage` and `mutation` enforcement thresholds (`ORACLE.md` §1.3) emit canonical `summary.branch_coverage` and `summary.mutation_completeness` metrics.

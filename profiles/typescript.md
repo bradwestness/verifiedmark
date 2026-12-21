@@ -1,14 +1,14 @@
-# VerifiedMark TypeScript Profile (`verifiedmark-ts/0.2`)
+# VerifiedMark TypeScript Profile (`verifiedmark-ts/0.3`)
 
-- **Status:** Release `v0.2` (Canonical Language Profile)
-- **Profile ID:** `verifiedmark-ts/0.2`
-- **Core Baseline:** `verifiedmark-core/0.3` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.3` (Canonical Language Profile)
+- **Profile ID:** `verifiedmark-ts/0.3`
+- **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
 - **Spec File Suffix:** `*.ts.v.md` / `*.js.v.md`
 - **Manifest File:** `_directory.ts.v.md` (optional, at most one per directory)
 - **Implementation Artifact:** Adjacent `<module>.ts` or `<module>.js` ES module
 - **Extension Rules:** [Profile and extension guide](../EXTENSIONS.md)
 
-[Portafilter](https://github.com/bradwestness/portafilter) implements this profile on `verifiedmark-core/0.3` for both TypeScript and checked JavaScript. Its [conformance status](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) records verification coverage and open work.
+[Portafilter](https://github.com/bradwestness/portafilter) implements this profile on `verifiedmark-core/0.4` for both TypeScript and checked JavaScript. Its [conformance status](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) records verification coverage and open work.
 
 ## 1. Artifacts and signatures
 
@@ -48,7 +48,7 @@ Capabilities are checked against source behavior and the transitive import graph
 | :--- | :--- |
 | `Fetch` | Virtual Fetch input and response queue keyed by normalized method and URL |
 | `Clock` | Deterministic clock returning epoch milliseconds |
-| `Host` | Explicit capability methods for HTTP, clock, filesystem, database, stdout, and randomness (`dbGet`, `dbSet`, `dbDelete`, `fsRead`, `fsWrite`, `fsDelete`, `write`, `random`, `now`, `fetch`) |
+| `Host` | Explicit capability methods for HTTP, clock, filesystem, database, stdio, subprocesses, and randomness (`dbGet`, `dbSet`, `dbDelete`, `fsRead`, `fsWrite`, `fsDelete`, `readStdin`, `write`, `writeStderr`, `procRun`, `random`, `now`, `fetch`). Ambient `Deno.Command` and `node:child_process` require Core `proc`. |
 
 Scenario invocations may supply ordinary positional scalar values before a trailing `Host` parameter, or a string URL followed by `Fetch` and `Clock`. HTTP stays virtual after request normalization, and mismatched fixture lookups fail the scenario. For Core `fails with "<fault>"`, modeled thrown JavaScript/TypeScript `Error` objects match `err.code`, `err.name`, or `err.message`, settling the call for subsequent host assertions and `When` steps while unresolved virtual-host effects, violated preconditions, and harness errors **MUST NOT** satisfy `fails with`. Seeded cases (`#### Fuzz`, `#### Simulate`) isolate port state per run, support 64-bit seeds across both scalar and portable BigInt contracts, and verify deterministic replay on the first seed.
 
@@ -58,7 +58,7 @@ Record and byte cases use Core table and `#### Case` syntax (`Some(Name { field:
 
 ## 4. Federation and foreign receipts
 
-Passing `verifiedmark-ts/0.2` verification reports emit `verifiedmark-report/0.3` with `digests` (`sha256:<64 hex>`) and per-subject `evidence[]` per `ORACLE.md` §1.3. Cross-profile `## Imports` validate trusted passing `verifiedmark-report/0.3` `evidence[]` entries (`passed == true`, `eligible == true`, matching `spec_digest`, `core`, `profile`, `checked_inputs`, and compatible `effective_policy`). Executable `.wasm` imports additionally validate an import-free WebAssembly artifact against `evidence[].artifact.digest` and `artifact.abi` over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, ineligible, policy-mismatched, stale, or substituted artifacts.
+Passing `verifiedmark-ts/0.3` verification reports emit `verifiedmark-report/0.4` with `digests` (`sha256:<64 hex>`) and per-subject `evidence[]` per `ORACLE.md` §1.3. Cross-profile `## Imports` validate trusted passing `verifiedmark-report/0.4` (or `0.3`) `evidence[]` entries (`passed == true`, `eligible == true`, matching `spec_digest`, `core`, `profile`, `checked_inputs`, and compatible `effective_policy`). Executable `.wasm` imports additionally validate an import-free WebAssembly artifact against `evidence[].artifact.digest` and `artifact.abi` over portable `bool`/`i32`/`i64` exports, failing closed at `dependencies` on absent, ineligible, policy-mismatched, stale, or substituted artifacts.
 
 ## 5. Conformance vectors
 

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://verifiedmark.westness.cc/schemas/oracle-mcp.v0.4.schema.json",
+  "title": "VerifiedMark Agent Oracle MCP Tool Schemas (v0.4)",
+  "description": "Optional standardized MCP tool input and output JSON Schemas for VerifiedMark Core v0.4 verification oracles.",
+  "type": "object",
+  "$defs": {
+    "overflowMode": {
+      "$ref": "https://verifiedmark.westness.cc/schemas/ast.v0.4.schema.json#/$defs/overflowMode",
+      "description": "Arithmetic overflow verification mode override."
+    },
+    "verifiedmark_verify_input": {
+      "type": "object",
+      "description": "Run the full VerifiedMark verification pipeline on a specification file or workspace directory.",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "implementation_path": { "type": "string", "minLength": 1 },
+        "overflow": { "$ref": "#/$defs/overflowMode" },
+        "seed": { "type": "integer", "minimum": 0 },
+        "no_cache": { "type": "boolean", "default": false }
+      }
+    },
+    "verifiedmark_verify_output": {
+      "$ref": "https://verifiedmark.westness.cc/schemas/verify-report.v0.4.schema.json"
+    },
+    "verifiedmark_prove_fn_input": {
+      "type": "object",
+      "description": "Run fast targeted SMT proving for one or more functions in a specification/implementation pair.",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "function": { "type": "string", "minLength": 1 },
+        "functions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "overflow": { "$ref": "#/$defs/overflowMode" },
+        "no_cache": { "type": "boolean", "default": false }
+      }
+    },
+    "verifiedmark_prove_fn_output": {
+      "$ref": "https://verifiedmark.westness.cc/schemas/verify-report.v0.4.schema.json"
+    },
+    "verifiedmark_parse_input": {
+      "type": "object",
+      "description": "Parse a VerifiedMark specification (from disk or inline Markdown) into a structured AST without invoking SMT solvers.",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "markdown": { "type": "string", "minLength": 1 }
+      },
+      "oneOf": [
+        { "required": ["path"] },
+        { "required": ["markdown"] }
+      ]
+    },
+    "verifiedmark_parse_output": {
+      "$ref": "https://verifiedmark.westness.cc/schemas/ast.v0.4.schema.json"
+    },
+    "verifiedmark_guide_input": {
+      "type": "object",
+      "description": "Return the version-locked Core and Profile authoring reference for coding agents.",
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "type": "string",
+          "enum": ["all", "spec", "contracts", "workflow"],
+          "default": "all"
+        }
+      }
+    },
+    "verifiedmark_guide_output": {
+      "type": "object",
+      "required": ["profile", "topic", "markdown"],
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "type": "string" },
+        "topic": { "type": "string" },
+        "markdown": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

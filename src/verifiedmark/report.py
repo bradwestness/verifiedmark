@@ -1,4 +1,4 @@
-"""VerifiedMark report (verifiedmark-report/0.3 & v0.2) builder and structural validator."""
+"""VerifiedMark report (verifiedmark-report/0.4, v0.3, & v0.2) builder and structural validator."""
 
 from __future__ import annotations
 
@@ -7,9 +7,11 @@ from typing import Any
 
 from verifiedmark.model import Diagnostic
 
-REPORT_SCHEMA_VERSION = "verifiedmark-report/0.3"
-AST_SCHEMA_VERSION = "verifiedmark-ast/0.3"
-SUPPORTED_REPORT_SCHEMA_VERSIONS = frozenset({"verifiedmark-report/0.2", "verifiedmark-report/0.3"})
+REPORT_SCHEMA_VERSION = "verifiedmark-report/0.4"
+AST_SCHEMA_VERSION = "verifiedmark-ast/0.4"
+SUPPORTED_REPORT_SCHEMA_VERSIONS = frozenset(
+    {"verifiedmark-report/0.2", "verifiedmark-report/0.3", "verifiedmark-report/0.4"}
+)
 
 VALID_STAGES = frozenset(
     {
@@ -90,18 +92,18 @@ def build_report(
     *,
     diagnostics: list[Diagnostic],
     specs_checked: int,
-    profile: str = "verifiedmark-core/0.3",
+    profile: str = "verifiedmark-core/0.4",
     tool_name: str = "verifiedmark",
-    tool_version: str = "0.3.0",
+    tool_version: str = "0.4.0",
     examples_checked: int = 0,
     state_machines_verified: int = 0,
 ) -> dict[str, Any]:
-    """Build a report conforming strictly to verifiedmark-report/0.3."""
+    """Build a report conforming strictly to verifiedmark-report/0.4."""
     errors = [d for d in diagnostics if d.severity == "error"]
     passed = len(errors) == 0
     stage = "ok" if passed else errors[0].stage
     message = (
-        f"Checked {specs_checked} spec(s): all Core v0.3 structural checks passed."
+        f"Checked {specs_checked} spec(s): all Core v0.4 structural checks passed."
         if passed
         else f"Failed {len(errors)} check(s) across {specs_checked} spec(s): {errors[0].message}"
     )
@@ -188,7 +190,7 @@ def validate_report(data: object) -> list[str]:
                     errors.append(f"digests['{k}'] must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
 
     evidence = data.get("evidence")
-    if evidence is not None and schema_version == "verifiedmark-report/0.3":
+    if evidence is not None and schema_version in ("verifiedmark-report/0.3", "verifiedmark-report/0.4"):
         errors.extend(_validate_evidence_list(evidence))
 
     return errors
