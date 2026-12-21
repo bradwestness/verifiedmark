@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Added
-- **VerifiedMark `0.4` Working Draft (`verifiedmark-core/0.4`, `verifiedmark-report/0.4`, `verifiedmark-ast/0.4`, `verifiedmark-oracle-mcp/0.4`, `verifiedmark-wasm/0.4`, `verifiedmark-dotnet/0.4`, `verifiedmark-rust/0.4`, `verifiedmark-python/0.3`, `verifiedmark-go/0.3`, `verifiedmark-ts/0.3`):**
+- **Frozen VerifiedMark `0.4` Release (`verifiedmark-core/0.4`, `verifiedmark-report/0.4`, `verifiedmark-ast/0.4`, `verifiedmark-oracle-mcp/0.4`, `verifiedmark-wasm/0.4`, `verifiedmark-dotnet/0.4`, `verifiedmark-rust/0.4`, `verifiedmark-python/0.3`, `verifiedmark-go/0.3`, `verifiedmark-ts/0.3`):**
   - **Dedicated `proc` Capability (`SPEC.md` §4.2, `profiles/*.md`, #94):** Added `proc` as a canonical Core capability for subprocess spawning and control, distinct from `fs`, with native bindings documented across all six canonical ecosystem profiles.
   - **Portable `stdin` & `stderr` Assertions (`SPEC.md` §8.1–§8.3, #93):** Added optional `stdin` and `stderr` columns/bindings in inline example tables and `#### Case`, plus `Given stdin = <bytes>` and `Then stderr ==/contains <bytes>` in `#### Scenario:`.
   - **Rich `#### Case` Field & Post-Call Mutation Assertions (`SPEC.md` §8.2, #95):** Standardized `returns.<field>` structural assertions (mutually exclusive with bare `returns`) and `after <param>[.<field>]` post-call `mut` parameter assertions.

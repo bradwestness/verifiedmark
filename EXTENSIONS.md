@@ -1,6 +1,6 @@
 # VerifiedMark Profile & Extension Guide (`v0.4`)
 
-**Status:** Working Draft `v0.4`  
+**Status:** Release `v0.4`  
 **Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.4`)  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
@@ -72,11 +72,11 @@ No Profile **MAY** violate these Core guarantees:
 
 | Project | Status | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.3` on `main` (`0.4` draft in progress) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.3` on `main` (`0.4` draft in progress) | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
-| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.3` on `main` (`0.4` draft in progress) | [Plimsoll](https://plimsoll.westness.cc) |
-| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.2` on `main` (`0.3` draft in progress) | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
-| **[Storeypole](https://github.com/bradwestness/storeypole)** | `verifiedmark-go/0.2` on `main` (`0.3` draft in progress) | [Go profile](./profiles/go.md) · [Conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
-| **[Portafilter](https://github.com/bradwestness/portafilter)** | `verifiedmark-ts/0.2` on `main` (`0.3` draft in progress) | [TypeScript profile](./profiles/typescript.md) · [Conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.4` on `main` (`--probe-04` verified) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.4` on `main` (`--probe-04` verified) | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.4` on `main` (`--probe-04` verified) | [Plimsoll](https://plimsoll.westness.cc) |
+| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.3` on `main` (`--probe-04` verified) | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
+| **[Storeypole](https://github.com/bradwestness/storeypole)** | `verifiedmark-go/0.3` on `main` (`--probe-04` verified) | [Go profile](./profiles/go.md) · [Conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
+| **[Portafilter](https://github.com/bradwestness/portafilter)** | `verifiedmark-ts/0.3` on `main` (`--probe-04` verified) | [TypeScript profile](./profiles/typescript.md) · [Conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
 
 To propose a new canonical ecosystem Profile or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

@@ -1,6 +1,6 @@
 # VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.4`)
 
-**Status:** Working Draft `v0.4` (Canonical Runtime Profile)  
+**Status:** Release `v0.4` (Canonical Runtime Profile)  
 **Profile ID:** `verifiedmark-wasm/0.4`  
 **Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
