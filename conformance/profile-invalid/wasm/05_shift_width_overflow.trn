@@ -1,0 +1,8 @@
+(module Soundness/ShiftWidthOverflow
+  (fn bad_shift
+    (params)
+    (eff)
+    (ens (eq result 0))
+    (ret i64)
+    (body
+      (ret (shl 1 64)))))

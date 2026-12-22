@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://verifiedmark.westness.cc/">Whitepaper</a> ·
-  <a href="SPEC.md">Core Specification (v0.4)</a> ·
+  <a href="SPEC.md">Core Specification (v0.5)</a> ·
   <a href="EXTENSIONS.md">Extension Guide</a> ·
   <a href="ORACLE.md">Oracle &amp; JSON Schema</a> ·
   <a href="VERSIONING.md">Versioning</a> ·
@@ -34,7 +34,7 @@ Modern AI-assisted Spec-Driven Development (SDD) tools let humans write requirem
 
 ---
 
-## Example (VerifiedMark Core v0.4)
+## Example (VerifiedMark Core v0.5)
 
 ````markdown
 # Orders/RefundRules
@@ -74,12 +74,12 @@ Canonical language/runtime profiles live in [`profiles/`](./profiles/) so any fa
 
 | Ecosystem Profile | Profile ID | Spec Suffix | Implementing Tool(s) |
 | :--- | :--- | :--- | :--- |
-| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.4` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
-| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.4` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
-| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.4` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
-| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.3` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
-| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.3` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
-| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.3` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
+| **[WebAssembly Profile](./profiles/wasm.md)** | `verifiedmark-wasm/0.5` | `*.wasm.v.md` / `*.trn.v.md` | **[Terrane](https://github.com/bradwestness/terrane)** |
+| **[.NET / C# Profile](./profiles/dotnet.md)** | `verifiedmark-dotnet/0.5` | `*.cs.v.md` | **[Floorplan](https://github.com/bradwestness/Floorplan)** |
+| **[Rust Profile](./profiles/rust.md)** | `verifiedmark-rust/0.5` | `*.rs.v.md` | **[Plimsoll](https://github.com/bradwestness/plimsoll)** |
+| **[Python Profile](./profiles/python.md)** | `verifiedmark-python/0.4` | `*.py.v.md` | **[Antivenin](https://github.com/bradwestness/antivenin)** |
+| **[Go Profile](./profiles/go.md)** | `verifiedmark-go/0.4` | `*.go.v.md` | **[Storeypole](https://github.com/bradwestness/storeypole)** |
+| **[TypeScript Profile](./profiles/typescript.md)** | `verifiedmark-ts/0.4` | `*.ts.v.md` / `*.js.v.md` | **[Portafilter](https://github.com/bradwestness/portafilter)** |
 
 Antivenin verifies contracts and runs examples for ordinary Python modules. See its [Core 0.2 conformance audit](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) and [Django Polls case study](https://github.com/bradwestness/antivenin/blob/main/docs/Django-Polls.md).
 
@@ -111,10 +111,10 @@ To run the reference implementation against the fixtures in this checkout:
 # Lint specifications (auto-detects profile from *.ext.v.md, ignores README.md)
 PYTHONPATH=src python3 -m verifiedmark check conformance/valid conformance/profiles --json
 
-# Parse a specification into canonical verifiedmark-ast/0.4 JSON
+# Parse a specification into canonical verifiedmark-ast/0.5 JSON
 PYTHONPATH=src python3 -m verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
 
-# Validate a CLI/MCP verification report against verifiedmark-report/0.2, 0.3, or 0.4
+# Validate a CLI/MCP verification report against verifiedmark-report/0.2, 0.3, 0.4, or 0.5
 PYTHONPATH=src python3 -m verifiedmark validate-report conformance/reports/valid_counterexample.json
 
 # Run the full conformance validator & unit test suite

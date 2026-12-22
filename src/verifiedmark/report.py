@@ -1,4 +1,4 @@
-"""VerifiedMark report (verifiedmark-report/0.4, v0.3, & v0.2) builder and structural validator."""
+"""VerifiedMark report (verifiedmark-report/0.5, v0.4, v0.3, & v0.2) builder and structural validator."""
 
 from __future__ import annotations
 
@@ -7,10 +7,15 @@ from typing import Any
 
 from verifiedmark.model import Diagnostic
 
-REPORT_SCHEMA_VERSION = "verifiedmark-report/0.4"
-AST_SCHEMA_VERSION = "verifiedmark-ast/0.4"
+REPORT_SCHEMA_VERSION = "verifiedmark-report/0.5"
+AST_SCHEMA_VERSION = "verifiedmark-ast/0.5"
 SUPPORTED_REPORT_SCHEMA_VERSIONS = frozenset(
-    {"verifiedmark-report/0.2", "verifiedmark-report/0.3", "verifiedmark-report/0.4"}
+    {
+        "verifiedmark-report/0.2",
+        "verifiedmark-report/0.3",
+        "verifiedmark-report/0.4",
+        "verifiedmark-report/0.5",
+    }
 )
 
 VALID_STAGES = frozenset(
@@ -24,6 +29,7 @@ VALID_STAGES = frozenset(
         "budget",
         "scenario",
         "simulate",
+        "vacuity",
         "coverage",
         "mutation",
         "tool",
@@ -62,10 +68,11 @@ SUMMARY_INT_KEYS = frozenset(
         "state_machines_verified",
         "fuzz_runs",
         "simulations_run",
+        "unchecked_exports",
     }
 )
 
-ALLOWED_SUMMARY_KEYS = SUMMARY_INT_KEYS | frozenset({"branch_coverage", "mutation_completeness"})
+ALLOWED_SUMMARY_KEYS = SUMMARY_INT_KEYS | frozenset({"stub_checks", "branch_coverage", "mutation_completeness"})
 
 ALLOWED_DIAGNOSTIC_KEYS = frozenset(
     {
@@ -92,21 +99,29 @@ def build_report(
     *,
     diagnostics: list[Diagnostic],
     specs_checked: int,
-    profile: str = "verifiedmark-core/0.4",
+    profile: str = "verifiedmark-core/0.5",
     tool_name: str = "verifiedmark",
-    tool_version: str = "0.4.0",
+    tool_version: str = "0.5.0",
     examples_checked: int = 0,
     state_machines_verified: int = 0,
+    unchecked_exports: int = 0,
 ) -> dict[str, Any]:
-    """Build a report conforming strictly to verifiedmark-report/0.4."""
+    """Build a report conforming strictly to verifiedmark-report/0.5."""
     errors = [d for d in diagnostics if d.severity == "error"]
     passed = len(errors) == 0
     stage = "ok" if passed else errors[0].stage
     message = (
-        f"Checked {specs_checked} spec(s): all Core v0.4 structural checks passed."
+        f"Checked {specs_checked} spec(s): all Core v0.5 structural checks passed."
         if passed
         else f"Failed {len(errors)} check(s) across {specs_checked} spec(s): {errors[0].message}"
     )
+    summary: dict[str, Any] = {
+        "specs_checked": specs_checked,
+        "examples_checked": examples_checked,
+        "state_machines_verified": state_machines_verified,
+    }
+    if unchecked_exports > 0:
+        summary["unchecked_exports"] = unchecked_exports
     report: dict[str, Any] = {
         "schema_version": REPORT_SCHEMA_VERSION,
         "profile": profile,
@@ -114,11 +129,7 @@ def build_report(
         "passed": passed,
         "stage": stage,
         "message": message,
-        "summary": {
-            "specs_checked": specs_checked,
-            "examples_checked": examples_checked,
-            "state_machines_verified": state_machines_verified,
-        },
+        "summary": summary,
         "diagnostics": [d.to_dict() for d in diagnostics],
     }
     return report
@@ -190,7 +201,11 @@ def validate_report(data: object) -> list[str]:
                     errors.append(f"digests['{k}'] must match 'sha256:<64 hex>' or 'blake3:<64 hex>'")
 
     evidence = data.get("evidence")
-    if evidence is not None and schema_version in ("verifiedmark-report/0.3", "verifiedmark-report/0.4"):
+    if evidence is not None and schema_version in (
+        "verifiedmark-report/0.3",
+        "verifiedmark-report/0.4",
+        "verifiedmark-report/0.5",
+    ):
         errors.extend(_validate_evidence_list(evidence))
 
     return errors
@@ -306,7 +321,7 @@ def _validate_summary(summary: object) -> list[str]:
         if key in SUMMARY_INT_KEYS:
             if isinstance(val, bool) or not isinstance(val, int) or val < 0:
                 errs.append(f"summary.{key} must be a non-negative integer")
-        elif key in ("branch_coverage", "mutation_completeness"):
+        elif key in ("stub_checks", "branch_coverage", "mutation_completeness"):
             errs.extend(_validate_completeness_metric(val, key))
     return errs
 

@@ -1,11 +1,11 @@
-# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.4`)
+# VerifiedMark WebAssembly Profile (`verifiedmark-wasm/0.5`)
 
-**Status:** Release `v0.4` (Canonical Runtime Profile)  
-**Profile ID:** `verifiedmark-wasm/0.4`  
-**Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.5` (Canonical Runtime Profile)  
+**Profile ID:** `verifiedmark-wasm/0.5`  
+**Core Baseline:** `verifiedmark-core/0.5` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **WebAssembly Profile** (`verifiedmark-wasm/0.4`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
+The **WebAssembly Profile** (`verifiedmark-wasm/0.5`) defines standard, tool-agnostic VerifiedMark extensions for WebAssembly 1.0/2.0, WebAssembly Component Model (`.wit`), deterministic linear-memory sandboxes, and content-addressed package composition.
 
 Implementing toolchains (such as [Terrane](https://github.com/bradwestness/terrane)) bind this profile to their concrete spec suffix (e.g., `*.trn.v.md` or `*.wasm.v.md`), compiler pipeline, and host runtime.
 

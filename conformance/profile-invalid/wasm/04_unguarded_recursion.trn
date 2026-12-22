@@ -1,0 +1,9 @@
+(module Soundness/UnguardedRecursion
+  (fn spin
+    (params (val x i64))
+    (eff)
+    (req (and (ge x 0) (le x 100)))
+    (ens (and (eq result (add x 1)) (eq result (add x 2))))
+    (ret i64)
+    (body
+      (ret (call spin x)))))

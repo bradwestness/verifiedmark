@@ -1,4 +1,4 @@
-"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.4."""
+"""Pure lexical and single-line directive helpers for VerifiedMark Core v0.5."""
 
 from __future__ import annotations
 
@@ -545,4 +545,98 @@ def parse_contract_bullet(body: str, line: int) -> SpecContract | None:
     m = WHEN_RE.match(body)
     if m:
         return SpecContract(kind="when_returns", condition=m.group(1), expression=m.group(2), line=line)
+    return None
+
+
+def parse_unchecked_bullet(body: str) -> tuple[str | None, str | None]:
+    """Parse `- Unchecked: `<reason>`` directive (Core v0.5 §6.1)."""
+    if not body.startswith("Unchecked"):
+        return None, None
+    rest = body[len("Unchecked") :]
+    if rest and rest[0] not in (":", " ", "\t"):
+        return None, None
+    stripped_rest = rest.strip()
+    if not stripped_rest.startswith(":"):
+        return None, "malformed '- Unchecked' directive; expected '- Unchecked: `<reason>`'"
+    val = stripped_rest[1:].strip()
+    reason = unwrap_backticks(val)
+    if reason is None or not reason.strip():
+        return None, "'- Unchecked:' requires a non-empty backtick-delimited reason (e.g. '- Unchecked: `FFI wrapper`')"
+    return reason.strip(), None
+
+
+def validate_contract_primitives(expr: str) -> str | None:
+    """Validate Core v0.5 built-in quantifier/collection primitive arity (`forall`, `exists`, `count`, `permutation`)."""
+    in_quote: str | None = None
+    escaped = False
+    n = len(expr)
+    i = 0
+    while i < n:
+        ch = expr[i]
+        if escaped:
+            escaped = False
+            i += 1
+            continue
+        if in_quote is not None:
+            if ch == "\\":
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            in_quote = ch
+            i += 1
+            continue
+        if ch.isalpha() or ch == "_":
+            start = i
+            while i < n and (expr[i].isalnum() or expr[i] == "_"):
+                i += 1
+            ident = expr[start:i]
+            prev = start - 1
+            while prev >= 0 and expr[prev].isspace():
+                prev -= 1
+            if (prev < 0 or expr[prev] != ".") and ident in ("forall", "exists", "count", "permutation"):
+                j = i
+                while j < n and expr[j].isspace():
+                    j += 1
+                if j < n and expr[j] == "(":
+                    depth = 0
+                    q: str | None = None
+                    esc = False
+                    close = -1
+                    for k in range(j, n):
+                        c = expr[k]
+                        if esc:
+                            esc = False
+                            continue
+                        if q is not None:
+                            if c == "\\":
+                                esc = True
+                            elif c == q:
+                                q = None
+                            continue
+                        if c in ('"', "'"):
+                            q = c
+                        elif c == "(":
+                            depth += 1
+                        elif c == ")":
+                            depth -= 1
+                            if depth == 0:
+                                close = k
+                                break
+                    if close < 0:
+                        return f"unclosed '{ident}(...)' expression"
+                    inner = expr[j + 1 : close].strip()
+                    args = [a.strip() for a in _split_top_level_commas(inner)] if inner else []
+                    if ident == "permutation":
+                        if len(args) != 2 or any(not a for a in args):
+                            return f"'{ident}(a, b)' requires exactly 2 arguments, got {len(args)}"
+                    else:
+                        if len(args) != 4 or any(not a for a in args):
+                            return f"'{ident}(i, lo, hi, body)' requires exactly 4 arguments, got {len(args)}"
+                        if not IDENT_RE.match(args[0]) or args[0].lower() == "result":
+                            return f"'{ident}' binder '{args[0]}' must be a valid non-reserved identifier"
+            continue
+        i += 1
     return None

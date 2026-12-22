@@ -1,0 +1,13 @@
+{
+  "profile": "verifiedmark-wasm/0.5",
+  "core": "verifiedmark-core/0.5",
+  "fixtures": {
+    "profiles/wasm/01_http_route_and_limits.wasm.v.md": {"passed": true, "stage": "ok"},
+    "profile-invalid/wasm/01_multi_form_do_pure_escape.wasm.v.md": {"passed": false, "stage": "capabilities"},
+    "profile-invalid/wasm/02_signed_rem_negative_index.wasm.v.md": {"passed": false, "stage": "proof"},
+    "profile-invalid/wasm/03_let_buffer_alias.wasm.v.md": {"passed": false, "stage": "check"},
+    "profile-invalid/wasm/04_unguarded_recursion.wasm.v.md": {"passed": false, "stage": "check"},
+    "profile-invalid/wasm/05_shift_width_overflow.wasm.v.md": {"passed": false, "stage": "proof"},
+    "profile-invalid/wasm/06_vacuous_bool_contract.wasm.v.md": {"passed": false, "stage": "vacuity"}
+  }
+}

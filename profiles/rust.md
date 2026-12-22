@@ -1,11 +1,11 @@
-# VerifiedMark Rust Profile (`verifiedmark-rust/0.4`)
+# VerifiedMark Rust Profile (`verifiedmark-rust/0.5`)
 
-**Status:** Release `v0.4` (Canonical Language Profile)  
-**Profile ID:** `verifiedmark-rust/0.4`  
-**Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.5` (Canonical Language Profile)  
+**Profile ID:** `verifiedmark-rust/0.5`  
+**Core Baseline:** `verifiedmark-core/0.5` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **Rust Profile** (`verifiedmark-rust/0.4`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.4`.
+The **Rust Profile** (`verifiedmark-rust/0.5`) defines standard, tool-agnostic VerifiedMark extensions for idiomatic stable Rust applications and libraries—mapping fixed-width signed and unsigned integers, `Option<T>`, `Result<T, E>`, payload `enum`s, explicit checked/saturating/wrapping arithmetic, panic-freedom proof obligations, `&mut` borrow invariants with `old(...)`, deterministic capability confinement (`no_std`, zero `unsafe` by default, zero ambient `RandomState` `HashMap`), and standard Rust module/crate PR diff-hiding conventions onto VerifiedMark Core `v0.5`.
 
 Implementing toolchains (such as [Plimsoll](https://github.com/bradwestness/plimsoll)) bind this profile to concrete Cargo subcommands, `syn`/compiler analyzers, proc-macro test generators, Z3 proof caches, and MCP oracle servers.
 

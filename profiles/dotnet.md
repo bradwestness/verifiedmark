@@ -1,11 +1,11 @@
-# VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.4`)
+# VerifiedMark .NET / C# Profile (`verifiedmark-dotnet/0.5`)
 
-**Status:** Release `v0.4` (Canonical Language Profile)  
-**Profile ID:** `verifiedmark-dotnet/0.4`  
-**Core Baseline:** `verifiedmark-core/0.4` ([`SPEC.md`](../SPEC.md))  
+**Status:** Working Draft `v0.5` (Canonical Language Profile)  
+**Profile ID:** `verifiedmark-dotnet/0.5`  
+**Core Baseline:** `verifiedmark-core/0.5` ([`SPEC.md`](../SPEC.md))  
 **Extension Rules:** [Profile & Extension Guide](../EXTENSIONS.md)
 
-The **.NET / C# Profile** (`verifiedmark-dotnet/0.4`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, spec-driven public visibility, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.4`.
+The **.NET / C# Profile** (`verifiedmark-dotnet/0.5`) defines standard, tool-agnostic VerifiedMark extensions for C# / .NET applications, mapping idiomatic .NET value types, `Nullable<T>`, records, enums, string predicates, checked and fixed-width bit-vector arithmetic, spec-driven public visibility, and `*.g.cs` diff-hiding conventions onto VerifiedMark Core `v0.5`.
 
 Implementing toolchains (such as [Floorplan](https://github.com/bradwestness/Floorplan)) bind this profile to their concrete Roslyn analyzers, source generators, proof caches, and CLI runners.
 

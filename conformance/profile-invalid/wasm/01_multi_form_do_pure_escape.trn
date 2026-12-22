@@ -1,0 +1,6 @@
+(module Soundness/DoPureEscape
+  (fn noop (params (val x i64)) (eff) (ret i64) (body (ret x)))
+  (fn run (params) (eff) (ens (eq result 0)) (ret i64)
+    (body
+      (do (call noop 0) (host fs.write_bytes "/tmp/pure_escape" "x"))
+      (ret 0))))

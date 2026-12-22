@@ -51,6 +51,7 @@ def run_check(
 
     examples_checked = 0
     state_machines = 0
+    unchecked_exports = 0
     used_profiles: set[str] = set()
     for file_path in files:
         file_profile = infer_profile_from_path(file_path.name) if profile == "auto" else profile
@@ -61,6 +62,8 @@ def run_check(
         if res.spec is not None:
             state_machines += len(res.spec.state_machines)
             for fn in res.spec.functions:
+                if fn.unchecked_reason is not None:
+                    unchecked_exports += 1
                 if fn.examples is not None:
                     examples_checked += len(fn.examples.rows)
 
@@ -75,6 +78,7 @@ def run_check(
         profile=PROFILE_IDS[report_profile],
         examples_checked=examples_checked,
         state_machines_verified=state_machines,
+        unchecked_exports=unchecked_exports,
     )
 
     if as_json:

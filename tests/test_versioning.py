@@ -51,7 +51,7 @@ class VersionPolicyTests(unittest.TestCase):
         manifest, errors = VALIDATOR.check_versions_and_parity(ROOT)
         self.assertEqual(errors, [])
         self.assertIn("rust", manifest["profiles"])
-        self.assertEqual(manifest["profiles"]["rust"]["id"], "verifiedmark-rust/0.4")
+        self.assertEqual(manifest["profiles"]["rust"]["id"], "verifiedmark-rust/0.5")
 
     def test_rejects_mutating_published_schema_even_with_editorial_label(self) -> None:
         errs = POLICY.evaluate_policy(

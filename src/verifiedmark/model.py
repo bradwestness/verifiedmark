@@ -1,4 +1,4 @@
-"""Typed AST models for VerifiedMark Core v0.4 specifications."""
+"""Typed AST models for VerifiedMark Core v0.5 specifications."""
 
 from __future__ import annotations
 
@@ -324,6 +324,7 @@ class SpecFunction:
     parameters: list[SpecParameter]
     return_type: str
     line: int
+    unchecked_reason: str | None = None
     contracts: list[SpecContract] = field(default_factory=list)
     examples: SpecExampleTable | None = None
     cases: list[SpecCase] = field(default_factory=list)
@@ -332,7 +333,7 @@ class SpecFunction:
     simulate: list[SpecSimulate] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "name": self.name,
             "parameters": [p.to_dict() for p in self.parameters],
             "return_type": self.return_type,
@@ -344,6 +345,9 @@ class SpecFunction:
             "fuzz": [f.to_dict() for f in self.fuzz],
             "simulate": [s.to_dict() for s in self.simulate],
         }
+        if self.unchecked_reason is not None:
+            out["unchecked_reason"] = self.unchecked_reason
+        return out
 
 
 @dataclass

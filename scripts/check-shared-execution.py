@@ -127,6 +127,7 @@ def verify(
     boundary: int = 7,
     replace_perm: str | None = None,
     stdio_table: bool = False,
+    replace_fn_body: str | None = None,
 ) -> tuple[int, dict]:
     with TemporaryDirectory(prefix=f"verifiedmark-{profile}-") as directory:
         workspace = Path(directory)
@@ -134,10 +135,16 @@ def verify(
             workspace, profile, negative, boundary,
             extra_export=extra_export, checked_overflow=checked_overflow,
         )
-        if wrong_example or missing_import or replace_perm or stdio_table:
+        if wrong_example or missing_import or replace_perm or stdio_table or replace_fn_body is not None:
             markdown = spec.read_text(encoding="utf-8")
             if replace_perm:
                 markdown = markdown.replace("- Only: `pure`", replace_perm)
+            if replace_fn_body is not None:
+                lines = markdown.splitlines()
+                h3_idx = next((i for i, ln in enumerate(lines) if ln.startswith("### ")), -1)
+                if h3_idx < 0:
+                    raise ValueError(f"missing H3 function heading in {spec}")
+                markdown = "\n".join(lines[: h3_idx + 1]) + "\n\n" + replace_fn_body.strip() + "\n"
             if stdio_table:
                 markdown = (
                     markdown
@@ -405,6 +412,75 @@ def probe_03(profile: str, command: list[str], profile_id: str, core_id: str, re
         print(f"PASS {profile} {label}")
 
 
+def probe_05(profile: str, command: list[str], profile_id: str, core_id: str, report_schema: str) -> None:
+    """Verify Core 0.5 and Report 0.5 rules across all six profiles."""
+    # 1. Passing baseline must emit verifiedmark-report/0.5 with evidence[] and stub_checks.
+    exit_code, report = verify(profile, command, profile_id)
+    require_verdict(exit_code, report, (0, True, "ok"))
+    if report.get("schema_version") != report_schema:
+        raise ValueError(f"expected {report_schema}, got {report.get('schema_version')}")
+    ev = report.get("evidence")
+    if not isinstance(ev, list) or not ev:
+        raise ValueError(f"Core 0.5 passing report missing evidence[]: {report}")
+    entry = ev[0]
+    if entry.get("core") != core_id or entry.get("profile") != profile_id or entry.get("eligible") is not True:
+        raise ValueError(f"invalid evidence[0] header: {entry}")
+    stub_checks = report.get("summary", {}).get("stub_checks")
+    if not isinstance(stub_checks, dict) or stub_checks.get("total", 0) < 1 or stub_checks.get("count", 0) < 1:
+        raise ValueError(f"Core 0.5 passing report missing non-empty summary.stub_checks: {report.get('summary')}")
+    print(f"PASS {profile} v0.5 report evidence[] & stub_checks ({stub_checks})")
+
+    # 2. Core 0.5 spec-strength & vacuity checks:
+    checks: tuple[tuple[str, tuple[int, bool, str], dict], ...] = (
+        (
+            "silent prose export rejected at parse",
+            (1, False, "parse"),
+            {"replace_fn_body": "Checks whether a value fits within the limit (prose only)."},
+        ),
+        (
+            "empty - Unchecked reason rejected at parse",
+            (1, False, "parse"),
+            {"replace_fn_body": "- Unchecked: ``"},
+        ),
+        (
+            "explicit - Unchecked reason passes with unchecked_exports >= 1",
+            (0, True, "ok"),
+            {"replace_fn_body": "- Unchecked: `explicit migration opt-out`"},
+        ),
+        (
+            "unbalanced bool example-only table rejected at parse",
+            (1, False, "parse"),
+            {"replace_fn_body": "| value | returns |\n| --- | --- |\n| 6 | true |\n| 7 | true |"},
+        ),
+        (
+            "vacuous contract (constant stub survives) rejected at vacuity",
+            (1, False, "vacuity"),
+            {"replace_fn_body": "- Returns `result == true or result == false`"},
+        ),
+        (
+            "expect failure vacuity stage passes on vacuous contract",
+            (0, True, "ok"),
+            {
+                "replace_fn_body": "- Returns `result == true or result == false`",
+                "append": "\n## Expect Failure\n\n- Stage: `vacuity`\n",
+            },
+        ),
+    )
+    for label, expected, options in checks:
+        exit_code, report = verify(profile, command, profile_id, **options)
+        require_verdict(exit_code, report, expected)
+        if report.get("schema_version") != report_schema:
+            raise ValueError(f"{label}: expected {report_schema}, got {report.get('schema_version')}")
+        if "unchecked_exports" in label:
+            if report.get("summary", {}).get("unchecked_exports", 0) < 1:
+                raise ValueError(f"{label}: expected summary.unchecked_exports >= 1, got {report.get('summary')}")
+        if expected == (1, False, "vacuity"):
+            witnesses = [d.get("witness", {}) for d in report.get("diagnostics", [])]
+            if not any(w.get("kind") == "vacuity" for w in witnesses):
+                raise ValueError(f"{label}: expected vacuity witness, got {report.get('diagnostics')}")
+        print(f"PASS {profile} {label}")
+
+
 def probe_04(profile: str, command: list[str], profile_id: str, core_id: str, report_schema: str) -> None:
     """Exercise Core 0.4 & Report 0.4 requirements through the verifier's public CLI."""
     _, name, _ = PROFILES[profile]
@@ -492,6 +568,75 @@ def probe_04(profile: str, command: list[str], profile_id: str, core_id: str, re
         print(f"PASS {profile} {label}")
 
 
+def probe_05(profile: str, command: list[str], profile_id: str, core_id: str, report_schema: str) -> None:
+    """Verify Core 0.5 and Report 0.5 rules across all six profiles."""
+    # 1. Passing baseline must emit verifiedmark-report/0.5 with evidence[] and stub_checks.
+    exit_code, report = verify(profile, command, profile_id)
+    require_verdict(exit_code, report, (0, True, "ok"))
+    if report.get("schema_version") != report_schema:
+        raise ValueError(f"expected {report_schema}, got {report.get('schema_version')}")
+    ev = report.get("evidence")
+    if not isinstance(ev, list) or not ev:
+        raise ValueError(f"Core 0.5 passing report missing evidence[]: {report}")
+    entry = ev[0]
+    if entry.get("core") != core_id or entry.get("profile") != profile_id or entry.get("eligible") is not True:
+        raise ValueError(f"invalid evidence[0] header: {entry}")
+    stub_checks = report.get("summary", {}).get("stub_checks")
+    if not isinstance(stub_checks, dict) or stub_checks.get("total", 0) < 1 or stub_checks.get("count", 0) < 1:
+        raise ValueError(f"Core 0.5 passing report missing non-empty summary.stub_checks: {report.get('summary')}")
+    print(f"PASS {profile} v0.5 report evidence[] & stub_checks ({stub_checks})")
+
+    # 2. Core 0.5 spec-strength & vacuity checks:
+    checks: tuple[tuple[str, tuple[int, bool, str], dict], ...] = (
+        (
+            "silent prose export rejected at parse",
+            (1, False, "parse"),
+            {"replace_fn_body": "Checks whether a value fits within the limit (prose only)."},
+        ),
+        (
+            "empty - Unchecked reason rejected at parse",
+            (1, False, "parse"),
+            {"replace_fn_body": "- Unchecked: ``"},
+        ),
+        (
+            "explicit - Unchecked reason passes with unchecked_exports >= 1",
+            (0, True, "ok"),
+            {"replace_fn_body": "- Unchecked: `explicit migration opt-out`"},
+        ),
+        (
+            "unbalanced bool example-only table rejected at parse",
+            (1, False, "parse"),
+            {"replace_fn_body": "| value | returns |\n| --- | --- |\n| 6 | true |\n| 7 | true |"},
+        ),
+        (
+            "vacuous contract (constant stub survives) rejected at vacuity",
+            (1, False, "vacuity"),
+            {"replace_fn_body": "- Returns `result == true or result == false`"},
+        ),
+        (
+            "expect failure vacuity stage passes on vacuous contract",
+            (0, True, "ok"),
+            {
+                "replace_fn_body": "- Returns `result == true or result == false`",
+                "append": "\n## Expect Failure\n\n- Stage: `vacuity`\n",
+            },
+        ),
+    )
+    for label, expected, options in checks:
+        exit_code, report = verify(profile, command, profile_id, **options)
+        require_verdict(exit_code, report, expected)
+        if report.get("schema_version") != report_schema:
+            raise ValueError(f"{label}: expected {report_schema}, got {report.get('schema_version')}")
+        if "unchecked_exports" in label:
+            if report.get("summary", {}).get("unchecked_exports", 0) < 1:
+                raise ValueError(f"{label}: expected summary.unchecked_exports >= 1, got {report.get('summary')}")
+        if expected == (1, False, "vacuity"):
+            witnesses = [d.get("witness", {}) for d in report.get("diagnostics", [])]
+            if not any(w.get("kind") == "vacuity" for w in witnesses):
+                raise ValueError(f"{label}: expected vacuity witness, got {report.get('diagnostics')}")
+        print(f"PASS {profile} {label}")
+
+
 def print_probe(label: str, exit_code: int, report: dict) -> None:
     summary = report.get("summary", {})
     print(json.dumps({
@@ -513,6 +658,7 @@ def main() -> int:
     probe.add_argument("--probe-core", action="store_true", help="observe checked overflow and Expect Failure handling")
     probe.add_argument("--probe-03", action="store_true", help="verify Core 0.3 and Report 0.3 requirements")
     probe.add_argument("--probe-04", action="store_true", help="verify Core 0.4 and Report 0.4 requirements")
+    probe.add_argument("--probe-05", action="store_true", help="verify Core 0.5 and Report 0.5 requirements")
     probe.add_argument("--wide", action="store_true", help="check exact i64 values above 2**53")
     parser.add_argument("profile", choices=(*PROFILES, "wasm-to-typescript"))
     parser.add_argument("command", nargs=argparse.REMAINDER, help="verifier command through its JSON flag")
@@ -521,7 +667,7 @@ def main() -> int:
         parser.error("supply a verifier command, such as storeypole verify --json")
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     if args.profile == "wasm-to-typescript":
-        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core or args.probe_03 or args.probe_04:
+        if len(args.command) != 2 or args.wide or args.probe_fuzz or args.probe_gates or args.probe_core or args.probe_03 or args.probe_04 or args.probe_05:
             parser.error("supply two installed executables, terrane and portafilter")
         try:
             run_federation(*args.command, versions)
@@ -531,9 +677,13 @@ def main() -> int:
         return 0
     key = "typescript" if args.profile == "javascript" else args.profile
     profile_id = versions["profiles"][key]["id"]
-    if args.probe_03 or args.probe_04:
-        flag = "--probe-04" if args.probe_04 else "--probe-03"
-        runner = probe_04 if args.probe_04 else probe_03
+    if args.probe_03 or args.probe_04 or args.probe_05:
+        if args.probe_05:
+            flag, runner = "--probe-05", probe_05
+        elif args.probe_04:
+            flag, runner = "--probe-04", probe_04
+        else:
+            flag, runner = "--probe-03", probe_03
         try:
             runner(
                 args.profile,

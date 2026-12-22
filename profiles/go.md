@@ -1,13 +1,13 @@
-# VerifiedMark Go Profile (`verifiedmark-go/0.3`)
+# VerifiedMark Go Profile (`verifiedmark-go/0.4`)
 
-- **Status:** Release `v0.3`
-- **Profile ID:** `verifiedmark-go/0.3`
-- **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.4`
+- **Profile ID:** `verifiedmark-go/0.4`
+- **Core Baseline:** `verifiedmark-core/0.5` ([Core specification](../SPEC.md))
 - **Spec File Suffix:** `*.go.v.md`
 - **Manifest File:** `_*.go.v.md` (optional, at most one per directory)
 - **Implementation Artifact:** Adjacent `<name>.go` or `<name>_test.go`
 
-[Storeypole](https://github.com/bradwestness/storeypole) implements this profile on `verifiedmark-core/0.4`. Its [conformance matrix](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) describes verification evidence and coverage.
+[Storeypole](https://github.com/bradwestness/storeypole) implements this profile on `verifiedmark-core/0.5`. Its [conformance matrix](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) describes verification evidence and coverage.
 
 ## 1. Source and signatures
 
