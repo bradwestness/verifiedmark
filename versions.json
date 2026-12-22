@@ -1,87 +1,87 @@
 {
-  "release": "0.4.0",
+  "release": "0.5.0",
   "core": {
-    "id": "verifiedmark-core/0.4",
-    "version": "0.4",
-    "status": "frozen",
+    "id": "verifiedmark-core/0.5",
+    "version": "0.5",
+    "status": "draft",
     "spec": "SPEC.md"
   },
   "schemas": {
     "ast": {
-      "id": "verifiedmark-ast/0.4",
-      "version": "0.4",
-      "status": "frozen",
-      "file": "schemas/ast.v0.4.schema.json"
+      "id": "verifiedmark-ast/0.5",
+      "version": "0.5",
+      "status": "draft",
+      "file": "schemas/ast.v0.5.schema.json"
     },
     "report": {
-      "id": "verifiedmark-report/0.4",
-      "version": "0.4",
-      "status": "frozen",
-      "file": "schemas/verify-report.v0.4.schema.json"
+      "id": "verifiedmark-report/0.5",
+      "version": "0.5",
+      "status": "draft",
+      "file": "schemas/verify-report.v0.5.schema.json"
     },
     "oracle_mcp": {
-      "id": "verifiedmark-oracle-mcp/0.4",
-      "version": "0.4",
-      "status": "frozen",
-      "file": "schemas/oracle-mcp.v0.4.schema.json"
+      "id": "verifiedmark-oracle-mcp/0.5",
+      "version": "0.5",
+      "status": "draft",
+      "file": "schemas/oracle-mcp.v0.5.schema.json"
     }
   },
   "profiles": {
     "wasm": {
-      "id": "verifiedmark-wasm/0.4",
-      "version": "0.4",
-      "core_baseline": "verifiedmark-core/0.4",
-      "status": "frozen",
+      "id": "verifiedmark-wasm/0.5",
+      "version": "0.5",
+      "core_baseline": "verifiedmark-core/0.5",
+      "status": "draft",
       "spec": "profiles/wasm.md",
       "suffix": "*.wasm.v.md",
       "wiki_page": "WebAssembly-Profile",
       "tools": ["Terrane"]
     },
     "dotnet": {
-      "id": "verifiedmark-dotnet/0.4",
-      "version": "0.4",
-      "core_baseline": "verifiedmark-core/0.4",
-      "status": "frozen",
+      "id": "verifiedmark-dotnet/0.5",
+      "version": "0.5",
+      "core_baseline": "verifiedmark-core/0.5",
+      "status": "draft",
       "spec": "profiles/dotnet.md",
       "suffix": "*.cs.v.md",
       "wiki_page": "DotNet-Profile",
       "tools": ["Floorplan"]
     },
     "rust": {
-      "id": "verifiedmark-rust/0.4",
-      "version": "0.4",
-      "core_baseline": "verifiedmark-core/0.4",
-      "status": "frozen",
+      "id": "verifiedmark-rust/0.5",
+      "version": "0.5",
+      "core_baseline": "verifiedmark-core/0.5",
+      "status": "draft",
       "spec": "profiles/rust.md",
       "suffix": "*.rs.v.md",
       "wiki_page": "Rust-Profile",
       "tools": ["Plimsoll"]
     },
     "python": {
-      "id": "verifiedmark-python/0.3",
-      "version": "0.3",
-      "core_baseline": "verifiedmark-core/0.4",
-      "status": "frozen",
+      "id": "verifiedmark-python/0.4",
+      "version": "0.4",
+      "core_baseline": "verifiedmark-core/0.5",
+      "status": "draft",
       "spec": "profiles/python.md",
       "suffix": "*.py.v.md",
       "wiki_page": "Python-Profile",
       "tools": ["Antivenin"]
     },
     "go": {
-      "id": "verifiedmark-go/0.3",
-      "version": "0.3",
-      "core_baseline": "verifiedmark-core/0.4",
-      "status": "frozen",
+      "id": "verifiedmark-go/0.4",
+      "version": "0.4",
+      "core_baseline": "verifiedmark-core/0.5",
+      "status": "draft",
       "spec": "profiles/go.md",
       "suffix": "*.go.v.md",
       "wiki_page": "Go-Profile",
       "tools": ["Storeypole"]
     },
     "typescript": {
-      "id": "verifiedmark-ts/0.3",
-      "version": "0.3",
-      "core_baseline": "verifiedmark-core/0.4",
-      "status": "frozen",
+      "id": "verifiedmark-ts/0.4",
+      "version": "0.4",
+      "core_baseline": "verifiedmark-core/0.5",
+      "status": "draft",
       "spec": "profiles/typescript.md",
       "suffix": "*.ts.v.md",
       "wiki_page": "TypeScript-Profile",

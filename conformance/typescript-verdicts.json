@@ -1,6 +1,6 @@
 {
-  "profile": "verifiedmark-ts/0.3",
-  "core": "verifiedmark-core/0.4",
+  "profile": "verifiedmark-ts/0.4",
+  "core": "verifiedmark-core/0.5",
   "fixtures": {
     "profiles/typescript/optional-counter.ts.v.md": {"stage": "ok", "passed": true},
     "profiles/typescript/refund.ts.v.md": {"stage": "ok", "passed": true},

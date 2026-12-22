@@ -1,0 +1,8 @@
+(module Soundness/VacuousBoolContract
+  (fn check_sig
+    (params (val sig i64))
+    (eff)
+    (ens (or (eq result true) (eq result false)))
+    (ret bool)
+    (body
+      (ret (gt sig 0)))))

@@ -1,13 +1,13 @@
-# VerifiedMark Profile & Extension Guide (`v0.4`)
+# VerifiedMark Profile & Extension Guide (`v0.5`)
 
-**Status:** Release `v0.4`  
-**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.4`)  
+**Status:** Working Draft `v0.5`  
+**Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.5`)  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 VerifiedMark uses a clean two-layer extension architecture:
 
-1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.4` for WebAssembly, `verifiedmark-dotnet/0.4` for .NET / C#, `verifiedmark-rust/0.4` for Rust, `verifiedmark-python/0.3` for Python, `verifiedmark-go/0.3` for Go, and `verifiedmark-ts/0.3` for TypeScript). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
-2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.4` (or earlier frozen Core baselines). Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
+1. **Canonical Language & Runtime Profiles (`profiles/` in this repository):** Tool-agnostic extensions defining portable spec types, semantics, and sections for an entire ecosystem (for example, `verifiedmark-wasm/0.5` for WebAssembly, `verifiedmark-dotnet/0.5` for .NET / C#, `verifiedmark-rust/0.5` for Rust, `verifiedmark-python/0.4` for Python, `verifiedmark-go/0.4` for Go, and `verifiedmark-ts/0.4` for TypeScript). Keeping language profiles canonical inside `verifiedmark` prevents fragmentation across tools in the same ecosystem.
+2. **Implementing Toolchains (external repositories):** Concrete verifiers, compilers, analyzers, and CLIs that target `verifiedmark-core/0.5` (or earlier frozen Core baselines). Each tool documents its CLI flags, diagnostics, and implementation details. Tool repositories can also host draft profiles for upstream review.
 
 ---
 
@@ -17,8 +17,8 @@ Every VerifiedMark Profile **MUST** publish a Profile specification declaring:
 
 | Field | Format | Example (WebAssembly) | Example (.NET / C#) |
 | :--- | :--- | :--- | :--- |
-| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.4` | `verifiedmark-dotnet/0.4` |
-| **Core Baseline** | `verifiedmark-core/<version>` | `verifiedmark-core/0.4` | `verifiedmark-core/0.4` |
+| **Profile ID** | `verifiedmark-<ecosystem>/<major>.<minor>` | `verifiedmark-wasm/0.5` | `verifiedmark-dotnet/0.5` |
+| **Core Baseline** | `verifiedmark-core/<version>` | `verifiedmark-core/0.5` | `verifiedmark-core/0.5` |
 | **Spec File Suffix** | `*.v.md` (Core) / `*.<ext>.v.md` (Profile) | `*.wasm.v.md` / `*.trn.v.md` | `*.cs.v.md` |
 | **Manifest File** *(optional)* | `_<name>.<ext>.v.md` | `_plate.trn.v.md` | *(optional directory policy)* |
 | **Implementation Artifact** | Glob / convention | `.trn/<name>.trn` | `<Name>.g.cs` |
@@ -32,7 +32,7 @@ Using the `*.v.md` / `*.<ext>.v.md` suffix convention ensures:
 
 ## 2. Permitted Extension Points
 
-A Profile **MAY** extend `verifiedmark-core/0.4` (or an earlier frozen Core baseline) at five well-defined points (see [`profiles/`](./profiles/) for concrete ecosystem definitions):
+A Profile **MAY** extend `verifiedmark-core/0.5` (or an earlier frozen Core baseline) at five well-defined points (see [`profiles/`](./profiles/) for concrete ecosystem definitions):
 
 1. **Host & Profile Types:** Add host-native primitive, collection, or qualified types to Core §5.1 (for example, `decimal`, `Option<T>`, `buf`, or `ns::TypeName`).
 2. **Capability Tokens & Host Confinement:** Register additional tokens under `## Permissions` (Core §4.2) and define compile-time or runtime enforcement (for example, Wasm import stripping or Roslyn `[FloorplanSpec]` / `[FloorplanCapability]` analyzers).
@@ -61,22 +61,22 @@ No Profile **MAY** violate these Core guarantees:
 
 | Ecosystem | Profile ID | Spec Suffix | Canonical Profile Spec |
 | :--- | :--- | :--- | :--- |
-| **WebAssembly** | `verifiedmark-wasm/0.4` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
-| **.NET / C#** | `verifiedmark-dotnet/0.4` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
-| **Rust** | `verifiedmark-rust/0.4` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
-| **Python** | `verifiedmark-python/0.3` | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
-| **Go** | `verifiedmark-go/0.3` | `*.go.v.md` | [`profiles/go.md`](./profiles/go.md) |
-| **TypeScript** | `verifiedmark-ts/0.3` | `*.ts.v.md` / `*.js.v.md` | [`profiles/typescript.md`](./profiles/typescript.md) |
+| **WebAssembly** | `verifiedmark-wasm/0.5` | `*.wasm.v.md` / `*.trn.v.md` | [`profiles/wasm.md`](./profiles/wasm.md) |
+| **.NET / C#** | `verifiedmark-dotnet/0.5` | `*.cs.v.md` | [`profiles/dotnet.md`](./profiles/dotnet.md) |
+| **Rust** | `verifiedmark-rust/0.5` | `*.rs.v.md` | [`profiles/rust.md`](./profiles/rust.md) |
+| **Python** | `verifiedmark-python/0.4` | `*.py.v.md` | [`profiles/python.md`](./profiles/python.md) |
+| **Go** | `verifiedmark-go/0.4` | `*.go.v.md` | [`profiles/go.md`](./profiles/go.md) |
+| **TypeScript** | `verifiedmark-ts/0.4` | `*.ts.v.md` / `*.js.v.md` | [`profiles/typescript.md`](./profiles/typescript.md) |
 
 ### Implementing Toolchains
 
 | Project | Status | Tool Conformance & Bindings |
 | :--- | :--- | :--- |
-| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.4` on `main` (`--probe-04` verified) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
-| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.4` on `main` (`--probe-04` verified) | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
-| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.4` on `main` (`--probe-04` verified) | [Plimsoll](https://plimsoll.westness.cc) |
-| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.3` on `main` (`--probe-04` verified) | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
-| **[Storeypole](https://github.com/bradwestness/storeypole)** | `verifiedmark-go/0.3` on `main` (`--probe-04` verified) | [Go profile](./profiles/go.md) · [Conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
-| **[Portafilter](https://github.com/bradwestness/portafilter)** | `verifiedmark-ts/0.3` on `main` (`--probe-04` verified) | [TypeScript profile](./profiles/typescript.md) · [Conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
+| **[Terrane](https://github.com/bradwestness/terrane)** | `verifiedmark-wasm/0.5` draft (targeting `--probe-05`) | [Terrane Bindings](https://github.com/bradwestness/terrane/blob/main/docs/Spec-Format-Specification.md) |
+| **[Floorplan](https://github.com/bradwestness/Floorplan)** | `verifiedmark-dotnet/0.5` draft (targeting `--probe-05`) | [Floorplan Bindings](https://github.com/bradwestness/Floorplan/blob/main/docs/Spec-Format.md) |
+| **[Plimsoll](https://github.com/bradwestness/plimsoll)** | `verifiedmark-rust/0.5` draft (targeting `--probe-05`) | [Plimsoll](https://plimsoll.westness.cc) |
+| **[Antivenin](https://github.com/bradwestness/antivenin)** | `verifiedmark-python/0.4` draft (targeting `--probe-05`) | [Conformance](https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md) |
+| **[Storeypole](https://github.com/bradwestness/storeypole)** | `verifiedmark-go/0.4` draft (targeting `--probe-05`) | [Go profile](./profiles/go.md) · [Conformance](https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md) |
+| **[Portafilter](https://github.com/bradwestness/portafilter)** | `verifiedmark-ts/0.4` draft (targeting `--probe-05`) | [TypeScript profile](./profiles/typescript.md) · [Conformance](https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md) |
 
 To propose a new canonical ecosystem Profile or register a new implementing toolchain, open a Pull Request against this repository following [`VERSIONING.md`](./VERSIONING.md).

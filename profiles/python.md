@@ -1,8 +1,8 @@
-# VerifiedMark Python Profile (`verifiedmark-python/0.3`)
+# VerifiedMark Python Profile (`verifiedmark-python/0.4`)
 
-- **Status:** Release `v0.3` (Canonical Language Profile)
-- **Profile ID:** `verifiedmark-python/0.3`
-- **Core Baseline:** `verifiedmark-core/0.4` ([Core specification](../SPEC.md))
+- **Status:** Working Draft `v0.4` (Canonical Language Profile)
+- **Profile ID:** `verifiedmark-python/0.4`
+- **Core Baseline:** `verifiedmark-core/0.5` ([Core specification](../SPEC.md))
 - **Extension Rules:** [Profile and extension guide](../EXTENSIONS.md)
 
 [Antivenin](https://github.com/bradwestness/antivenin) implements this profile

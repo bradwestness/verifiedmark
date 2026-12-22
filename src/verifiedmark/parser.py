@@ -1,4 +1,4 @@
-"""Zero-dependency reference parser for VerifiedMark Core v0.4."""
+"""Zero-dependency reference parser for VerifiedMark Core v0.5."""
 
 from __future__ import annotations
 
@@ -46,9 +46,11 @@ from verifiedmark.syntax import (
     parse_sequence_participants,
     parse_simulate_heading,
     parse_simulate_let,
+    parse_unchecked_bullet,
     split_table_row,
     unwrap_backticks,
     validate_case_binding,
+    validate_contract_primitives,
     validate_scenario_given_clause,
     validate_scenario_then_clause,
 )
@@ -111,13 +113,13 @@ PROFILE_EXTRA_PERM_DIRECTIVES: dict[str, frozenset[str]] = {
 }
 
 PROFILE_IDS: dict[str, str] = {
-    "core": "verifiedmark-core/0.4",
-    "wasm": "verifiedmark-wasm/0.4",
-    "dotnet": "verifiedmark-dotnet/0.4",
-    "rust": "verifiedmark-rust/0.4",
-    "python": "verifiedmark-python/0.3",
-    "go": "verifiedmark-go/0.3",
-    "typescript": "verifiedmark-ts/0.3",
+    "core": "verifiedmark-core/0.5",
+    "wasm": "verifiedmark-wasm/0.5",
+    "dotnet": "verifiedmark-dotnet/0.5",
+    "rust": "verifiedmark-rust/0.5",
+    "python": "verifiedmark-python/0.4",
+    "go": "verifiedmark-go/0.4",
+    "typescript": "verifiedmark-ts/0.4",
 }
 
 CORE_03_PROFILES = frozenset(PROFILE_IDS.keys())
@@ -822,6 +824,26 @@ class _SpecParser:
                     target=self._cur_fn.name,
                 )
                 return
+            unchecked_reason, unchecked_err = parse_unchecked_bullet(body)
+            if unchecked_err is not None:
+                self._err(unchecked_err, line=idx, target=self._cur_fn.name)
+                return
+            if unchecked_reason is not None:
+                if self._section != "behavior":
+                    self._err(
+                        "'- Unchecked:' is only valid on '## Behavior' exports",
+                        line=idx,
+                        target=self._cur_fn.name,
+                    )
+                elif self._cur_fn.unchecked_reason is not None:
+                    self._err(
+                        f"duplicate '- Unchecked:' directive on '{self._cur_fn.name}'",
+                        line=idx,
+                        target=self._cur_fn.name,
+                    )
+                else:
+                    self._cur_fn.unchecked_reason = unchecked_reason
+                return
             contract = parse_contract_bullet(body, idx)
             if contract is None and body.startswith("When "):
                 self._err(
@@ -831,7 +853,12 @@ class _SpecParser:
                 )
                 return
             if contract is not None:
-                if contract.kind == "given" and contains_result_ident(contract.expression):
+                prim_err = validate_contract_primitives(contract.expression)
+                if prim_err is None and contract.condition:
+                    prim_err = validate_contract_primitives(contract.condition)
+                if prim_err is not None:
+                    self._err(prim_err, line=idx, target=self._cur_fn.name)
+                elif contract.kind == "given" and contains_result_ident(contract.expression):
                     self._err(
                         "'result' is out of scope in '- Given' precondition",
                         line=idx,
@@ -892,3 +919,50 @@ class _SpecParser:
             for sim in fn.simulate:
                 if not sim.properties:
                     self._err("Simulate block must declare at least one property bullet", target=fn.name)
+            if self._has_behavior:
+                has_post = any(c.kind in ("returns", "when_returns") for c in fn.contracts)
+                has_table = fn.examples is not None and len(fn.examples.rows) > 0
+                has_concrete = has_table or bool(fn.cases or fn.scenarios or fn.fuzz or fn.simulate)
+                has_diagram = bool(self._state_machines or self._sequences)
+                if fn.unchecked_reason is None and not (has_post or has_concrete or has_diagram):
+                    self._err(
+                        f"Behavior export '{fn.name}' has no contract, executable check, or '- Unchecked: `<reason>`' justification",
+                        line=fn.line,
+                        target=fn.name,
+                    )
+                ret_low = fn.return_type.strip().lower()
+                if (
+                    fn.unchecked_reason is None
+                    and ret_low in ("bool", "boolean")
+                    and not has_post
+                    and not fn.scenarios
+                    and not fn.fuzz
+                    and not fn.simulate
+                    and not has_diagram
+                    and (has_table or bool(fn.cases))
+                ):
+                    outcomes: set[str] = set()
+                    if has_table and fn.examples is not None:
+                        ret_col = -1
+                        for ci, hdr in enumerate(fn.examples.headers):
+                            if hdr.strip().strip("`").lower() == "returns":
+                                ret_col = ci
+                                break
+                        if ret_col >= 0:
+                            for row in fn.examples.rows:
+                                if ret_col < len(row):
+                                    val = row[ret_col].strip().strip("`").lower()
+                                    if val in ("true", "false"):
+                                        outcomes.add(val)
+                    for case in fn.cases:
+                        if "returns" in case.bindings:
+                            val = case.bindings["returns"].strip().strip("`").lower()
+                            if val in ("true", "false"):
+                                outcomes.add(val)
+                    if outcomes and not ({"true", "false"} <= outcomes):
+                        missing = "false" if "true" in outcomes else "true"
+                        self._err(
+                            f"bool export '{fn.name}' verified by concrete examples only must cover both 'true' and 'false' outcomes (missing '{missing}')",
+                            line=fn.line,
+                            target=fn.name,
+                        )

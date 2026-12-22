@@ -19,7 +19,7 @@ from verifiedmark.report import AST_SCHEMA_VERSION, REPORT_SCHEMA_VERSION, VALID
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MINOR_VER_RE = re.compile(r"^\d+\.\d+$")
 VALID_STATUSES = {"draft", "frozen"}
-EXECUTABLE_PROFILES = {"go", "python", "typescript"}
+EXECUTABLE_PROFILES = {"go", "python", "typescript", "wasm"}
 
 
 def check_svg(path: pathlib.Path) -> list[str]:
@@ -231,8 +231,12 @@ def check_profile_verdicts(root: pathlib.Path, profile: str, info: dict) -> list
         passed = fixtures[name]
         if expected["passed"] is not passed or (stage == "ok") != passed or stage not in VALID_STAGES | {"ok"}:
             failures.append(f"{path.name}: verdict disagrees with fixture category: {name}")
-        if stage != "parse" and not fixture.with_suffix("").with_suffix("").is_file():
-            failures.append(f"missing {profile} implementation for {name!r}")
+        if stage != "parse":
+            if profile == "wasm":
+                if not passed and not fixture.with_suffix("").with_suffix("").with_suffix(".trn").is_file():
+                    failures.append(f"missing {profile} implementation for {name!r}")
+            elif not fixture.with_suffix("").with_suffix("").is_file():
+                failures.append(f"missing {profile} implementation for {name!r}")
         result = parse_document(fixture.read_text(encoding="utf-8"), spec_path=name, profile=profile)
         if result.passed != (stage != "parse"):
             failures.append(f"{profile} structural verdict differed from the fixture: {name}")

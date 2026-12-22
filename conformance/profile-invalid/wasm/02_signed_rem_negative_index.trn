@@ -1,0 +1,9 @@
+(module Soundness/SignedRemNegative
+  (fn bucket_index
+    (params (val h i64) (val size i64))
+    (eff)
+    (req (eq size 1024))
+    (ens (and (ge result 0) (lt result 1024)))
+    (ret i64)
+    (body
+      (ret (rem h size)))))

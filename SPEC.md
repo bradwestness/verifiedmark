@@ -1,7 +1,7 @@
-# VerifiedMark Core Specification (`v0.4`)
+# VerifiedMark Core Specification (`v0.5`)
 
-**Status:** Release `v0.4` (Normative Specification)  
-**Identifier:** `verifiedmark-core/0.4`  
+**Status:** Working Draft `v0.5` (Normative Specification)  
+**Identifier:** `verifiedmark-core/0.5`  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
 **VerifiedMark** is an open, language- and runtime-agnostic specification for **mechanically verifiable software specifications written in Markdown**. It is designed for trustworthy Spec-Driven Development (SDD): human authors write and review concise GitHub Flavored Markdown documents declaring capabilities, contracts, invariants, state machines, and scenarios, while static analyzers, SMT theorem provers (such as Z3), and deterministic test runners prove that an implementation satisfies the specification automatically.
@@ -20,7 +20,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHOULD**, **SHO
 - **Verifier (Oracle):** A conforming toolchain that parses a Specification Document, enforces its rules against an Implementation Artifact, and produces a deterministic pass/fail verdict with machine-readable diagnostics.
 - **Monotonic Narrowing:** Across ancestor manifests, `## Implements`, `## Bindings`, `## Imports`, and modular calls, a dependent or implementing specification **MAY** tighten `## Permissions` (fewer allowed capabilities, more denied capabilities) and `## Limits` (stricter proof or resource bounds), and **MUST NOT** widen them.
 
-A conforming `verifiedmark-core/0.3` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
+A conforming `verifiedmark-core/0.5` verifier implements Sections 2–12 (only the `coverage` and `mutation` pipeline stages in Section 12 are optional). Partial or in-progress verifiers **MUST** fail closed when encountering any Core construct they do not yet enforce.
 
 ---
 
@@ -195,6 +195,13 @@ Clamps a requested timeout into `[minSeconds, maxSeconds]`.
 1. **Reserved `result` Name:** No function parameter **MAY** be named `result` (prevents variable-capture bypasses in postconditions).
 2. **Exact Signature Parity:** Parameter arity, parameter types, and return type **MUST** match the implementation.
 3. **Anti-Cheat Contract Overlay:** Before invoking the formal verifier, the verifier **MUST** treat the specification's `Given` preconditions and `Returns`/`When` postconditions as authoritative—overlaying them onto the implementation so an agent or author cannot pass verification by weakening postconditions or silently strengthening preconditions in implementation code.
+4. **No Silent Prose (`- Unchecked: \`<reason>\``):** Every exported function under `## Behavior` **MUST** carry at least one mechanical verification obligation—a postcondition (`- Returns` or `- When ..., returns`), an executable check (inline example table with at least one row, `#### Case:`, `#### Scenario:`, `#### Fuzz`, `#### Simulate`, or participation in a `State Machine` or `Sequence`), or an explicit opt-out directive:
+
+```markdown
+- Unchecked: `FFI shim awaiting contract`
+```
+
+`- Unchecked:` **MUST** carry a non-empty backtick-delimited reason string, **MUST NOT** be duplicated on the same function, and is valid only on `## Behavior` exports (not `## Interface` or `## Tests`). A `## Behavior` export with neither an obligation nor `- Unchecked:` **MUST** be rejected at `parse` (tools migrating legacy codebases **MAY** provide an explicit ratcheting baseline that only permits the unchecked count to decrease).
 
 ### 6.2 BDD Contract Clauses
 
@@ -244,6 +251,9 @@ From **highest** to **lowest** precedence:
 | `old(e)` | Pre-state value of a mutated parameter or field (valid in postconditions only). |
 | `load(buf, i)` / `load_u8(bytes, i)` | Indexed element or unsigned byte (`0..=255`) access. |
 | `forall(i, lo, hi, body)` | Bounded universal quantifier: `body` holds for every integer `i` with `lo <= i < hi`. |
+| `exists(i, lo, hi, body)` | Bounded existential quantifier: `body` holds for at least one integer `i` with `lo <= i < hi` (dual of `forall`: `not forall(i, lo, hi, not (body))`). |
+| `count(i, lo, hi, body)` | Bounded integer count (`>= 0`) of indices `i` with `lo <= i < hi` for which `body` holds (`0 <= count(...) <= max(0, hi - lo)`). |
+| `permutation(a, b)` | `true` iff indexed collections `a` and `b` have equal length (`len(a) == len(b)`) and identical element multiplicities (for every value `v`, `count(i, 0, len(a), load(a, i) == v) == count(j, 0, len(b), load(b, j) == v)`). |
 
 **String Length & Alphabet Soundness:** When lowering strings to an SMT theory whose length primitive counts Unicode scalar values (such as SMT-LIB2 2.6 `(str.len s)`), a verifier **MUST NOT** conflate solver length with a host runtime's byte length or UTF-16 code-unit length without proving equivalence (for example, discharging `is_ascii(s)`, BMP-only for UTF-16, or modeling raw code units directly), and **MUST** fail closed on string literals exceeding the solver's modeled alphabet (for example, `> U+2FFFF` in SMT-LIB2 2.6). Verifiers **MAY** omit the equivalence obligation for emptiness-only comparisons (`len(s) == 0`, `!= 0`, `> 0`, `<= 0`, `< 1`, `>= 1`), which are invariant across byte, UTF-16 code-unit, and Unicode scalar lengths. *(Non-normative note: older SMT solvers such as Z3 4.8.x can time out intersecting Kleene-star regexes; asserting the tautological hierarchy `is_ascii_alphanumeric(s) implies is_ascii_printable(s)` and `is_ascii_printable(s) implies (is_ascii(s) and not has_control_chars(s))` lets solvers discharge subset obligations by unit propagation.)*
 
@@ -254,6 +264,13 @@ When a verifier performs assume-guarantee modular verification (or inlines a cal
 1. **Anti-Circularity Watermark:** A callee's `Returns` / `When` postconditions **MUST NOT** be assumed while discharging earlier safety obligations (overflow, division-by-zero, bounds, panic-freedom) or the callee's own `- Given` preconditions at a call site. Otherwise a callee with an unsatisfiable `Given` and vacuously proved `Returns false` could discharge its own false precondition.
 2. **Fail-Closed Recursion & Cycles:** Direct recursion, intra-module mutual recursion, and cross-module call cycles without a verified termination measure **MUST** fail closed rather than assuming unproved postconditions.
 3. **Limits Monotonicity:** Cross-spec modular calls, `## Implements`, and `## Bindings` **MUST** enforce **Monotonic Narrowing** (Section 1) on `## Limits` alongside `## Permissions`.
+
+### 6.5 Balanced `bool` Coverage & Trivial-Stub Non-Vacuity
+
+A specification whose contracts or concrete checks can be satisfied by a trivial constant return body fails to constrain behavior:
+
+1. **Balanced `bool` Examples:** Any `bool`-returning `## Behavior` export (not marked `- Unchecked:`) verified solely by concrete examples (`|` tables or `#### Case:` blocks, without formal postconditions, `#### Scenario:`, `#### Fuzz`, `#### Simulate`, or diagrams) **MUST** declare evidence for **both** `true` and `false` return outcomes; missing either outcome **MUST** be rejected at `parse`.
+2. **Trivial-Stub Refutation (`vacuity`):** During Stage 10 (`vacuity`, Section 12), a conforming verifier **MUST** test each non-`- Unchecked` `## Behavior` export against trivial constant stubs for its return type (`true` and `false` for `bool`, `0` for integer types, `""` for `string`/`bytes`). If any trivial stub still satisfies all declared contracts and concrete checks for that export, verification **MUST** fail at `stage: "vacuity"` with a `witness` of `kind: "vacuity"` identifying the surviving stub (unless covered by an explicit ratcheting migration baseline). For `bool` exports, rejecting both `true` and `false` stubs mechanically enforces balanced `true`/`false` coverage across formal contracts as well as examples.
 
 ---
 
@@ -558,19 +575,25 @@ verification inconclusive. It cannot satisfy `## Expect Failure`.
 
 ## 12. Verification Pipeline & Diagnostic Contract
 
+A conforming verifier **MUST** uphold the **Full-Count Verification Invariant**:
+- Every generated proof obligation **MUST** be discharged by the solver (obligations generated == obligations proved; verifiers **MUST NOT** silently truncate, cap, or drop obligations).
+- Every declared executable check (inline example rows, `#### Case:`, `#### Scenario:`, `#### Fuzz`, `#### Simulate`, `State Machine`, and `Sequence`) **MUST** execute on concrete `## Behavior` documents (declared checks == executed checks; verifiers **MUST NOT** silently skip checks and report success).
+- Unhandled syntax, expressions, statements, or contract forms **MUST** fail closed rather than being ignored.
+
 A conforming verifier **MUST** run gates in the following logical order, short-circuiting on failure (unless `## Expect Failure` matches):
 
-1. `parse` — Parse specification and ancestor manifests; enforce monotonic ceilings.
+1. `parse` — Parse specification and ancestor manifests; enforce monotonic ceilings, `- Unchecked:` rules, no silent prose, and balanced example-only `bool` coverage.
 2. `dependencies` — Resolve dependencies, verify content hashes, enforce attenuation, and check `## Topology`.
 3. `check` — Static type, ownership/nullability, and completeness checks.
 4. `capabilities` — Enforce effective `## Permissions` across all functions.
 5. `export` — Verify `## Behavior` signatures and spec-driven visibility.
-6. `proof` — Overlay spec contracts and `## Invariants`; discharge all obligations via SMT solver.
+6. `proof` — Overlay spec contracts and `## Invariants`; discharge all generated obligations via SMT solver (generated == proved).
 7. `budget` — Enforce profile resource ceilings (if declared).
-8. `scenario` — Execute example tables, `#### Case`, `#### State Machine`, `## Sequence`, and `#### Fuzz`.
-9. `simulate` — Execute `#### Simulate` multi-seed sweeps and replay-determinism checks.
-10. `coverage` *(optional)* — Measure branch coverage of verified implementations against declared examples, fuzzing, scenarios, and simulations.
-11. `mutation` *(optional)* — Run deterministic mutation completeness testing (killing mutants via SMT proofs and concrete checks, filtering equivalent mutants).
+8. `scenario` — Execute all declared example tables, `#### Case`, `#### State Machine`, `## Sequence`, and `#### Fuzz` checks (declared == executed).
+9. `simulate` — Execute all declared `#### Simulate` multi-seed sweeps and replay-determinism checks.
+10. `vacuity` — Run trivial-stub non-vacuity checks (`true`/`false` for `bool`, `0` for integers, `""` for `string`/`bytes`) across non-`- Unchecked` `## Behavior` exports (Section 6.5).
+11. `coverage` *(optional)* — Measure branch coverage of verified implementations against declared examples, fuzzing, scenarios, and simulations.
+12. `mutation` *(optional)* — Run deterministic mutation completeness testing (killing mutants via SMT proofs and concrete checks, filtering equivalent mutants).
 
 *Note on mutation:* Agreement on the proof domain establishes equivalence
 only on that domain. If a declared concrete case distinguishes a mutant, it
@@ -578,6 +601,6 @@ counts as a kill. For example, with `Given n == 0`, the expressions `n + n`
 and `n - n` agree for proofs. A row with `n = 1` and expected return `2`
 still distinguishes them.
 
-Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`ORACLE.md` Section 1](./ORACLE.md#1-verification-report-json-contract-verifiedmark-report03) and [`schemas/verify-report.v0.3.schema.json`](./schemas/verify-report.v0.3.schema.json) (`verifiedmark-report/0.3`).
+Machine-readable verification output (CLI `--json` or MCP tool responses) **MUST** conform to [`ORACLE.md` Section 1](./ORACLE.md#1-verification-report-json-contract-verifiedmark-report05) and [`schemas/verify-report.v0.5.schema.json`](./schemas/verify-report.v0.5.schema.json) (`verifiedmark-report/0.5`).
 
-Toolchains exposing an MCP verification server **SHOULD** follow the optional oracle convention in [`ORACLE.md` Section 2](./ORACLE.md#2-optional-mcp-agent-oracle-interface-verifiedmark-oracle-mcp03) and [`schemas/oracle-mcp.v0.3.schema.json`](./schemas/oracle-mcp.v0.3.schema.json).
+Toolchains exposing an MCP verification server **SHOULD** follow the optional oracle convention in [`ORACLE.md` Section 2](./ORACLE.md#2-optional-mcp-agent-oracle-interface-verifiedmark-oracle-mcp05) and [`schemas/oracle-mcp.v0.5.schema.json`](./schemas/oracle-mcp.v0.5.schema.json).
