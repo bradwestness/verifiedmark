@@ -1,6 +1,6 @@
 # VerifiedMark Profile & Extension Guide (`v0.5`)
 
-**Status:** Working Draft `v0.5`  
+**Status:** Release `v0.5`  
 **Core Reference:** [`SPEC.md`](./SPEC.md) (`verifiedmark-core/0.5`)  
 **Versioning Policy:** [`VERSIONING.md`](./VERSIONING.md)
 
