@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
-- **Working Draft VerifiedMark `0.5` (`verifiedmark-core/0.5`, `verifiedmark-report/0.5`, `verifiedmark-ast/0.5`, `verifiedmark-oracle-mcp/0.5`, `verifiedmark-wasm/0.5`, `verifiedmark-dotnet/0.5`, `verifiedmark-rust/0.5`, `verifiedmark-python/0.4`, `verifiedmark-go/0.4`, `verifiedmark-ts/0.4`):**
+- **Frozen VerifiedMark `0.5` Release (`verifiedmark-core/0.5`, `verifiedmark-report/0.5`, `verifiedmark-ast/0.5`, `verifiedmark-oracle-mcp/0.5`, `verifiedmark-wasm/0.5`, `verifiedmark-dotnet/0.5`, `verifiedmark-rust/0.5`, `verifiedmark-python/0.4`, `verifiedmark-go/0.4`, `verifiedmark-ts/0.4`):**
   - **Full-Count Verification Invariant (`SPEC.md` §12):** Normatively requires generated obligations == proved obligations, declared executable checks == executed checks, and fail-closed rejection on unhandled forms.
   - **No Silent Prose & Explicit `- Unchecked: \`<reason>\`` (`SPEC.md` §6.1, `ast.v0.5.schema.json`):** Every `## Behavior` export must carry at least one postcondition, executable check/diagram, or explicit backtick-delimited `- Unchecked: \`<reason>\`` opt-out (rejected on `## Interface`/`## Tests` and on empty/duplicate directives).
   - **Balanced `bool` Coverage & Stage 10 `vacuity` Stub Check (`SPEC.md` §6.5, §12, `verify-report.v0.5.schema.json`):** Requires concrete-only `bool` exports to cover both `true` and `false`, adds canonical pipeline stage `vacuity` (with `witness.kind: "vacuity"`, `summary.stub_checks`, and `summary.unchecked_exports`) refuting trivial constant return stubs (`true`/`false`/`0`/`""`).
