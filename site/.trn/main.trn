@@ -1,0 +1,55 @@
+; Pure-Terrane Slipform + Tarmac static site generator for `verifiedmark.westness.cc`.
+(module verifiedmark_site/main
+  (use std/alloc/str_buf as sb)
+  (use std/fs/file as fs)
+  (use std/text/str as tstr)
+  (use ext/browser/bridge as br)
+  (use verifiedmark_site/views/index as index_view)
+  (use verifiedmark_site/views/sitemap as sitemap_view)
+
+  (fn join_path
+    (params (ref dir bytes) (ref name bytes))
+    (eff alloc)
+    (ret bytes)
+    (body
+      (let b (call sb::str_buf_new 128))
+      (do (call sb::str_buf_push_bytes b dir))
+      (if (and (gt (len dir) 0) (not (call tstr::ends_with dir "/")))
+        (then (do (call sb::str_buf_push_u8 b 47))))
+      (do (call sb::str_buf_push_bytes b name))
+      (ret (call sb::str_buf_finish b))))
+
+  (fn copy_static
+    (params (ref src_path bytes) (ref out_dir bytes) (ref dst_name bytes))
+    (eff alloc fs)
+    (ret bool)
+    (body
+      (let raw (call fs::read_bytes src_path))
+      (if (eq (len raw) 0) (then (ret false)))
+      (ret (call fs::write_bytes (call join_path out_dir dst_name) raw))))
+
+  (fn main
+    (params (ref args bytes))
+    (eff alloc io fs)
+    (ens (or (eq result 0) (eq result 1)))
+    (ret i64)
+    (body
+      (let trimmed (call tstr::trim args))
+      (let out_dir (select (gt (len trimmed) 0) trimmed "site-dist"))
+      (if (not (call fs::write_bytes (call join_path out_dir "index.html") (call index_view::render)))
+        (then (ret 1)))
+      (if (not (call fs::write_bytes (call join_path out_dir "sitemap.xml") (call sitemap_view::render)))
+        (then (ret 1)))
+      (if (not (call fs::write_bytes (call join_path out_dir "terrane.boot.mjs") (call br::boot_module_js)))
+        (then (ret 1)))
+      (if (not (call copy_static "site/styles.css" out_dir "styles.css"))
+        (then (ret 1)))
+      (if (not (call copy_static "site/robots.txt" out_dir "robots.txt"))
+        (then (ret 1)))
+      (let msg (call sb::str_buf_new 128))
+      (do (call sb::str_buf_push_bytes msg "verifiedmark_site ok -> "))
+      (do (call sb::str_buf_push_bytes msg out_dir))
+      (do (call sb::str_buf_push_u8 msg 10))
+      (do (host io.write_bytes (call sb::str_buf_finish msg)))
+      (ret 0)))
+)

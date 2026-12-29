@@ -27,10 +27,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Assemble Pages bundle
+      - name: Install Z3 and Terrane
         run: |
-          mkdir -p ./site-dist/assets ./site-dist/schemas
-          cp -r ./site/* ./site-dist/
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+          curl -fsSL https://raw.githubusercontent.com/bradwestness/terrane/main/install.sh | sh
+          echo "$HOME/.terrane/bin" >> "$GITHUB_PATH"
+
+      - name: Verify and build Slipform site + browser Wasm
+        run: |
+          terrane verify site
+          terrane verify site/client
+          mkdir -p ./site-dist/wasm ./site-dist/assets ./site-dist/schemas ./.terrane
+          terrane build site/client -o ./site-dist/wasm/site.wasm
+          terrane build site --native -o ./.terrane/site-builder
+          ./.terrane/site-builder ./site-dist
+
+      - name: Assemble static assets, schemas, and CNAME
+        run: |
           cp -r ./assets/* ./site-dist/assets/
           cp -r ./schemas/* ./site-dist/schemas/
           echo "verifiedmark.westness.cc" > ./site-dist/CNAME

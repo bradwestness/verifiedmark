@@ -121,15 +121,16 @@ def check_versions_and_parity(root: pathlib.Path) -> tuple[dict, list[str]]:
     if schemas.get("report", {}).get("id") != REPORT_SCHEMA_VERSION:
         errors.append(f"src/verifiedmark/report.py: REPORT_SCHEMA_VERSION '{REPORT_SCHEMA_VERSION}' != versions.json")
 
-    # Sync site/index.html
-    site_text = (root / "site/index.html").read_text(encoding="utf-8")
+    # Sync site/views/**/*.trn.html
+    site_views = sorted((root / "site/views").rglob("*.trn.html"))
+    site_text = "\n".join(p.read_text(encoding="utf-8") for p in site_views)
     if f"VM-CORE-{core_ver}" not in site_text:
-        errors.append(f"site/index.html: missing 'VM-CORE-{core_ver}'")
+        errors.append(f"site/views: missing 'VM-CORE-{core_ver}'")
     if f"<code>{core_id}</code>" not in site_text:
-        errors.append(f"site/index.html: missing '<code>{core_id}</code>'")
+        errors.append(f"site/views: missing '<code>{core_id}</code>'")
     site_status = f"Release v{core_ver}" if core_status == "frozen" else f"Working Draft v{core_ver}"
     if site_status not in site_text:
-        errors.append(f"site/index.html: missing '{site_status}' in paper kicker")
+        errors.append(f"site/views: missing '{site_status}' in paper kicker")
 
     # Sync profiles & documentation parity
     readme_text = (root / "README.md").read_text(encoding="utf-8")
@@ -183,7 +184,7 @@ def check_versions_and_parity(root: pathlib.Path) -> tuple[dict, list[str]]:
         for doc_name, doc_text, tokens in (
             ("README.md", readme_text, [pid, pspec, *ptools]),
             ("EXTENSIONS.md", ext_text, [pid, pspec, *ptools]),
-            ("site/index.html", site_text, [pid, pspec, *ptools]),
+            ("site/views", site_text, [pid, pspec, *ptools]),
             ("docs/Home.md", home_text, [pid, pwiki, *ptools]),
             ("docs/_Sidebar.md", sidebar_text, [pwiki]),
             ("conformance/README.md", conf_readme_text, [psuffix]),
@@ -260,7 +261,13 @@ def main() -> int:
         "assets/seal.svg",
         "docs/Home.md",
         "docs/_Sidebar.md",
-        "site/index.html",
+        "site/_plate.trn.v.md",
+        "site/main.trn.v.md",
+        "site/client/_plate.trn.v.md",
+        "site/client/main.trn.v.md",
+        "site/views/layouts/base.trn.html",
+        "site/views/index.trn.html",
+        "site/views/sitemap.trn.xml",
         "site/styles.css",
     ):
         if not (ROOT / req).is_file():

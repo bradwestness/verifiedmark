@@ -2,3 +2,4 @@
 *.sh text eol=lf
 *.md text eol=lf
 *.svg text eol=lf
+**/.trn/**/*.trn linguist-generated=true

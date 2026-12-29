@@ -1,0 +1,207 @@
+      <!-- § 5 -->
+      <section id="sec-pipeline" class="wp-section">
+        <h2><span class="wp-sec-num">§ 5</span> Verification Oracle &amp; Diagnostic Contract</h2>
+        <p>
+          Conforming verifiers execute a deterministic nine-stage pipeline—<code>parse</code> &rarr; <code>dependencies</code> &rarr; <code>check</code> &rarr; <code>capabilities</code> &rarr; <code>export</code> &rarr; <code>proof</code> &rarr; <code>budget</code> &rarr; <code>scenario</code> &rarr; <code>simulate</code>—plus optional <code>coverage</code> and <code>mutation</code> stages, short-circuiting on the first violation unless a negative test suite declares a matching <code>## Expect Failure</code> stage. Whenever an SMT solver (such as Z3<sup class="cite"><a href="#ref-z3">[4]</a></sup> operating over SMT-LIB2<sup class="cite"><a href="#ref-smtlib">[5]</a></sup>), fuzzer, or chaos simulator refutes a specification, machine-readable JSON output MUST return a concrete witness so autonomous agents can repair defects without human triage:
+        </p>
+
+        <figure class="listing">
+          <figcaption class="listing-cap">
+            <span class="listing-label">Listing 2</span>
+            Normative JSON diagnostic and counterexample witness emitted upon SMT proof refutation.
+          </figcaption>
+          <pre><code>{
+  "schema_version": "verifiedmark-report/0.5",
+  "passed": false,
+  "stage": "proof",
+  "message": "can_refund violated postcondition.",
+  "diagnostics": [
+    {
+      "stage": "proof",
+      "target": "can_refund",
+      "message": "amount_cents &lt;= 0 implies result == false",
+      "witness": {
+        "kind": "smt",
+        "inputs": { "amount_cents": 0, "captured_cents": 100, "refunded_cents": 0 },
+        "actual": true
+      }
+    }
+  ]
+}</code></pre>
+        </figure>
+      </section>
+
+      <!-- § 6 -->
+      <section id="sec-profiles" class="wp-section">
+        <h2><span class="wp-sec-num">§ 6</span> Canonical Ecosystem Profiles</h2>
+        <p>
+          All six canonical ecosystem profiles target VerifiedMark Core <code>v0.5</code> and <code>verifiedmark-report/0.5</code>. See the <a href="#sec-verifiers">ecosystem verifiers</a> for implementations.
+        </p>
+
+        <div class="profile-grid">
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>WebAssembly Profile</h3>
+              <span class="profile-badge">verifiedmark-wasm/0.5</span>
+            </div>
+            <p>
+              Extends Core with indexed <code>buf</code> &amp; cross-package <code>ns::Type</code> types, Wasm <code>## Limits</code> (<code>Profile</code>, <code>Wasm size</code>, <code>Memory</code>, <code>Fuel</code>), BLAKE3-pinned &amp; capability-attenuated <code>## Dependencies</code>, <code>## Includes</code>, <code>## Entrypoint</code>, <code>## Routes</code>, and <code>.wit</code><sup class="cite"><a href="#ref-wit">[6]</a></sup> world export.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/wasm.md"><code>profiles/wasm.md</code></a> ·
+              Tool: <a href="https://terrane.westness.cc/">Terrane</a> (<code>*.trn.v.md</code>) ·
+              <a href="https://github.com/bradwestness/terrane/releases">Releases</a>
+            </div>
+          </div>
+
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>.NET / C# Profile</h3>
+              <span class="profile-badge">verifiedmark-dotnet/0.5</span>
+            </div>
+            <p>
+              Extends Core with exact C# value-type SMT encodings (<code>int</code>, <code>long</code>, <code>decimal</code> + <code>decimal.Round</code> via exact Z3 <code>Real</code>, ordinal <code>string</code> theory, <code>char</code>, <code>enum</code>, <code>readonly record struct</code>, and <code>Nullable&lt;T&gt;</code> with path-sensitive dereference safety), per-slice capability &amp; ASP.NET Core <code>Auth</code>/<code>Tenant</code> directives, Faultline chaos extensions, and <code>*.g.cs</code> analyzer coverage rules.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/dotnet.md"><code>profiles/dotnet.md</code></a> ·
+              Tool: <a href="https://floorplan.westness.cc/">Floorplan</a> (<code>*.cs.v.md</code>) ·
+              <a href="https://www.nuget.org/packages/Floorplan.Tool">NuGet</a>
+            </div>
+          </div>
+
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>Rust Profile</h3>
+              <span class="profile-badge">verifiedmark-rust/0.5</span>
+            </div>
+            <p>
+              Extends Core for idiomatic stable Rust with fixed-width signed/unsigned integers, <code>Option&lt;T&gt;</code> / <code>Result&lt;T, E&gt;</code> / payload <code>enum</code>s, explicit checked/saturating/wrapping arithmetic, panic-freedom (<code>- Panic: forbid</code>), <code>&amp;mut</code> borrow invariants with <code>old(...)</code>, deterministic capability confinement forbidding <code>unsafe</code> and ambient <code>RandomState</code> <code>HashMap</code> under <code>pure</code>, and paired <code>&lt;name&gt;.rs</code> modules.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/rust.md"><code>profiles/rust.md</code></a> ·
+              Tool: <a href="https://plimsoll.westness.cc/">Plimsoll</a> (<code>*.rs.v.md</code>) ·
+              <a href="https://crates.io/crates/cargo-plimsoll">crates.io</a>
+            </div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>Python Profile</h3>
+              <span class="profile-badge">verifiedmark-python/0.4</span>
+            </div>
+            <p>
+              Extends Core for ordinary typed Python modules with <code>Annotated[int, "i64"|"i32"]</code> fixed-width bounds, frozen <code>@dataclass</code> structural invariants, short-circuit optional narrowing, explicitly injected keyword-only capability ports (<code>db</code>, <code>fs</code>, <code>http</code>, <code>clock</code>, <code>rng</code>, <code>io</code>), bounded byte decoding, and deterministic virtual-host scenarios and <code>pytest</code> integration.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/python.md"><code>profiles/python.md</code></a> ·
+              Tool: <a href="https://antivenin.westness.cc/">Antivenin</a> (<code>*.py.v.md</code>) ·
+              <a href="https://pypi.org/project/antivenin/">PyPI</a>
+            </div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>Go Profile</h3>
+              <span class="profile-badge">verifiedmark-go/0.4</span>
+            </div>
+            <p>
+              Extends Core for ordinary Go packages with exact fixed-width <code>int32</code>/<code>int64</code> type identity, trailing <code>(T, error)</code> returns preserving boxed typed-nil pointers and custom error structs, mutable pointer receivers with alias tracking, <code>Instructions</code> budgets, modeled Go capability bindings (<code>alloc</code>, <code>clock</code>, <code>rng</code>, <code>io</code>, <code>fs</code>, <code>db</code>, <code>http</code>), and generated native <code>*_storeypole_test.go</code> suites.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/go.md"><code>profiles/go.md</code></a> ·
+              Tool: <a href="https://storeypole.westness.cc/">Storeypole</a> (<code>*.go.v.md</code>) ·
+              <a href="https://pkg.go.dev/github.com/bradwestness/storeypole/cmd/storeypole">pkg.go.dev</a>
+            </div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-card-head">
+              <h3>TypeScript Profile</h3>
+              <span class="profile-badge">verifiedmark-ts/0.4</span>
+            </div>
+            <p>
+              Extends Core for TypeScript (<code>*.ts.v.md</code>) and <code>checkJs</code> JavaScript (<code>*.js.v.md</code>) ES modules with portable signed 64-bit/32-bit <code>BigInt</code> arithmetic, <code>Uint8Array</code> byte proofs, immutable <code>readonly</code> records and <code>Option&lt;Record&gt;</code> returns, UTF-16 string predicates, virtual <code>Fetch</code>/<code>Clock</code>/<code>Host</code> ports, signed 64-bit simulations, and executable <code>.wasm</code> federation receipts.
+            </p>
+            <div class="profile-meta">
+              Spec: <a href="https://github.com/bradwestness/verifiedmark/blob/main/profiles/typescript.md"><code>profiles/typescript.md</code></a> ·
+              Tool: <a href="https://portafilter.westness.cc/">Portafilter</a> (<code>*.ts.v.md</code> / <code>*.js.v.md</code>) ·
+              <a href="https://jsr.io/@bradwestness/portafilter">JSR</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- § 7 -->
+      <section id="sec-conformance" class="wp-section">
+        <h2><span class="wp-sec-num">§ 7</span> Reference Implementation, Conformance &amp; Tools</h2>
+
+        <h3 id="sec-reference">7.1 Python Reference Implementation (<code>verifiedmark</code>)</h3>
+        <p>
+          To provide an authoritative, executable baseline for tool authors and CI pipelines without tying Core to any specific SMT solver or host runtime, this repository publishes a <strong>zero-dependency, pure-stdlib Python (<code>&gt;= 3.10</code>) reference implementation</strong> on <a href="https://pypi.org/project/verifiedmark/">PyPI</a> (source under <a href="https://github.com/bradwestness/verifiedmark/tree/main/src/verifiedmark"><code>src/verifiedmark/</code></a>). It implements the full <code>verifiedmark-core/0.5</code> parser (plus backward compatibility for frozen <code>0.2</code> and <code>0.3</code> reports), structural linter, canonical AST serializer, and report schema validator, automatically discovering <code>*.v.md</code> files and inferring profiles from <code>*.&lt;ext&gt;.v.md</code> suffixes while ignoring ordinary prose Markdown files.
+        </p>
+
+        <figure class="listing">
+          <figcaption class="listing-cap">
+            <span class="listing-label">Listing 3</span>
+            Using the zero-dependency Python reference CLI (via PyPI <code>uvx</code> or source) to lint specs, emit canonical AST JSON, and validate oracle reports.
+          </figcaption>
+          <pre><code># Lint *.v.md specs directly from PyPI (auto-detects profile, ignores README.md)
+uvx verifiedmark check conformance/valid conformance/profiles --json
+
+# Parse a specification into canonical verifiedmark-ast/0.4 JSON
+uvx verifiedmark parse conformance/valid/02_invariants_and_fuzz.v.md
+
+# Validate a verifier's JSON report against verifiedmark-report/0.2, 0.3, or 0.4
+uvx verifiedmark validate-report conformance/reports/valid_counterexample.json</code></pre>
+        </figure>
+
+        <h3>7.2 JSON Schemas &amp; Conformance Corpus</h3>
+        <p>
+          Alongside the reference parser, the repository publishes canonical Draft 2020-12 JSON Schemas (<a href="/schemas/verify-report.v0.4.schema.json"><code>verify-report.v0.4</code></a>, <a href="/schemas/ast.v0.4.schema.json"><code>ast.v0.4</code></a>, and optional MCP oracle schemas in <a href="https://github.com/bradwestness/verifiedmark/blob/main/ORACLE.md"><code>ORACLE.md</code></a> / <a href="/schemas/oracle-mcp.v0.4.schema.json"><code>oracle-mcp.v0.4</code></a>, alongside immutable published <code>v0.1</code>, <code>v0.2</code>, and <code>v0.3</code> schemas) and a portable conformance fixture corpus under <a href="https://github.com/bradwestness/verifiedmark/tree/main/conformance"><code>conformance/</code></a> covering valid Core documents, profile specimens, report fixtures, and intentionally malformed or unsound specifications (missing titles, reserved <code>result</code> parameter/constant shadowing, duplicate constants, unclosed fences, dual <code>## Behavior</code>/<code>## Tests</code> conflicts, and <code>@file("../...")</code> path-traversal attempts) that every conforming parser must reject.
+        </p>
+        <h3 id="sec-verifiers">7.3 Ecosystem Verifiers</h3>
+        <p>The <a href="https://github.com/bradwestness/verifiedmark/wiki/Reference-Implementations">reference release matrix</a> lists released tools, exact fixture revisions, and verified coverage. The <a href="https://github.com/bradwestness/verifiedmark/tree/v0.4.0/conformance#shared-execution">shared execution corpus</a> runs the same contract through each verifier and checks its report.</p>
+        <ul class="wp-list">
+          <li><strong><a href="https://terrane.westness.cc/">Terrane</a></strong> (<code>*.trn.v.md</code>)<sup class="cite"><a href="#ref-terrane">[7]</a></sup> — Targets <code>verifiedmark-core/0.5</code> and <code>verifiedmark-wasm/0.5</code> with a 12-pass self-hosted WebAssembly compiler, Cranelift AOT backend, invocation-only fuel metering, <code>evidence[]</code> attestation receipts, and verified standard library plates. <a href="https://github.com/bradwestness/terrane/releases">GitHub Releases</a> · <a href="https://github.com/bradwestness/terrane">Source</a></li>
+          <li><strong><a href="https://floorplan.westness.cc/">Floorplan</a></strong> (<code>*.cs.v.md</code>)<sup class="cite"><a href="#ref-floorplan">[8]</a></sup> — Targets <code>verifiedmark-core/0.5</code> and <code>verifiedmark-dotnet/0.5</code> for .NET 10+ applications via Roslyn capability analyzers (<code>FP0001</code>–<code>FP0006</code>), export visibility enforcement, Faultline chaos scenarios, foreign contract axioms, and disk-cached Z3 proofs. <a href="https://www.nuget.org/packages/Floorplan.Tool">NuGet</a> · <a href="https://github.com/bradwestness/Floorplan/wiki/Spec-Format#verifiedmark-conformance-status">Conformance</a></li>
+          <li><strong><a href="https://plimsoll.westness.cc/">Plimsoll</a></strong> (<code>*.rs.v.md</code>)<sup class="cite"><a href="#ref-plimsoll">[9]</a></sup> — Targets <code>verifiedmark-core/0.5</code> and <code>verifiedmark-rust/0.5</code> for stable Rust via <code>cargo plimsoll</code>, <code>syn</code> capability &amp; panic-freedom analysis, <code>spec_tests!</code> proc-macro execution, optional coverage/mutation gates, SHA-256 disk-cached Z3 proofs, and an <code>ORACLE.md</code> MCP server. <a href="https://crates.io/crates/cargo-plimsoll">crates.io</a> · <a href="https://github.com/bradwestness/plimsoll/blob/main/CONFORMANCE.md">Conformance</a></li>
+          <li><strong><a href="https://antivenin.westness.cc/">Antivenin</a></strong> (<code>*.py.v.md</code>)<sup class="cite"><a href="#ref-antivenin">[10]</a></sup> — Targets <code>verifiedmark-core/0.5</code> and <code>verifiedmark-python/0.4</code> for ordinary typed Python modules via Z3 contract proofs, injected virtual host ports, executable <code>.wasm</code> federation, completeness gates, and a <code>pytest</code> plugin. <a href="https://pypi.org/project/antivenin/">PyPI</a> · <a href="https://github.com/bradwestness/antivenin/blob/main/CONFORMANCE.md">Conformance</a></li>
+          <li><strong><a href="https://storeypole.westness.cc/">Storeypole</a></strong> (<code>*.go.v.md</code>)<sup class="cite"><a href="#ref-storeypole">[11]</a></sup> — Targets <code>verifiedmark-core/0.5</code> and <code>verifiedmark-go/0.4</code> for Go 1.26+ packages using Go SSA, Z3 proofs, all 10 Core capabilities, executable <code>.wasm</code> federation, and generated native <code>*_storeypole_test.go</code> suites. <a href="https://pkg.go.dev/github.com/bradwestness/storeypole/cmd/storeypole">pkg.go.dev</a> · <a href="https://github.com/bradwestness/storeypole/blob/main/CONFORMANCE.md">Conformance</a></li>
+          <li><strong><a href="https://portafilter.westness.cc/">Portafilter</a></strong> (<code>*.ts.v.md</code> / <code>*.js.v.md</code>)<sup class="cite"><a href="#ref-portafilter">[12]</a></sup> — Targets <code>verifiedmark-core/0.5</code> and <code>verifiedmark-ts/0.4</code> for TypeScript and <code>checkJs</code> JavaScript modules with Z3 proofs, mutable records, bounded arrays, signed 64-bit simulations, budgets, virtual hosts, and executable <code>.wasm</code> federation. <a href="https://jsr.io/@bradwestness/portafilter">JSR</a> · <a href="https://github.com/bradwestness/portafilter/blob/main/docs/core-conformance.md">Conformance</a></li>
+        </ul>
+      </section>
+
+      <!-- § 8 -->
+      <section id="sec-references" class="wp-section">
+        <h2><span class="wp-sec-num">§ 8</span> References</h2>
+        <ol class="ref-list">
+          <li id="ref-rfc2119">S. Bradner, <em>&ldquo;Key words for use in RFCs to Indicate Requirement Levels,&rdquo;</em> <a href="https://www.rfc-editor.org/rfc/rfc2119">RFC 2119</a>, IETF, 1997.</li>
+          <li id="ref-commonmark">John MacFarlane, <a href="https://spec.commonmark.org/"><em>CommonMark Specification</em></a>, Version 0.31.2.</li>
+          <li id="ref-gfm">GitHub, <a href="https://github.github.com/gfm/"><em>GitHub Flavored Markdown Spec</em></a>, Version 0.29-gfm.</li>
+          <li id="ref-z3">Leonardo de Moura &amp; Nikolaj Bj&oslash;rner, <em>&ldquo;Z3: An Efficient SMT Solver,&rdquo;</em> TACAS 2008, LNCS 4963, pp. 337–340; <a href="https://github.com/Z3Prover/z3">Z3Prover/z3</a>.</li>
+          <li id="ref-smtlib">Clark Barrett, Pascal Fontaine, &amp; Cesare Tinelli, <a href="https://smt-lib.org/"><em>The SMT-LIB Standard</em></a>, Version 2.6.</li>
+          <li id="ref-wit">Bytecode Alliance, <a href="https://component-model.bytecodealliance.org/design/wit.html"><em>WebAssembly Interface Types (WIT) &amp; Component Model</em></a>.</li>
+          <li id="ref-terrane">Brad Westness, <a href="https://terrane.westness.cc/"><em>Terrane — Agent-First, SMT-Verified Systems Language</em></a> (<a href="https://github.com/bradwestness/terrane">GitHub</a>).</li>
+          <li id="ref-floorplan">Brad Westness, <a href="https://floorplan.westness.cc/"><em>Floorplan — VerifiedMark Toolkit for .NET / C#</em></a> (<a href="https://github.com/bradwestness/Floorplan">GitHub</a>).</li>
+          <li id="ref-plimsoll">Brad Westness, <a href="https://plimsoll.westness.cc/"><em>Plimsoll — VerifiedMark Toolkit for Stable Rust</em></a> (<a href="https://github.com/bradwestness/plimsoll">GitHub</a>).</li>
+          <li id="ref-antivenin">Brad Westness, <a href="https://antivenin.westness.cc/"><em>Antivenin for Python</em></a> (<a href="https://github.com/bradwestness/antivenin">GitHub</a>).</li>
+          <li id="ref-storeypole">Brad Westness, <a href="https://storeypole.westness.cc/"><em>Storeypole for Go</em></a> (<a href="https://github.com/bradwestness/storeypole">GitHub</a>).</li>
+          <li id="ref-portafilter">Brad Westness, <a href="https://portafilter.westness.cc/"><em>Portafilter for JavaScript and TypeScript</em></a> (<a href="https://github.com/bradwestness/portafilter">GitHub</a>).</li>
+        </ol>
+      </section>
+
+      <footer class="colophon">
+        <img class="colophon-seal" src="assets/seal.svg" alt="" width="56" height="56" aria-hidden="true" />
+        <div class="colophon-text">
+          <p>
+            Set in Newsreader &amp; IBM Plex Mono on archival stationery styling. VerifiedMark is open-source under the MIT License. Built with <a href="https://terrane.westness.cc/docs/Slipform.html">Slipform</a>.
+          </p>
+          <div class="colophon-links">
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md">SPEC.md</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md">EXTENSIONS.md</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/VERSIONING.md">Versioning</a>
+            <a href="https://github.com/bradwestness/verifiedmark/wiki">Wiki</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/ROADMAP.md">Roadmap</a>
+            <a href="https://github.com/bradwestness/verifiedmark/blob/main/CHANGELOG.md">Changelog</a>
+            <a href="https://westness.cc/discord" title="Join #verifiedmark on the westness.cc Discord">Discord (#verifiedmark)</a>
+            <a href="https://westness.cc">westness.cc</a>
+          </div>
+        </div>
+      </footer>
