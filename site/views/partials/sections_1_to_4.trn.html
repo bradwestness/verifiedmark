@@ -1,0 +1,236 @@
+      <!-- § 1 -->
+      <section id="sec-intro" class="wp-section">
+        <h2><span class="wp-sec-num">§ 1</span> Introduction &amp; Motivation</h2>
+        <p>
+          As autonomous coding agents generate an increasing share of production software, the primary engineering bottleneck has shifted from <em>writing</em> implementation code to <em>verifying</em> that agent-produced diffs obey human intent. Prose-first SDD frameworks (such as OpenSpec and Spec Kit) organize requirements into Markdown plans before synthesis, but enforcement remains advisory: when an agent weakens an edge case, leaks an ambient filesystem call, or introduces a 64-bit integer overflow, the Markdown specification offers no mechanical objection.
+        </p>
+        <p>
+          <strong>VerifiedMark</strong> establishes a formal middle ground—a specification document that reads naturally on a GitHub pull request while functioning as an authoritative verification oracle. Like a physical wax seal pressed onto correspondence, a passing VerifiedMark check attests that the sealed implementation has been mechanically proved against every declared boundary.
+        </p>
+
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Approach</th>
+                <th>Authoring Surface</th>
+                <th>Verification Scope</th>
+                <th>Anti-Cheat Guarantee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prose SDD</strong> (OpenSpec, Spec Kit)</td>
+                <td>Narrative Markdown</td>
+                <td>Manual / LLM review</td>
+                <td>None (advisory prose)</td>
+              </tr>
+              <tr>
+                <td><strong>BDD Runners</strong> (Gherkin, Gauge)</td>
+                <td>Scenarios + glue code</td>
+                <td>Finite example inputs</td>
+                <td>Test-suite dependent</td>
+              </tr>
+              <tr>
+                <td><strong>Formal Provers</strong> (Dafny, TLA+, Lean)</td>
+                <td>Specialized math syntax</td>
+                <td>Universal mathematical proof</td>
+                <td>Strong, but not PR-native Markdown</td>
+              </tr>
+              <tr>
+                <td><strong>VerifiedMark</strong></td>
+                <td><strong>Standard GFM Markdown</strong></td>
+                <td><strong>SMT proofs + capabilities + FSMs + tables</strong></td>
+                <td><strong>Normative anti-cheat overlay</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- § 2 -->
+      <section id="sec-invariants" class="wp-section">
+        <h2><span class="wp-sec-num">§ 2</span> Non-Negotiable Trust Invariants</h2>
+        <p>
+          Every conforming VerifiedMark Core verifier and every ecosystem Profile must uphold six foundational invariants defined in <a href="https://github.com/bradwestness/verifiedmark/blob/main/EXTENSIONS.md"><code>EXTENSIONS.md</code></a>.<sup class="cite"><a href="#ref-rfc2119">[1]</a></sup> Two invariants in particular distinguish VerifiedMark from conventional test or documentation formats:
+        </p>
+
+        <div class="theorem-box">
+          <div class="theorem-head">Invariant 1 — Anti-Cheat Contract Overlay</div>
+          <p>
+            Before invoking an SMT solver, a conforming verifier MUST treat the VerifiedMark document's <code>Given</code> preconditions, <code>Returns</code>/<code>When</code> postconditions, and <code>## Invariants</code> as authoritative—overlaying them onto the implementation so generated code can never pass by weakening assertions or silently tightening preconditions.
+          </p>
+        </div>
+
+        <div class="theorem-box">
+          <div class="theorem-head">Invariant 2 — Monotonic Ceiling Composition</div>
+          <p>
+            Whenever directory manifests or hierarchical policies are active, ancestor <code>## Permissions</code> and numeric <code>## Limits</code> compose outermost-first. Descendant manifests and leaf specifications MAY narrow permissions or tighten ceilings and MUST NOT widen them.
+          </p>
+        </div>
+
+        <p>
+          In addition, all Profiles must preserve: (3) clean <strong>GitHub Flavored Markdown renderability</strong><sup class="cite"><a href="#ref-gfm">[3]</a></sup> without bespoke preprocessors; (4) prohibition of the reserved parameter name <code>result</code> to prevent postcondition variable capture; (5) <strong>fail-closed parsing</strong> of unclosed fences, unknown Core directives, and unsafe <code>@file(...)</code> paths; and (6) <strong>deterministic verdicts</strong> accompanied by concrete counterexample witnesses whenever a proof, fuzz property, or simulation is refuted.
+        </p>
+      </section>
+
+      <!-- § 3 -->
+      <section id="sec-core" class="wp-section">
+        <h2><span class="wp-sec-num">§ 3</span><span>Core Specification Overview (<code>verifiedmark-core/0.5</code>)</span></h2>
+        <p>
+          The normative Core specification (<a href="https://github.com/bradwestness/verifiedmark/blob/main/SPEC.md"><code>SPEC.md</code></a>) standardizes the <code>*.v.md</code> file suffix (and profile-qualified <code>*.&lt;ext&gt;.v.md</code> such as <code>*.trn.v.md</code>, <code>*.cs.v.md</code>, <code>*.rs.v.md</code>, <code>*.py.v.md</code>, <code>*.go.v.md</code>, <code>*.ts.v.md</code>, and <code>*.js.v.md</code> so universal <code>**/*.v.md</code> globs never collide with prose Markdown) and a minimal, unambiguous heading hierarchy: a single <code># Module/Path</code> title with summary prose, top-level <code>H2</code> sections (<code>## Permissions</code>, <code>## Constants</code>, <code>## Invariants</code>, <code>## Limits</code>, <code>## Implements</code>, <code>## Imports</code>, <code>## Bindings</code>, <code>## Behavior</code>, <code>## Interface</code>, <code>## Tests</code>, <code>## Expect Failure</code>, <code>## State Machine</code>, <code>## Topology</code>, <code>## Sequence</code>), exported function signatures at <code>H3</code>, and per-function verification subsections at <code>H4</code>.
+        </p>
+
+        <figure class="listing">
+          <figcaption class="listing-cap">
+            <span class="listing-label">Listing 1</span>
+            A complete, portable VerifiedMark Core v0.5 specification combining capability confinement, checked overflow, BDD contracts, and inline acceptance examples.
+          </figcaption>
+          <pre><code># Orders/RefundRules
+
+Determines whether an order refund is permitted within captured funds.
+
+## Permissions
+- Only: `pure`
+
+## Limits
+- Overflow: checked
+
+## Behavior
+
+### `can_refund(amount_cents: int, captured_cents: int, refunded_cents: int) -&gt; bool`
+
+Returns `true` iff `amount_cents` is positive and fits within remaining funds.
+
+- Given `0 &lt;= refunded_cents &lt;= captured_cents`
+- When `amount_cents &lt;= 0`, returns `result == false`
+- Returns `result == (amount_cents &gt; 0 and amount_cents &lt;= captured_cents - refunded_cents)`
+
+| amount_cents | captured_cents | refunded_cents | returns |
+| --- | --- | --- | --- |
+| 500 | 1000 | 0 | true |
+| 1500 | 1000 | 0 | false |
+| 0 | 1000 | 0 | false |</code></pre>
+        </figure>
+      </section>
+
+      <!-- § 4 -->
+      <section id="sec-architecture" class="wp-section">
+        <h2><span class="wp-sec-num">§ 4</span> The Two-Layer Profile Architecture</h2>
+        <p>
+          A common failure mode of cross-language standards is either over-specifying a single runtime's quirks in the core document or letting every tool invent an incompatible dialect. VerifiedMark avoids both pitfalls by separating <strong>Canonical Ecosystem Profiles</strong> (maintained tool-agnostically inside <code>verifiedmark/profiles/</code>) from <strong>Implementing Toolchains</strong> (which live in their own repositories and document CLI flags, diagnostic IDs, proof caches, and code generators locally).
+        </p>
+
+        <figure class="wp-figure">
+          <div class="wp-figure-plate">
+            <svg class="wp-svg" viewBox="0 0 760 472" role="img" aria-label="Fig. 1: Layered architecture of VerifiedMark showing all six implementing toolchains on the left, all six canonical ecosystem profiles in the middle, and VerifiedMark Core v0.5 on the right">
+              <defs>
+                <marker id="wp-arr-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--ink-muted)"></path>
+                </marker>
+              </defs>
+
+              <rect x="4" y="4" width="752" height="464" rx="2" fill="none" stroke="var(--rule-strong)" stroke-width="1"></rect>
+              <rect x="9" y="9" width="742" height="454" rx="1" fill="none" stroke="var(--rule)" stroke-width="0.7"></rect>
+
+              <text x="380" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="var(--ink-muted)">VERIFIEDMARK LAYERED STANDARDIZATION MODEL</text>
+
+              <text x="130" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8" fill="var(--ink-muted)">IMPLEMENTING TOOLCHAINS</text>
+              <text x="384" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8" fill="var(--ink-muted)">CANONICAL PROFILES</text>
+              <text x="634" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8" fill="var(--wax)">CORE STANDARD</text>
+
+              <!-- Row 1: WebAssembly / Terrane -->
+              <rect x="20" y="60" width="220" height="58" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15"></rect>
+              <text x="130" y="79" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="var(--ink)">Terrane</text>
+              <text x="130" y="95" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-secondary)">*.trn.v.md · .wasm · AOT</text>
+              <text x="130" y="109" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">CLI, MCP, Cranelift, SimHosts</text>
+              <line x1="240" y1="89" x2="271" y2="89" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+              <rect x="274" y="60" width="220" height="58" rx="3" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="1.25"></rect>
+              <text x="384" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--sage)">profiles/wasm.md</text>
+              <text x="384" y="94" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-wasm/0.5</text>
+              <text x="384" y="109" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">Fuel · Memory · Deps · WIT</text>
+              <line x1="494" y1="89" x2="525" y2="89" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+
+              <!-- Row 2: .NET / Floorplan -->
+              <rect x="20" y="126" width="220" height="58" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15"></rect>
+              <text x="130" y="145" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="var(--ink)">Floorplan</text>
+              <text x="130" y="161" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-secondary)">*.cs.v.md · Roslyn · Z3</text>
+              <text x="130" y="175" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">dotnet fp, Faultline, *.g.cs</text>
+              <line x1="240" y1="155" x2="271" y2="155" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+              <rect x="274" y="126" width="220" height="58" rx="3" fill="var(--slate-soft)" stroke="var(--slate)" stroke-width="1.25"></rect>
+              <text x="384" y="144" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--slate)">profiles/dotnet.md</text>
+              <text x="384" y="160" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-dotnet/0.5</text>
+              <text x="384" y="175" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">decimal · Nullable · Auth</text>
+              <line x1="494" y1="155" x2="525" y2="155" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+
+              <!-- Row 3: Rust / Plimsoll -->
+              <rect x="20" y="192" width="220" height="58" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15"></rect>
+              <text x="130" y="211" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="var(--ink)">Plimsoll</text>
+              <text x="130" y="227" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-secondary)">*.rs.v.md · syn · no_std</text>
+              <text x="130" y="241" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">cargo plimsoll, spec_tests!</text>
+              <line x1="240" y1="221" x2="271" y2="221" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+              <rect x="274" y="192" width="220" height="58" rx="3" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.25"></rect>
+              <text x="384" y="210" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--ochre)">profiles/rust.md</text>
+              <text x="384" y="226" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-rust/0.5</text>
+              <text x="384" y="241" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">Panic · &amp;mut · Cargo Deps</text>
+              <line x1="494" y1="221" x2="525" y2="221" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+
+              <!-- Row 4: Python / Antivenin -->
+              <rect x="20" y="258" width="220" height="58" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15"></rect>
+              <text x="130" y="277" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="var(--ink)">Antivenin</text>
+              <text x="130" y="293" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-secondary)">*.py.v.md · Python · Z3</text>
+              <text x="130" y="307" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">antivenin CLI, pytest, MCP</text>
+              <line x1="240" y1="287" x2="271" y2="287" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+              <rect x="274" y="258" width="220" height="58" rx="3" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="1.25"></rect>
+              <text x="384" y="276" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--sage)">profiles/python.md</text>
+              <text x="384" y="292" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-python/0.4</text>
+              <text x="384" y="307" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">Typing · dataclasses · Ports</text>
+              <line x1="494" y1="287" x2="525" y2="287" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+
+              <!-- Row 5: Go / Storeypole -->
+              <rect x="20" y="324" width="220" height="58" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15"></rect>
+              <text x="130" y="343" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="var(--ink)">Storeypole</text>
+              <text x="130" y="359" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-secondary)">*.go.v.md · Go SSA · Z3</text>
+              <text x="130" y="373" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">go tool, *_storeypole_test.go</text>
+              <line x1="240" y1="353" x2="271" y2="353" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+              <rect x="274" y="324" width="220" height="58" rx="3" fill="var(--slate-soft)" stroke="var(--slate)" stroke-width="1.25"></rect>
+              <text x="384" y="342" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--slate)">profiles/go.md</text>
+              <text x="384" y="358" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-go/0.4</text>
+              <text x="384" y="373" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">(T, error) · mut · Budgets</text>
+              <line x1="494" y1="353" x2="525" y2="353" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+
+              <!-- Row 6: TypeScript & JS / Portafilter -->
+              <rect x="20" y="390" width="220" height="58" rx="3" fill="var(--sheet-tint)" stroke="var(--rule-strong)" stroke-width="1.15"></rect>
+              <text x="130" y="409" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="13.5" font-weight="600" fill="var(--ink)">Portafilter</text>
+              <text x="130" y="425" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-secondary)">*.ts.v.md · *.js.v.md · Deno</text>
+              <text x="130" y="439" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">JSR CLI, checkJs, Wasm ABI</text>
+              <line x1="240" y1="419" x2="271" y2="419" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+              <rect x="274" y="390" width="220" height="58" rx="3" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.25"></rect>
+              <text x="384" y="408" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.2" font-weight="600" fill="var(--ochre)">profiles/typescript.md</text>
+              <text x="384" y="424" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="12" fill="var(--ink)">verifiedmark-ts/0.4</text>
+              <text x="384" y="439" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" fill="var(--ink-secondary)">BigInt · bytes · Fetch/Host</text>
+              <line x1="494" y1="419" x2="525" y2="419" stroke="var(--ink-muted)" stroke-width="1.2" marker-end="url(#wp-arr-right)"></line>
+
+              <!-- Right Spine: VerifiedMark Core v0.5 -->
+              <rect x="528" y="60" width="212" height="388" rx="3" fill="var(--wax-soft)" stroke="var(--wax)" stroke-width="1.5"></rect>
+              <text x="634" y="96" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="15.5" font-weight="600" fill="var(--wax)">VerifiedMark Core</text>
+              <text x="634" y="116" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="var(--ink)">SPEC.md</text>
+              <text x="634" y="133" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--wax)">verifiedmark-core/0.5</text>
+              <line x1="556" y1="152" x2="712" y2="152" stroke="var(--wax)" stroke-opacity="0.35" stroke-width="1"></line>
+              <text x="634" y="182" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">GFM Grammar &amp; Suffixes</text>
+              <text x="634" y="214" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Permissions &amp; Ceilings</text>
+              <text x="634" y="246" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Given / When / Returns</text>
+              <text x="634" y="278" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Invariants &amp; Overflow</text>
+              <text x="634" y="310" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Mermaid FSM · Seq · Topo</text>
+              <text x="634" y="342" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Tables · Fuzz · Simulate</text>
+              <text x="634" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Imports &amp; Bindings</text>
+              <text x="634" y="406" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.3" fill="var(--ink)">Anti-Cheat Report Oracle</text>
+              <text x="634" y="432" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="10.2" fill="var(--ink-muted)">verifiedmark-report/0.5</text>
+            </svg>
+          </div>
+          <figcaption class="wp-figcaption">
+            <span class="listing-label">Fig. 1</span>
+            VerifiedMark separates the portable Core specification (<code>SPEC.md</code>), six tool-agnostic canonical ecosystem profiles (<code>profiles/</code>), and concrete implementing toolchains so verifiers within each language ecosystem share one specification dialect.
+          </figcaption>
+        </figure>
+      </section>
